@@ -1,0 +1,40 @@
+/* v1.35 · TRANSICIONES 3D CONTEXTUALES. Solo transform/opacity; la perspectiva va dentro de la función transform (no en el padre)
+   para no crear bloques contenedores de elementos fijos. «data-dir» lo pone Layout: sig = módulo más abajo en el menú, ant = más arriba. */
+@keyframes t3-sig{ from{ opacity:0; transform:perspective(1400px) translate3d(46px,0,-90px) rotateY(-7deg); } to{ opacity:1; transform:none; } }
+@keyframes t3-ant{ from{ opacity:0; transform:perspective(1400px) translate3d(-46px,0,-90px) rotateY(7deg); } to{ opacity:1; transform:none; } }
+@keyframes t3-hero{ from{ opacity:0; transform:perspective(1200px) translate3d(0,-14px,-60px) rotateX(8deg); } to{ opacity:1; transform:none; } }
+@keyframes t3-modal{ from{ opacity:0; transform:perspective(1100px) translate3d(0,26px,-140px) rotateX(14deg) scale(.96); } to{ opacity:1; transform:none; } }
+@keyframes t3-velo{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes t3-ficha{ from{ opacity:0; transform:perspective(900px) translate3d(0,12px,-50px) rotateX(9deg); } to{ opacity:1; transform:none; } }
+@keyframes t3-riel{ 0%{ transform:scaleY(.2); opacity:0; } 100%{ transform:scaleY(1); opacity:1; } }
+
+@media (prefers-reduced-motion:no-preference){
+  html[data-dir="sig"] .main > .page{ animation:t3-sig .55s cubic-bezier(.2,.8,.2,1) backwards; }
+  html[data-dir="ant"] .main > .page{ animation:t3-ant .55s cubic-bezier(.2,.8,.2,1) backwards; }
+  html[data-dir] .main > .hero-modulo{ animation:t3-hero .6s cubic-bezier(.2,.8,.2,1) backwards; }
+  /* ventanas, hojas y detalle de un registro */
+  .vb-modal, .ranking-modal, .vp-modal, .modal, .modal-content, .perfil-modal{ animation:t3-modal .42s cubic-bezier(.2,.8,.2,1) both; transform-origin:50% 100%; }
+  .vb-overlay, .ranking-modal-overlay, .modal-overlay{ animation:t3-velo .25s ease both; }
+  .pe-revision, .cv-panel, .detalle, .ficha, .hoja-filtros{ animation:t3-ficha .4s cubic-bezier(.2,.8,.2,1) both; }
+  /* menú de siempre: mismo orden y forma; solo mejor respuesta al pasar y al activar */
+  .rail-link{ transition:transform .22s cubic-bezier(.2,.8,.2,1), background-color .2s ease, box-shadow .2s ease; will-change:transform; }
+  .rail-link:hover{ transform:translateX(3px); }
+  .rail-link:hover .rail-ico{ transform:perspective(300px) rotateY(-16deg) scale(1.1); }
+  .rail-ico{ transition:transform .25s cubic-bezier(.2,.8,.2,1); display:inline-flex; }
+  .rail-link:active{ transform:translateX(1px) scale(.985); }
+  .rail-link.nav-active{ animation:t3-riel .4s cubic-bezier(.2,.8,.2,1) both; transform-origin:left center; }
+}
+/* Profundidad por capas en tarjetas destacadas, solo con puntero fino (sin inclinación en táctil) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .card:hover, .avx-card:hover{ transform:translateY(-4px) perspective(1000px) rotateX(1.2deg); }
+}
+/* Neumorfismo selectivo: solo controles (segmentados, chips, interruptores): hundidos en reposo, elevados al activar */
+.segmentado, .seg, .chips, .pestanas, .tabs{ background:var(--superficie-3); border-radius:14px; box-shadow:inset 0 2px 5px rgba(20,28,24,.12), inset 0 -1px 0 rgba(255,255,255,.7); }
+.segmentado button.activo, .seg button.activo, .seg .on, .chip.activo, .chip.on, .tabs .activo, .pestanas .activo{ background:var(--panel); color:var(--primary-dark); box-shadow:0 3px 8px rgba(20,28,24,.16), 0 0 0 1px var(--border); }
+html[data-tema="oscuro"] .segmentado, html[data-tema="oscuro"] .seg, html[data-tema="oscuro"] .chips, html[data-tema="oscuro"] .pestanas, html[data-tema="oscuro"] .tabs{ background:#141c18; box-shadow:inset 0 2px 5px rgba(0,0,0,.5); }
+/* Celular: las ventanas suben como hoja desde abajo del contenido, no flotan */
+@media (max-width:640px) and (prefers-reduced-motion:no-preference){
+  @keyframes t3-hoja{ from{ opacity:0; transform:translate3d(0,40px,0); } to{ opacity:1; transform:none; } }
+  .vb-modal, .ranking-modal, .vp-modal, .modal, .modal-content{ animation:t3-hoja .35s cubic-bezier(.2,.8,.2,1) both; transform-origin:50% 100%; }
+  html[data-dir] .main > .page{ animation-name:t3-hoja; }
+}

@@ -39,7 +39,7 @@ const Bienvenida = () => (
 const Dashboard = () => (
   <Marco titulo="Dashboard Ejecutivo" clase="rv-dash">
     <div className="rv-kpi"><small>Tallos de hoy</small><b><Conteo a={48081} /></b></div>
-    <div className="rv-barra"><i style={{ '--w': '52%' }}></i><span className="rv-flor">🌹</span></div>
+    <div className="rv-barra"><i style={{ '--w': '52%' }}></i><span className="rv-flor"><i className="fa-solid fa-seedling"></i></span></div>
     <small className="rv-pct">52 % de la meta · faltan 44.904 tallos</small>
     <div className="rv-mini3">{[['Mesas activas', '24'], ['Rendimiento', '501 t/h'], ['Personas', '22']].map(([n, v], i) => <div key={n} style={d(i, 1, .15)}><small>{n}</small><b>{v}</b></div>)}</div>
     <svg className="rv-linea" viewBox="0 0 200 56" aria-hidden="true"><polyline pathLength="1" points="0,48 25,40 50,44 75,28 100,32 125,16 150,20 175,9 200,5" /></svg>
@@ -92,7 +92,7 @@ const Tic = () => (
 );
 const Presentar = () => (
   <Marco titulo="Presentar" clase="rv-pres">
-    <div className="rv-pantalla"><div className="rv-slides">{[['🥇', 'Top 3 de hoy'], ['📈', 'Hora a hora'], ['📦', 'Clasificación']].map(([e, t]) => <div key={t}><span>{e}</span><b>{t}</b></div>)}</div></div>
+    <div className="rv-pantalla"><div className="rv-slides">{[['fa-ranking-star', 'Top 3 de hoy'], ['fa-chart-line', 'Hora a hora'], ['fa-boxes-stacked', 'Clasificación']].map(([e, t]) => <div key={t}><span><i className={`fa-solid ${e}`}></i></span><b>{t}</b></div>)}</div></div>
     <div className="rv-puntos"><i></i><i></i><i></i></div>
   </Marco>
 );

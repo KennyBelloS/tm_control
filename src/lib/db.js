@@ -177,11 +177,24 @@ async function asegurarPersonas(registros) {
 }
 
 /** Lista completa de personas para el módulo Personas (con código, rol, activo). */
+/** Elimina del catálogo a una persona SIN historial. Si ya tiene registros en el Histórico, la base lo impide (23503) y se explica cómo conservarla (Desactivar). */
+export async function eliminarPersonaModulo(id) {
+  const { data, error } = await supabase.from('personas').delete().eq('id', id).select('id');
+  if (error) {
+    if (error.code === '23503') throw new Error('Esta persona ya tiene registros en el Histórico, por eso no se puede eliminar. Usa «Desactivar»: se conserva en el catálogo como inactiva, con todo su historial, y deja de salir en asignaciones nuevas.');
+    throw error;
+  }
+  if (!data || data.length === 0) throw new Error('No se eliminó nada: tu usuario no tiene permiso para borrar personas.');
+}
+
 export async function listarPersonasModulo() {
   let { data, error } = await supabase
     .from('personas')
-    .select('id, nombre, codigo_empleado, rol, activo, mesa')
+    .select('id, nombre, codigo_empleado, rol, activo, mesa, inactivo_desde, no_eliminar')
     .order('nombre', { ascending: true });
+  if (error && /inactivo_desde|no_eliminar/i.test(error.message || '')) {        // aún no se corrió el SQL de inactivas: todo sigue igual, sin plazo de 7 meses
+    ({ data, error } = await supabase.from('personas').select('id, nombre, codigo_empleado, rol, activo, mesa').order('nombre', { ascending: true }));
+  }
   if (error) {
     // Si todavía no se corrió el SQL (columna "mesa"), todo sigue funcionando sin ella.
     ({ data, error } = await supabase
@@ -251,15 +264,15 @@ export async function guardarMesasPersonas(personas) {
 }
 
 /** Agrega una persona a mano. "id" es su Emp.Cod (el código con el que la identifica el boncheo). */
-export async function agregarPersonaManual({ id, nombre, mesa, rol }) {
-  const fila = { id, nombre, codigo_empleado: String(id), mesa: mesa || null, rol: rol || null, activo: true };
+export async function agregarPersonaManual({ id, nombre, mesa, rol, sinCodigo = false }) {
+  const fila = { id, nombre, codigo_empleado: sinCodigo ? null : String(id), mesa: mesa || null, rol: rol || null, activo: true };
   let r = await supabase.from('personas').insert(fila);
   if (r.error && /mesa/i.test(r.error.message || '')) {
     const { mesa: _m, ...sinMesa } = fila;
     r = await supabase.from('personas').insert(sinMesa);
   }
   if (r.error) {
-    if (r.error.code === '23505') throw new Error(`Ya existe una persona con el Emp.Cod ${id}.`);
+    if (r.error.code === '23505') throw new Error(sinCodigo ? `Ya existe una persona con ese nombre.` : `Ya existe una persona con el Emp.Cod ${id}.`);
     throw r.error;
   }
 }
@@ -279,8 +292,33 @@ export async function actualizarPersonaModulo(id, cambios) {
 
 /** Activa/desactiva una persona (no se borra, para no romper el histórico ya guardado). */
 export async function cambiarActivoPersona(id, activo) {
-  const { error } = await supabase.from('personas').update({ activo }).eq('id', id);
-  if (error) throw error;
+  await actualizarActivos([id], activo);
+}
+const hoyBD = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const sinColumnaInactivas = e => /inactivo_desde|no_eliminar/i.test(e?.message || '');
+/** Activa o desactiva varias personas. Al desactivar guarda desde cuándo (arranca el plazo de 7 meses); al activar lo borra. */
+export async function actualizarActivos(ids, activo) {
+  for (let i = 0; i < ids.length; i += 100) {
+    const lote = ids.slice(i, i + 100);
+    let { error } = await supabase.from('personas').update(activo ? { activo: true, inactivo_desde: null } : { activo: false, inactivo_desde: hoyBD() }).in('id', lote);
+    if (error && sinColumnaInactivas(error)) ({ error } = await supabase.from('personas').update({ activo }).in('id', lote));
+    if (error) throw error;
+  }
+}
+/** Cancela (true) o devuelve (false) la eliminación programada de una persona inactiva. */
+export async function marcarNoEliminar(ids, valor) {
+  const { error } = await supabase.from('personas').update({ no_eliminar: valor }).in('id', ids);
+  if (error) { if (sinColumnaInactivas(error)) throw new Error('Falta correr en Supabase el SQL de personas inactivas (supabase/migracion_personas_inactivas.sql).'); throw error; }
+}
+/** Elimina del catálogo a las inactivas que ya cumplieron el plazo y que alguien confirmó. Las que tienen Histórico NO se pueden borrar sin borrar su historial: se devuelven aparte y se conservan. */
+export async function eliminarInactivasVencidas(ids) {
+  const eliminadas = [], conHistorial = [];
+  for (const id of ids) {
+    const { data, error } = await supabase.from('personas').delete().eq('id', id).select('id');
+    if (error) { if (error.code === '23503') { conHistorial.push(id); continue; } throw error; }
+    if (data?.length) eliminadas.push(id); else throw new Error('No se eliminó nada: tu usuario no tiene permiso para borrar personas.');
+  }
+  return { eliminadas, conHistorial };
 }
 export async function insertarHistorico(registrosPorBloque) {
   const cfg = await getConfig();
@@ -566,6 +604,46 @@ export async function actualizarRegistroHistorico(id, cambios) {
   } = await supabase.from('rendimiento_historico').update(permitido).eq('id', id);
   if (error) throw error;
 }
+/** Pasa registros del Histórico de una persona a otra (una persona que cambió de código en el Excel y quedó como «otra persona»).
+ *  - fecha: si se da, solo se mueve el registro de ese día; si no, todos los de la persona.
+ *  - unir: si la persona destino ya tiene registro ese mismo día, suma tallos y tiempos en vez de frenar.
+ *  Mueve también los bloques de hora (para que el rendimiento se siga calculando bien). No usa SQL nuevo: solo las reglas de edición del Histórico. */
+export async function reasignarHistorico({ origenId, destinoId, fecha = null, unir = false }) {
+  origenId = Number(origenId); destinoId = Number(destinoId);
+  if (!origenId || !destinoId || origenId === destinoId) throw new Error('Elige una persona distinta a la actual.');
+  let q = supabase.from('rendimiento_historico').select('id,fecha,total_tallos,total_ramos,tiempo_trabajado_min,tiempo_no_productivo_min').eq('colaborador_id', origenId);
+  if (fecha) q = q.eq('fecha', fecha);
+  const { data: filas, error: e1 } = await q;
+  if (e1) throw e1;
+  if (!filas?.length) return { movidos: 0, unidos: 0 };
+  const fechas = filas.map(f => f.fecha);
+  const { data: existentes, error: e2 } = await supabase.from('rendimiento_historico').select('id,fecha,total_tallos,total_ramos,tiempo_trabajado_min,tiempo_no_productivo_min').eq('colaborador_id', destinoId).in('fecha', fechas);
+  if (e2) throw e2;
+  const choque = new Map((existentes || []).map(x => [x.fecha, x]));
+  if (choque.size && !unir) { const err = new Error('Esa persona ya tiene registro en: ' + [...choque.keys()].sort().join(', ') + '. Marca «sumar si ya tiene registro ese día» o elige solo un día.'); err.conflictos = [...choque.keys()]; throw err; }
+  let movidos = 0, unidos = 0;
+  const sumar = (a, b) => (a == null && b == null ? null : (Number(a) || 0) + (Number(b) || 0));
+  for (const f of filas) {
+    const dest = choque.get(f.fecha);
+    if (dest) {
+      const { error } = await supabase.from('rendimiento_historico').update({ total_tallos: sumar(dest.total_tallos, f.total_tallos), total_ramos: sumar(dest.total_ramos, f.total_ramos), tiempo_trabajado_min: sumar(dest.tiempo_trabajado_min, f.tiempo_trabajado_min), tiempo_no_productivo_min: sumar(dest.tiempo_no_productivo_min, f.tiempo_no_productivo_min) }).eq('id', dest.id);
+      if (error) throw error;
+      const { error: ed } = await supabase.from('rendimiento_historico').delete().eq('id', f.id);
+      if (ed) throw ed;
+      unidos++;
+    } else {
+      const { error } = await supabase.from('rendimiento_historico').update({ colaborador_id: destinoId }).eq('id', f.id);
+      if (error) throw error;
+      movidos++;
+    }
+  }
+  try {   // los bloques de hora acompañan a la persona (si la tabla no existe todavía, no rompe)
+    let qb = supabase.from('historico_bloques').update({ colaborador_id: destinoId }).eq('colaborador_id', origenId);
+    qb = fecha ? qb.eq('fecha', fecha) : qb.in('fecha', fechas);
+    await qb;
+  } catch { /* sin bloques */ }
+  return { movidos, unidos };
+}
 export async function eliminarRegistroHistorico(id) {
   const {
     error
@@ -592,18 +670,24 @@ export async function reemplazarActual(registros) {
     count: 'exact'
   });
   if (error) throw error;
-  await guardarHorasTurno(filas);                 // las horas quedan guardadas aparte
+  const horasGuardadas = await guardarHorasTurno(filas);   // las horas quedan guardadas aparte
   return {
-    insertados: count ?? filas.length
+    insertados: count ?? filas.length,
+    horasGuardadas
   };
 }
-/** Las horas del Turno Actual se guardan aparte para poder evaluar la evolución del día (se borran solas a las 6 a. m. del día siguiente). Si la tabla aún no existe, no se rompe nada. */
+/** Las horas del Turno Actual se guardan aparte para poder evaluar la evolución del día (se borran solas a las 10 a. m. del día siguiente). Si la tabla aún no existe, no se rompe nada. */
 export async function guardarHorasTurno(filas) {
   try {
-    if (!filas.length) return;
+    if (!filas.length) return true;
     const regs = filas.map(r => ({ fecha: r.fecha, colaborador_id: r.colaborador_id, hora_inicio: r.hora_inicio, hora_fin: r.hora_fin, total_tallos: r.total_tallos ?? 0, tiempo_trabajado_min: r.tiempo_trabajado_min ?? null, rend_tallos: r.rend_tallos ?? 0, guardado_en: new Date().toISOString() }));
-    await supabase.from('turno_actual_horas').upsert(regs, { onConflict: 'fecha,colaborador_id,hora_inicio' });
-  } catch { /* sin la tabla (falta el SQL 34) se sigue con lo que hay en rendimiento_actual */ }
+    const { error } = await supabase.from('turno_actual_horas').upsert(regs, { onConflict: 'fecha,colaborador_id,hora_inicio' });
+    return !error;
+  } catch { return false; /* sin la tabla (falta el SQL 34) se sigue con lo que hay en rendimiento_actual */ }
+}
+/** ¿Existe la tabla donde se guardan las horas del día? (si no, falta correr el SQL del turno). */
+export async function tablaHorasTurnoLista() {
+  try { const { error } = await supabase.from('turno_actual_horas').select('fecha', { head: true, count: 'exact' }).limit(1); return !error; } catch { return false; }
 }
 const COLS_HORA = 'fecha,colaborador_id,hora_inicio,hora_fin,total_tallos,tiempo_trabajado_min,rend_tallos';
 const delDiaReciente = filas => { const dia = filas.reduce((m, r) => (String(r.fecha) > m ? String(r.fecha) : m), ''); return filas.filter(r => String(r.fecha) === dia); };
@@ -628,7 +712,7 @@ export async function getHorasTodosHoy() {
 export async function getHorasTurno() {
   try { const { data, error } = await supabase.from('turno_actual_horas').select('fecha,colaborador_id,hora_inicio,hora_fin,total_tallos,tiempo_trabajado_min,rend_tallos,personas(nombre)').limit(20000); return error ? [] : data || []; } catch { return []; }
 }
-/** A las 6 a. m. el Turno Actual del día anterior se borra (solo el Turno Actual). Devuelve cuántos registros borró. */
+/** A las 10 a. m. el Turno Actual del día anterior se borra (solo el Turno Actual). Devuelve cuántos registros borró. */
 export async function limpiarTurnoActual() {
   try { const { data, error } = await supabase.rpc('limpiar_turno_actual'); return error ? 0 : Number(data) || 0; } catch { return 0; }
 }
@@ -936,5 +1020,30 @@ export async function getCodigosPorPersona() {
     if (c) mapa.set(r.colaborador_id, c);
   }
   for (const r of act.data || []) mapa.set(r.colaborador_id, String(r.mesa));
+  return mapa;
+}
+
+/**
+ * Último día con registros de cada persona en las últimas `dias` jornadas (Histórico + Turno Actual).
+ * Se usa al revisar quién pasaría a inactiva: si alguien trabajó hace poco, la app lo avisa y propone dejarlo activo.
+ * → Map(colaborador_id → 'AAAA-MM-DD')
+ */
+export async function getUltimoRegistroReciente(dias = 21) {
+  const d = new Date(); d.setDate(d.getDate() - dias);
+  const desde = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const mapa = new Map();
+  const PAG = 1000;
+  for (let i = 0; i < 50; i++) {                                     // por páginas: la base entrega como mucho 1000 filas por consulta
+    const { data, error } = await supabase.from('rendimiento_historico').select('colaborador_id, fecha').gte('fecha', desde)
+      .order('fecha', { ascending: false }).range(i * PAG, i * PAG + PAG - 1);
+    if (error) throw error;
+    for (const r of data || []) if (!mapa.has(r.colaborador_id) || mapa.get(r.colaborador_id) < r.fecha) mapa.set(r.colaborador_id, r.fecha);
+    if (!data || data.length < PAG) break;
+  }
+  try {                                                              // quien está en el Turno Actual trabajó hoy
+    const { data } = await supabase.from('rendimiento_actual').select('colaborador_id');
+    const hoy = new Date(); const h = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    for (const r of data || []) mapa.set(r.colaborador_id, h);
+  } catch { /* sin Turno Actual: solo el Histórico */ }
   return mapa;
 }

@@ -1,17 +1,23 @@
 import { conTarea } from '../lib/actualizacionApp';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import PlanoMesas from '../components/PlanoMesas';
 import PageHeader from '../components/PageHeader';
 import { useSesion } from '../lib/useSesion';
 import { puedeEditar } from '../lib/roles';
-import { listarPersonasModulo, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, getHorasTotalesPorPersona } from '../lib/db';
+import { listarPersonasModulo, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas } from '../lib/db';
 import { parsearReportePersonas } from '../lib/excel';
 import { parsearPersonasPdf } from '../lib/personasPdf';
 import { extraerLineasPdf, validarArchivoPdf } from '../lib/pdfTexto';
-import { esFilaMesaLegada, coincidePersona } from '../lib/personasUtil';
+import { esFilaMesaLegada, coincidePersona, esSinCodigo, idSinCodigo, planCompleto, estadoRetencion, MESES_RETENCION_INACTIVAS, AREAS_NOMINA } from '../lib/personasUtil';
+import { esLibroNomina, leerNomina } from '../lib/nominaActivos';
 import { validarArchivoExcel, limpiarTexto } from '../lib/seguridad';
 import { EstadoVacio, FilasEsqueleto } from '../components/Estados';
+import { mesaTexto, mesaVisible } from '../lib/mesa';
 
 const UMBRAL_POCA_ACTIVIDAD_HORAS = 10;
+const DIAS_RECIENTES = 21;                                   // 3 semanas: si alguien tiene registros en este plazo, se avisa antes de inactivarlo
+const haceDias = iso => { const h = new Date(); h.setHours(12, 0, 0, 0); const d = Math.round((h - new Date(`${iso}T12:00:00`)) / 86400000); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
+const fechaCorta = iso => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; };
 
 export default function Personas() {
   const { sesion } = useSesion();
@@ -21,11 +27,15 @@ export default function Personas() {
   const [horasPorPersona, setHorasPorPersona] = useState(new Map());
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState('');
-  const [soloActivas, setSoloActivas] = useState(true);
+  const [filtroEstado, setFiltroEstado] = useState('activas');   // 'activas' | 'inactivas' | 'todas'
   const [soloPocaActividad, setSoloPocaActividad] = useState(false);
   const [mensaje, setMensaje] = useState(null);
   const [procesando, setProcesando] = useState(false);
   const fileRef = useRef(null);
+  const [revision, setRevision] = useState(null);          // listado subido, esperando que se revise quién pasa a inactiva
+  const [confirmaMuchas, setConfirmaMuchas] = useState(false);
+  const [mantener, setMantener] = useState(() => new Set());   // personas que se dejan activas aunque el archivo diga lo contrario
+  const [revVencidas, setRevVencidas] = useState(false);
 
   const [mostrarFormManual, setMostrarFormManual] = useState(false);
   const [nuevoEmpCod, setNuevoEmpCod] = useState('');
@@ -55,32 +65,48 @@ export default function Personas() {
 
   const personasFiltradas = useMemo(() => {
     let base = vigentes;
-    if (soloActivas) base = base.filter(p => p.activo);
+    if (filtroEstado === 'activas') base = base.filter(p => p.activo);
+    else if (filtroEstado === 'inactivas') base = base.filter(p => !p.activo);
     if (soloPocaActividad) base = base.filter(p => (horasPorPersona.get(p.id) || 0) < UMBRAL_POCA_ACTIVIDAD_HORAS);
     if (busqueda) base = base.filter(p => coincidePersona(p, busqueda) || (p.codigo_empleado || '').includes(busqueda.trim()));
     return [...base].sort((a, b) => (horasPorPersona.get(a.id) || 0) - (horasPorPersona.get(b.id) || 0));
-  }, [vigentes, busqueda, soloActivas, soloPocaActividad, horasPorPersona]);
+  }, [vigentes, busqueda, filtroEstado, soloPocaActividad, horasPorPersona]);
 
-  async function manejarArchivo(file) {
-    if (!file) return;
+  async function manejarArchivos(fileList) {
+    const files = [...(fileList || [])].slice(0, 4);
+    if (!files.length) return;
     setProcesando(true);
     setMensaje(null);
     try {
-      const esPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
-      if (esPdf) {
-        // PDF: solo se guarda la MESA (el código) de cada persona por su Emp.Cod; lo incompleto se ignora sin avisar.
-        await validarArchivoPdf(file);
-        const { personas } = parsearPersonasPdf(await extraerLineasPdf(await file.arrayBuffer()));
-        if (!personas.length) throw new Error('No encontré personas en el PDF. Debe ser el reporte de Activos Boncheo (columnas Mesa, Nombre, Emp.Cod, Rol).');
-        const r = await conTarea(() => guardarMesasPersonas(personas));
-        setMensaje({ tipo: 'ok', texto: `Listo: ${r.actualizadas} mesa${r.actualizadas === 1 ? '' : 's'} actualizada${r.actualizadas === 1 ? '' : 's'}${r.nuevas ? ` y ${r.nuevas} persona${r.nuevas === 1 ? '' : 's'} nueva${r.nuevas === 1 ? '' : 's'}` : ''}${r.iguales ? ` · ${r.iguales} ya estaban al día` : ''}.` });
-      } else {
-        await validarArchivoExcel(file);
-        const lista = parsearReportePersonas(await file.arrayBuffer());
-        const { insertados } = await conTarea(() => insertarPersonasDesdeExcel(lista));
-        setMensaje({ tipo: 'ok', texto: `Se guardaron ${insertados} personas con su Emp.Cod y su mesa.` });
+      // Cada archivo se reconoce solo: PDF o Excel de Activos Boncheo (listado de activas) o el libro de nómina «ACTIVOS TM» (quién figura RETIRADO).
+      const boncheo = []; let nomina = null;
+      for (const file of files) {
+        const esPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+        if (esPdf) {
+          await validarArchivoPdf(file);
+          const lista = parsearPersonasPdf(await extraerLineasPdf(await file.arrayBuffer())).personas;
+          if (!lista.length) throw new Error(`No encontré personas en el PDF «${file.name}». Debe ser el reporte de Activos Boncheo (columnas Mesa, Nombre, Emp.Cod, Rol).`);
+          boncheo.push({ lista, esPdf: true, archivo: file.name });
+          continue;
+        }
+        await validarArchivoExcel(file, { maxMB: 40 });
+        const buf = await file.arrayBuffer();
+        if (esLibroNomina(new Uint8Array(buf))) {
+          const n = await leerNomina(new Uint8Array(buf));
+          nomina = nomina ? { ...n, filas: [...nomina.filas, ...n.filas], total: nomina.total + n.total, archivo: `${nomina.archivo} + ${file.name}` } : { ...n, archivo: file.name };
+        } else boncheo.push({ lista: parsearReportePersonas(buf), esPdf: false, archivo: file.name });
       }
-      await cargar();
+      // El listado de Boncheo es el de las ACTIVAS: quien no aparece pasa a inactiva y quien reaparece se reactiva. La nómina inactiva a quien figura RETIRADO. Antes de aplicar se revisa.
+      const plan = planCompleto({ listas: boncheo.map(x => x.lista), nomina, actuales: vigentes, omitirSinCodigo: boncheo.length > 0 && boncheo.every(x => x.esPdf) });
+      const nombres = files.map(f => f.name).join(' + ');
+      if (plan.inactivar.length || plan.reactivar.length || plan.otroNombre.length || (nomina && !boncheo.length) || (plan.nomina && !plan.nomina.usable)) {
+        // ¿Quién de los que pasarían a inactivas trabajó en las últimas 3 semanas? Se avisa y se propone dejarlo activo.
+        let recientes = new Map();
+        if (plan.inactivar.length) { try { recientes = await getUltimoRegistroReciente(DIAS_RECIENTES); } catch { /* sin datos: se revisa a mano */ } }
+        setMantener(new Set(plan.inactivar.filter(p => recientes.has(p.id)).map(p => p.id)));
+        setConfirmaMuchas(false); setRevision({ boncheo, nomina, plan, archivo: nombres, recientes }); return;
+      }
+      await aplicarSubida(boncheo, plan);
     } catch (e) {
       setMensaje({ tipo: 'err', texto: `Error procesando el archivo: ${e.message}` });
     } finally {
@@ -89,16 +115,65 @@ export default function Personas() {
     }
   }
 
+  /** Guarda lo que trae cada listado de Boncheo (altas y cambios) y aplica quién pasa a inactiva y quién se reactiva. */
+  async function aplicarSubida(boncheo, plan) {
+    const partes = [];
+    for (const { lista, esPdf, archivo } of boncheo) {
+      if (esPdf) {
+        const r = await conTarea(() => guardarMesasPersonas(lista));
+        partes.push(`${archivo}: ${r.actualizadas} mesa${r.actualizadas === 1 ? '' : 's'} actualizada${r.actualizadas === 1 ? '' : 's'}${r.nuevas ? ` y ${r.nuevas} persona${r.nuevas === 1 ? '' : 's'} nueva${r.nuevas === 1 ? '' : 's'}` : ''}${r.iguales ? ` · ${r.iguales} ya estaban al día` : ''}`);
+      } else {
+        const { insertados } = await conTarea(() => insertarPersonasDesdeExcel(lista));
+        const repetidas = lista.repetidas || 0;
+        partes.push(`${archivo}: se guardaron ${insertados} personas${lista.sinCodigo ? `, de ellas ${lista.sinCodigo} sin Emp.Cod (indirectas o clasificadoras, ya se pueden asignar)` : ''}; traía ${lista.filasConNombre ?? insertados} filas con nombre${repetidas ? ` y ${repetidas} repetidas se unieron` : ''}${(lista.filasConNombre ?? insertados) - repetidas === lista.length ? ' — no se quedó ninguna por fuera' : ''}`);
+      }
+    }
+    if (plan.reactivar.length) await conTarea(() => actualizarActivos(plan.reactivar.map(p => p.id), true));
+    if (plan.inactivar.length) await conTarea(() => actualizarActivos(plan.inactivar.map(p => p.id), false));      // al final: si la nómina dice RETIRADO, manda la nómina
+    let texto = partes.length ? `${partes.join('. ')}.` : 'Nómina revisada.';
+    if (plan.inactivar.length) texto += ` ${plan.inactivar.length} pasaron a inactivas (se guardan ${MESES_RETENCION_INACTIVAS} meses).`;
+    if (plan.reactivar.length) texto += ` ${plan.reactivar.length} reaparecieron y volvieron a estar activas.`;
+    setMensaje({ tipo: 'ok', texto });
+    await cargar();
+  }
+  async function confirmarRevision() {
+    const r = revision; setProcesando(true);
+    const inactivar = r.plan.inactivar.filter(p => !mantener.has(p.id));
+    try { await aplicarSubida(r.boncheo, { ...r.plan, inactivar }); setRevision(null); }
+    catch (e) { setMensaje({ tipo: 'err', texto: `Error procesando el archivo: ${e.message}` }); }
+    finally { setProcesando(false); }
+  }
+  const inactFinal = revision ? revision.plan.inactivar.filter(p => !mantener.has(p.id)).length : 0;
+  const propFinal = revision && revision.plan.activasAntes ? inactFinal / revision.plan.activasAntes : 0;
+  const retencionLista = useMemo(() => personas.some(p => 'inactivo_desde' in p), [personas]);
+  const retenciones = useMemo(() => new Map(vigentes.filter(p => !p.activo).map(p => [p.id, estadoRetencion(p)])), [vigentes]);
+  const vencidas = useMemo(() => vigentes.filter(p => retenciones.get(p.id)?.tipo === 'vencida'), [vigentes, retenciones]);
+  async function conservar(ids, valor = true) {
+    try { await marcarNoEliminar(ids, valor); setMensaje({ tipo: 'ok', texto: valor ? 'Listo: no se eliminará.' : 'Vuelve a contar el plazo de eliminación.' }); await cargar(); }
+    catch (e) { setMensaje({ tipo: 'err', texto: e.message }); }
+  }
+  async function eliminarVencidas() {
+    setProcesando(true);
+    try {
+      const r = await eliminarInactivasVencidas(vencidas.map(p => p.id));
+      if (r.conHistorial.length) await marcarNoEliminar(r.conHistorial, true).catch(() => {});
+      setMensaje({ tipo: 'ok', texto: `Se eliminaron ${r.eliminadas.length} persona${r.eliminadas.length === 1 ? '' : 's'}.${r.conHistorial.length ? ` ${r.conHistorial.length} tienen registros en el Histórico: no se pueden eliminar sin borrar ese historial, así que se conservaron.` : ''}` });
+      setRevVencidas(false); await cargar();
+    } catch (e) { setMensaje({ tipo: 'err', texto: e.message }); }
+    finally { setProcesando(false); }
+  }
+
   async function agregarManual() {
-    const id = Number(nuevoEmpCod);
-    if (!Number.isInteger(id) || id <= 0 || !nuevoNombre.trim()) {
-      setMensaje({ tipo: 'err', texto: 'El Emp.Cod (número) y el nombre son obligatorios.' });
+    const conCodigo = String(nuevoEmpCod).trim() !== '';
+    const id = conCodigo ? Number(nuevoEmpCod) : idSinCodigo(nuevoNombre);
+    if (!nuevoNombre.trim() || (conCodigo && (!Number.isInteger(id) || id <= 0))) {
+      setMensaje({ tipo: 'err', texto: 'El nombre es obligatorio y, si pones Emp.Cod, debe ser un número. Sin Emp.Cod se guarda como persona indirecta o clasificadora.' });
       return;
     }
     setProcesando(true);
     setMensaje(null);
     try {
-      await agregarPersonaManual({ id, nombre: limpiarTexto(nuevoNombre, 120), mesa: nuevaMesa ? Number(nuevaMesa) : null, rol: limpiarTexto(nuevoRol, 60) });
+      await agregarPersonaManual({ id, nombre: limpiarTexto(nuevoNombre, 120), mesa: nuevaMesa ? Number(nuevaMesa) : null, rol: limpiarTexto(nuevoRol, 60) || (conCodigo ? '' : 'Indirecto'), sinCodigo: !conCodigo });
       setMensaje({ tipo: 'ok', texto: `${nuevoNombre} agregado(a) correctamente.` });
       setNuevoEmpCod(''); setNuevaMesa(''); setNuevoNombre(''); setNuevoRol('');
       setMostrarFormManual(false);
@@ -112,7 +187,7 @@ export default function Personas() {
 
   function iniciarEdicion(p) {
     setEditandoId(p.id);
-    setBorrador({ nombre: p.nombre, mesa: p.mesa ?? '', rol: p.rol || '' });
+    setBorrador({ nombre: p.nombre, mesa: mesaVisible(p.mesa) ?? '', rol: p.rol || '' });
   }
   async function guardarEdicion(id) {
     try {
@@ -132,6 +207,18 @@ export default function Personas() {
     }
   }
 
+  async function eliminar(p) {
+    const aviso = `¿Eliminar a ${p.nombre} (código ${mesaTexto(p.mesa)}) del catálogo?\n\nSe borran también sus asignaciones por línea. Si ya tiene registros en el Histórico no se podrá eliminar: en ese caso usa «Desactivar», que la deja como inactiva y conserva todo su historial.`;
+    if (!confirm(aviso)) return;
+    try {
+      await eliminarPersonaModulo(p.id);
+      setMensaje({ tipo: 'ok', texto: `${p.nombre} se eliminó del catálogo.` });
+      await cargar();
+    } catch (e) {
+      setMensaje({ tipo: 'err', texto: e.message });
+    }
+  }
+
   return (
     <>
       <PageHeader title="Personas" subtitle="Catálogo de colaboradores — el Emp.Cod los une con el boncheo, la mesa es su código." />
@@ -142,11 +229,11 @@ export default function Personas() {
           <section className="step-panel">
             <h3><i className="fa-solid fa-file-arrow-up"></i> Cargar Activos (Excel o PDF)</h3>
             <p style={{ fontSize: 12.5, color: 'var(--gray)', marginBottom: 12 }}>
-              Sube el reporte de "Activos Boncheo" en Excel o en PDF (columnas Mesa, Nombre, Emp.Cod, Rol). Cada persona se identifica por su <strong>Emp.Cod</strong> —el mismo
-              código que usa el boncheo— y la <strong>mesa</strong> es su código visible. Con el <strong>PDF</strong> solo se guarda la mesa de quien ya existe; quien falta se crea.
+              Sube el reporte de "Activos Boncheo" en Excel o en PDF (columnas Mesa, Nombre, Emp.Cod, Rol) y, si quieres, <strong>junto con el libro de nómina «ACTIVOS TM» (.xlsm)</strong>: puedes elegir los dos archivos a la vez; de la nómina solo se leen ID, nombre y estado. Cada persona se identifica por su <strong>Emp.Cod</strong> —el mismo
+              código que usa el boncheo— y la <strong>mesa</strong> es su código visible. Con el <strong>PDF</strong> solo se guarda la mesa de quien ya existe; quien falta se crea. <strong>El listado se toma como el de las personas activas</strong>: quien no aparece pasa a inactiva (y quien figura RETIRADO en la nómina también) y quien reaparece vuelve a activa (antes de aplicarlo te muestro quiénes son). Las inactivas se guardan {MESES_RETENCION_INACTIVAS} meses; después te pido confirmar si se eliminan.
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <input ref={fileRef} type="file" accept=".xlsx,.xls,.pdf,application/pdf" disabled={procesando} onChange={e => manejarArchivo(e.target.files?.[0])} />
+              <input ref={fileRef} type="file" multiple accept=".xlsx,.xls,.xlsm,.pdf,application/pdf" disabled={procesando} onChange={e => manejarArchivos(e.target.files)} />
               <button className="btn-secondary" onClick={() => setMostrarFormManual(m => !m)}>
                 <i className="fa-solid fa-user-plus"></i> Agregar persona manualmente
               </button>
@@ -154,7 +241,7 @@ export default function Personas() {
 
             {mostrarFormManual && (
               <div className="form-row personas-form-manual">
-                <div><label>Emp.Cod *</label><input type="number" value={nuevoEmpCod} onChange={e => setNuevoEmpCod(e.target.value)} placeholder="ej. 94460" /></div>
+                <div><label>Emp.Cod (vacío = indirecta o clasificadora)</label><input type="number" value={nuevoEmpCod} onChange={e => setNuevoEmpCod(e.target.value)} placeholder="ej. 94460" /></div>
                 <div><label>Mesa (código)</label><input type="number" value={nuevaMesa} onChange={e => setNuevaMesa(e.target.value)} placeholder="ej. 4" /></div>
                 <div><label>Nombre completo *</label><input type="text" value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)} /></div>
                 <div><label>Rol</label><input type="text" value={nuevoRol} onChange={e => setNuevoRol(e.target.value)} placeholder="Bonchador" /></div>
@@ -169,6 +256,57 @@ export default function Personas() {
             </div>}
           </section>
         )}
+        {puedeModificar && revision && (
+          <section className="step-panel pe-revision" aria-label="Revisar el listado antes de aplicarlo">
+            <h3><i className="fa-solid fa-clipboard-check"></i> Revisa antes de aplicar · {revision.archivo}</h3>
+            <p style={{ fontSize: 13, margin: '4px 0 10px' }}>
+              {revision.boncheo.length > 0 && <>El listado de Boncheo trae {revision.boncheo.reduce((n, x) => n + x.lista.length, 0)} personas y se toma como el de las <b>activas</b>. </>}
+              {revision.nomina && <>La nómina trae {revision.nomina.total} filas; de las áreas {AREAS_NOMINA.join(' y ').toLowerCase()}, quien figura <b>RETIRADO</b> pasa a inactivo y quien figura <b>ACTIVO</b> vuelve a activo. </>}
+              Así quedaría:
+            </p>
+            {revision.plan.nomina && (revision.plan.nomina.usable
+              ? <p className="pe-rev-nota" style={{ marginTop: 0 }}><i className="fa-solid fa-circle-check"></i> Nómina verificada: {revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} personas del catálogo coinciden por código y nombre ({Math.round(revision.plan.nomina.coincidencia * 100)} %). Solo se tienen en cuenta las áreas <b>{AREAS_NOMINA.join(' y ')}</b>: {revision.plan.nomina.activasArea} personas activas en esas áreas{revision.plan.nomina.fueraDeArea ? `; ${revision.plan.nomina.fueraDeArea === 1 ? '1 persona del catálogo está' : `${revision.plan.nomina.fueraDeArea} personas del catálogo están`} en otra área de la nómina y no se toca${revision.plan.nomina.fueraDeArea === 1 ? '' : 'n'}` : ''}.{revision.plan.nomina.repetidas ? ` ${revision.plan.nomina.repetidas === 1 ? '1 fila era un contrato repetido' : `${revision.plan.nomina.repetidas} filas eran contratos repetidos`} de la misma persona: si alguna dice ACTIVO, la persona cuenta como activa.` : ''} Se leen también las filas y columnas ocultas. De la nómina solo se leen el ID, el nombre, el estado y el área.</p>
+              : <p className="pe-rev-alerta"><span><b>No se usó la nómina:</b> los códigos no coinciden con los del catálogo ({revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} se parecen en el nombre), así que no es seguro cruzarlas por código. El listado de Boncheo, si lo subiste, sí se aplica.</span></p>)}
+            {(() => { const n = revision.plan.inactivar.length - revision.plan.inactivar.filter(p => mantener.has(p.id)).length; return (
+            <div className="pe-rev-grid">
+              <div><b>{n}</b><span>pasan a inactivas{mantener.size ? ` (${mantener.size} se dejan activas)` : ''}</span></div>
+              <div><b>{revision.plan.reactivar.length}</b><span>vuelven a activas</span></div>
+              <div><b>{revision.plan.nuevas.length}</b><span>personas nuevas</span></div>
+              <div><b>{revision.plan.otroNombre.length}</b><span>con el mismo código y otro nombre</span></div>
+            </div>); })()}
+            {revision.plan.inactivar.length > 0 && <details open><summary>Pasarían a inactivas ({revision.plan.inactivar.length}) · marca «Dejar activa» a quien siga trabajando</summary>
+              {revision.recientes?.size > 0 && revision.plan.inactivar.some(p => revision.recientes.has(p.id)) && <p className="pe-rev-alerta" style={{ margin: '6px 0' }}><span><b>Ojo:</b> {revision.plan.inactivar.filter(p => revision.recientes.has(p.id)).length} de estas personas tienen registros en las últimas 3 semanas, así que probablemente siguen trabajando. Ya quedaron marcadas para <b>dejarlas activas</b>; desmárcalas si de verdad se fueron.</span></p>}
+              <ul className="pe-rev-lista">{revision.plan.inactivar.map(p => { const ult = revision.recientes?.get(p.id); return <li key={p.id}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={mantener.has(p.id)} onChange={e => setMantener(m => { const n = new Set(m); if (e.target.checked) n.add(p.id); else n.delete(p.id); return n; })} aria-label={`Dejar activa a ${p.nombre}`} />
+                  <span><b style={{ fontWeight: 600 }}>{p.nombre}</b> <small>· {esSinCodigo(p) ? 'sin código' : `Emp.Cod ${p.id}`}{p.mesa ? ` · mesa ${mesaTexto(p.mesa)}` : ''} · {p.razon === 'retirado' ? 'RETIRADO en nómina' : p.razon === 'ambos' ? 'no está en el listado y RETIRADO en nómina' : 'no está en el listado'}{p.nota ? ` (${p.nota})` : ''}</small>
+                    {ult ? <small style={{ display: 'block', color: 'var(--primary)', fontWeight: 600 }}><i className="fa-solid fa-clock-rotate-left"></i> Tiene registros: último el {fechaCorta(ult)} ({haceDias(ult)}) — no parece inactiva</small>
+                      : <small style={{ display: 'block' }}>Sin registros en las últimas 3 semanas</small>}
+                    <small style={{ display: 'block' }}>{mantener.has(p.id) ? <>☑ Se deja <b>activa</b> (desmarca para inactivarla)</> : <>Marca la casilla para <b>dejarla activa</b></>}</small></span>
+                </label></li>; })}</ul></details>}
+            {revision.plan.reactivar.length > 0 && <details><summary>Volverán a activas ({revision.plan.reactivar.length})</summary><ul className="pe-rev-lista">{revision.plan.reactivar.map(p => <li key={p.id}>{p.nombre} <small>· Emp.Cod {p.id} · {p.razon === 'nomina' ? 'ACTIVO en nómina' : 'reaparece en el listado'}</small></li>)}</ul></details>}
+            {revision.plan.nomina?.usable && revision.plan.nomina.faltanEnCatalogo?.length > 0 && <details><summary>Activas en nómina ({AREAS_NOMINA.join(' / ').toLowerCase()}) que no están en el catálogo ({revision.plan.nomina.faltanEnCatalogo.length})</summary><ul className="pe-rev-lista">{revision.plan.nomina.faltanEnCatalogo.map(f => <li key={f.id}>{f.nombre} <small>· ID {f.id} · {f.area.toLowerCase()}</small></li>)}</ul><p className="pe-rev-nota">Solo es un aviso: la nómina no crea personas. Se agregan con el listado de Activos Boncheo o con «Agregar persona manualmente».</p></details>}
+            {revision.plan.otroNombre.length > 0 && <details open><summary>Mismo código, otro nombre ({revision.plan.otroNombre.length})</summary><ul className="pe-rev-lista">{revision.plan.otroNombre.map(x => <li key={x.id}>Emp.Cod {x.id}: <s>{x.antes}</s> → <b>{x.ahora}</b></li>)}</ul><p className="pe-rev-nota">Un código solo puede ser de una persona: si el código se reasignó, al aplicar el nombre se actualiza y el historial de ese código queda con la persona nueva. Si no es lo que quieres, cancela y corrige el listado.</p></details>}
+            {propFinal > 0.4 && inactFinal > 10 && (
+              <label className="pe-rev-alerta"><input type="checkbox" checked={confirmaMuchas} onChange={e => setConfirmaMuchas(e.target.checked)} /> <span><b>Ojo:</b> se inactivaría el {Math.round(propFinal * 100)} % de las activas. Confirmo que el listado es el completo y no uno parcial.</span></label>
+            )}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+              <button className="btn-primary" disabled={procesando || (propFinal > 0.4 && inactFinal > 10 && !confirmaMuchas)} onClick={confirmarRevision}><i className="fa-solid fa-check"></i> Aplicar el listado</button>
+              <button className="btn-secondary" disabled={procesando} onClick={() => setRevision(null)}>Cancelar (no se cambia nada)</button>
+            </div>
+          </section>
+        )}
+        {puedeModificar && vencidas.length > 0 && (
+          <section className="alert warning pe-vencidas" role="alert">
+            <div><i className="fa-solid fa-clock"></i> <b>{vencidas.length} persona{vencidas.length === 1 ? '' : 's'} inactiva{vencidas.length === 1 ? '' : 's'} cumplieron {MESES_RETENCION_INACTIVAS} meses.</b> No se borra nada solo: confirma si se eliminan o cancela para conservarlas.</div>
+            {revVencidas && <ul className="pe-rev-lista">{vencidas.map(p => <li key={p.id}>{p.nombre} <small>· inactiva desde {String(p.inactivo_desde).slice(0, 10)}</small> <button type="button" className="btn-secondary pe-mini" onClick={() => conservar([p.id])}>Conservar</button></li>)}</ul>}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+              {!revVencidas ? <button className="btn-secondary" onClick={() => setRevVencidas(true)}>Revisar la lista</button>
+                : <button className="btn-primary" disabled={procesando} onClick={() => { if (window.confirm(`¿Eliminar definitivamente a ${vencidas.length} persona(s) del catálogo?\n\nLas que tengan registros en el Histórico no se pueden eliminar y se conservarán.`)) eliminarVencidas(); }}><i className="fa-solid fa-trash-can"></i> Confirmar eliminación ({vencidas.length})</button>}
+              <button className="btn-secondary" disabled={procesando} onClick={() => conservar(vencidas.map(p => p.id))}>Cancelar: conservar todas</button>
+            </div>
+          </section>
+        )}
         {!puedeModificar && mensaje && <div className="alert err">{mensaje.texto}</div>}
 
         <section className="cards">
@@ -180,14 +318,17 @@ export default function Personas() {
             <div><span>Inactivas</span><h2>{vigentes.filter(p => !p.activo).length}</h2><small>desactivadas</small></div></div>
         </section>
 
+        <PlanoMesas personas={vigentes.filter(p => p.activo)} />
+
         <section className="filters">
           <div className="search">
             <i className="fa-solid fa-magnifying-glass"></i>
             <input type="text" placeholder="Buscar por nombre, mesa o Emp.Cod..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--gray)' }}>
-            <input type="checkbox" checked={soloActivas} onChange={e => setSoloActivas(e.target.checked)} /> Solo activas
-          </label>
+          <div className="pe-estado-filtro" role="group" aria-label="Mostrar personas">
+            {[['activas', 'Activas', vigentes.filter(p => p.activo).length], ['inactivas', 'Inactivas', vigentes.filter(p => !p.activo).length], ['todas', 'Todas', vigentes.length]].map(([k, t, n]) =>
+              <button key={k} type="button" className={filtroEstado === k ? 'on' : ''} aria-pressed={filtroEstado === k} onClick={() => setFiltroEstado(k)}>{t} <small>{n}</small></button>)}
+          </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--gray)' }} title="Menos de 10 horas trabajadas en todo el histórico">
             <input type="checkbox" checked={soloPocaActividad} onChange={e => setSoloPocaActividad(e.target.checked)} /> Poca actividad (&lt; {UMBRAL_POCA_ACTIVIDAD_HORAS} h)
           </label>
@@ -198,12 +339,12 @@ export default function Personas() {
 
         <div className="alert-inline">
           <i className="fa-solid fa-circle-info"></i>
-          Desactivar una persona <strong>no borra sus registros del Histórico</strong>: sus tallos siguen contando en los totales semanales y mensuales. Solo deja de aparecer para asignaciones nuevas.
+          Desactivar una persona <strong>no borra sus registros del Histórico</strong>: sus tallos siguen contando en los totales semanales y mensuales. Solo deja de aparecer para asignaciones nuevas. Las inactivas se guardan 7 meses (se ve cuánto falta en la columna Estado); después la app pide confirmar antes de eliminar, y puedes cancelarlo con el escudo. Desmarca «Solo activas» para verlas. «Eliminar» (papelera) es solo para quien nunca tuvo registros.
         </div>
 
         <section className="table-panel">
           <div className="table-scroll">
-            <table>
+            <table className="tabla-tarjetas">
               <thead><tr><th>Código (mesa)</th><th>Nombre</th><th>Emp.Cod</th><th>Rol</th><th>Horas trabajadas</th><th>Estado</th>{puedeModificar && <th>Acciones</th>}</tr></thead>
               <tbody>
                 {cargando && <FilasEsqueleto columnas={7} />}
@@ -215,18 +356,22 @@ export default function Personas() {
                     <tr key={p.id}>
                       {editando
                         ? <td><input type="number" style={{ width: 80 }} value={borrador.mesa} onChange={e => setBorrador(b => ({ ...b, mesa: e.target.value }))} /></td>
-                        : <td><strong>{p.mesa ?? '—'}</strong></td>}
+                        : <td><strong>{mesaTexto(p.mesa)}</strong></td>}
                       {editando
                         ? <td><input type="text" value={borrador.nombre} onChange={e => setBorrador(b => ({ ...b, nombre: e.target.value }))} /></td>
                         : <td>{p.nombre}</td>}
-                      <td>{p.id}</td>
+                      <td>{esSinCodigo(p) ? <span className="status warning" title="No trae Emp.Cod: persona indirecta o clasificadora. Se puede asignar igual.">Sin código</span> : p.id}</td>
                       {editando
                         ? <td><input type="text" value={borrador.rol} onChange={e => setBorrador(b => ({ ...b, rol: e.target.value }))} /></td>
                         : <td>{p.rol || '—'}</td>}
                       <td>{horas < UMBRAL_POCA_ACTIVIDAD_HORAS
                         ? <span className="badge-poco-tiempo"><i className="fa-solid fa-triangle-exclamation"></i> {horas} h</span>
                         : <span>{horas} h</span>}</td>
-                      <td><span className={`status ${p.activo ? 'success' : 'danger'}`}>{p.activo ? 'Activa' : 'Inactiva'}</span></td>
+                      <td><span className={`status ${p.activo ? 'success' : 'danger'}`}>{p.activo ? 'Activa' : 'Inactiva'}</span>{(() => { const r = retenciones.get(p.id); if (!r) return null;
+                        if (r.tipo === 'conservar') return <small className="pe-reten ok" title="Se canceló la eliminación"><i className="fa-solid fa-shield"></i> Se conserva</small>;
+                        if (r.tipo === 'vencida') return <small className="pe-reten mal"><i className="fa-solid fa-clock"></i> Plazo cumplido</small>;
+                        if (r.tipo === 'plazo') return <small className="pe-reten" title={`Se pide confirmar la eliminación el ${r.limite}`}><i className="fa-regular fa-clock"></i> {r.dias > 45 ? `${Math.round(r.dias / 30)} meses` : `${r.dias} días`} para eliminar</small>;
+                        return null; })()}</td>
                       {puedeModificar && (
                         <td>
                           {editando ? (
@@ -240,6 +385,8 @@ export default function Personas() {
                               <button title={p.activo ? 'Desactivar' : 'Activar'} onClick={() => toggleActivo(p)}>
                                 <i className={`fa-solid ${p.activo ? 'fa-user-slash' : 'fa-user-check'}`}></i>
                               </button>
+                              {!p.activo && retencionLista && <button title={p.no_eliminar ? 'Volver a contar el plazo de eliminación' : 'Cancelar la eliminación: conservar siempre'} onClick={() => conservar([p.id], !p.no_eliminar)}><i className={`fa-solid ${p.no_eliminar ? 'fa-shield-halved' : 'fa-shield'}`}></i></button>}
+                              <button className="pe-eliminar" title="Eliminar del catálogo (solo si no tiene historial)" aria-label={`Eliminar a ${p.nombre}`} onClick={() => eliminar(p)}><i className="fa-solid fa-trash-can"></i></button>
                             </>
                           )}
                         </td>

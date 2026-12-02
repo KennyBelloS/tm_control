@@ -1,3 +1,4 @@
+import { animacionGrafico } from '../lib/vidaGraficos';
 import Chart from 'react-apexcharts';
 import { etiquetaHora } from '../lib/clasificacionCalculos';
 
@@ -9,7 +10,7 @@ export default function ClasificacionChart({ datos, height = 300 }) {
     <Chart
       type="line" height={height} series={series}
       options={{
-        chart: { toolbar: { show: false }, fontFamily: 'inherit', zoom: { enabled: false }, animations: { speed: 700 } },
+        chart: { toolbar: { show: false }, fontFamily: 'inherit', zoom: { enabled: false }, animations: animacionGrafico },
         colors: ['#166534', '#C9932B'],
         stroke: { curve: 'smooth', width: [4, 3], dashArray: [0, 6], lineCap: 'round' },
         markers: { size: [5, 0], strokeColors: '#fff', strokeWidth: 2, hover: { size: 8 } },

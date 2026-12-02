@@ -20,6 +20,62 @@ export const FUNCIONES_NUEVAS = {
   precarga: '1.10.0',                  // sin internet: lo que usas queda listo apenas entras
   'avisos-fuera': '1.9.0',             // avisos importantes fuera de la app, a quien el Administrador active
   'eventos-presentacion': '1.9.0',     // la presentación muestra cuándo una línea supera a otra o el rendimiento cambia de golpe
+  identidad: '1.12.0',                 // nueva identidad visual (libro de producción), login y correo de recuperación
+  mascotas: '1.12.0',                  // mariposa y araña decorativas para personas definidas
+  agua: '1.14.0',                      // botones con efecto de agua, fondo del inicio de sesión y recarga
+  'cara-turno': '1.14.0',              // la cara que cambia de humor en Producción en vivo
+  'plano-mesas': '1.23.0',
+  'tablas-tarjetas-movil': '1.27.0',
+  'hoja-filtros-movil': '1.28.0',
+  'dock-todos-modulos': '1.29.0',
+  'firma-visual-modulos': '1.30.0',
+  'curva-aprendizaje': '1.31.0',
+  'personas-inactivas': '1.32.0',
+  'dock-lateral-nomina': '1.33.0',
+  'curva-esperado': '1.34.0',
+  'calendario-3d': '1.35.0',
+  'invernadero-cristal': '1.36.0',
+  'pulso-turno': '1.37.0',
+  'marco-hoja': '1.38.0',
+  'menus-encima': '1.38.1',
+  'vuelta-translucido': '1.38.2',
+  'escena-siempre-todo': '1.38.3',
+  'dock-escondido': '1.38.4',
+  'dashboard-todo-visible': '1.38.5',
+  'nomina-bien-leida': '1.39.0',
+  'curva-parametros': '1.40.0',
+  'curva-automatica': '1.41.0',
+  'curva-tallos-fijos': '1.41.1',
+  'accesos-respaldos': '1.42.0',
+  'carga-logo-armado': '1.42.1',
+  'entrada-3d': '1.43.1',
+  'logo-insignia-verde': '1.43.2',
+  'carga-fluida': '1.43.3',
+  'cambiar-persona-historico': '1.43.4',
+  'festividades-con-color': '1.43.5',
+  'carga-festiva': '1.43.6',
+  'cambiar-persona-en-edicion': '1.43.7',
+  'modulos-sin-trabas': '1.43.8',
+  'arranque-festivo': '1.43.9',
+  'curva-clara': '1.41.2',
+  'logo-y-carga': '1.41.3',
+  'movimiento-movil': '1.26.0',
+  'hora-a-hora-10am': '1.25.0',
+  'eliminar-persona': '1.24.0',  // Personas: botón Eliminar (solo sin historial); cara en barra; presentación sin riel             // Personas: plano de mesas; Rendimientos: colaboradores del turno; Reportes: índice; Dashboard: producción acumulada
+  'mapa-rendimiento': '1.22.0',        // Rendimientos: mapa t/h por línea y bloque
+  'identidad-modulos': '1.21.0',       // Cada módulo con su color, su banda con colinas y su numeral
+  'tema-luminoso': '1.20.0',           // Capa visual luminosa y recuperación de lo original (cara en el anillo, criatura en el resumen, hora de Clasificación)
+  'tablero-nuevo': '1.19.0',           // Fase 2 del rediseño: Dashboard con jerarquía y navegación propia del celular
+  'riel-nuevo': '1.18.2',              // Fase 1 del rediseño: barra lateral nueva y logo que viaja desde la carga
+  'qr-general': '1.17.0',             // TIC: QR general por nombre y QR de persona al instante
+  'boton-ultimo-dia': '1.16.1',        // «Ver el último día cargado» se ve completo
+  'credencial-tic': '1.16.0',        // credencial QR con todo el TIC
+  'escena-colina': '1.15.7',           // inicio de sesión: colina con ramo de rosas, persona con cámara y logo al hacer clic
+  'fondo-visible': '1.15.2',           // fondo del inicio de sesión y agua de botones más visibles; criaturas discretas
+  'dia-anterior': '1.15.1',            // selector grande «Turno actual / Día anterior» y presentación de carga renovada
+  'credencial-qr': '1.15.0',           // TIC: credencial digital con QR, vencimiento real y revocación
+  'avisos-masivos': '1.15.0',          // Notificaciones: marcar todas como leídas, eliminar todas y aviso al cargar devoluciones
+  incidentes: '1.13.0',                // Seguridad: centro de incidentes agrupados y nuevo estado de protección
   rosas: '1.8.0'                       // Mi perfil con avatares de rosas y el festejo con la acción
 };
 const ms = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));

@@ -8,6 +8,8 @@ import { leerHito, guardarHito } from '../lib/hitosAlmacen';
 import FlorMeta from './FlorMeta';
 import { fechaLocalISO } from '../lib/clasificacionCalculos';
 import NumeroAnimado from './NumeroAnimado';
+import { Trofeo, Franja } from '../identidad/Marcas';
+import Surcos from '../identidad/Surcos';
 
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -16,7 +18,7 @@ export default function SaludoDia({ tallos = 0, cumplimiento = 0, meta = 0, bloq
   const { sesion } = useSesion();
   const { fiesta } = useEfectos();
   const ahora = new Date(), h = ahora.getHours();
-  const franja = h < 12 ? { t: 'Buenos días', e: '☀️' } : h < 19 ? { t: 'Buenas tardes', e: '🌤️' } : { t: 'Buenas noches', e: '🌙' };
+  const franja = h < 12 ? { t: 'Buenos días' } : h < 19 ? { t: 'Buenas tardes' } : { t: 'Buenas noches' };
   const nombre = String(sesion?.nombre || '').trim().split(/\s+/)[0];
   const fecha = cap(ahora.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }));
   const faltan = Math.max(0, meta - tallos);
@@ -36,16 +38,17 @@ export default function SaludoDia({ tallos = 0, cumplimiento = 0, meta = 0, bloq
     refHito.current = h;
     if (!nuevo) return;
     guardarHito('dash', hoy, nuevo);
-    if (nuevo >= 100) avisar('🏆 ¡Meta del día cumplida! Gran trabajo de todo el equipo.');
-    else { avisar(`${fiesta ? fiesta.emoji : '🌸'} ¡${nuevo}% de la meta del día!`); celebrar(); }
+    if (nuevo >= 100) avisar('¡Meta del día cumplida! Gran trabajo de todo el equipo.');
+    else { avisar(`¡${nuevo}% de la meta del día!`); celebrar(); }
   }, [cumplimiento, bloques]);                                  // eslint-disable-line react-hooks/exhaustive-deps
   const pct = Math.max(0, Math.min(100, Math.round(cumplimiento)));
   return (
     <section className={`saludo-dia ${cumplida ? 'cumplida' : ''}`} aria-label="Resumen del día">
-      <div className="saludo-emoji" aria-hidden="true">{cumplida ? '🏆' : fiesta ? fiesta.emoji : franja.e}</div>
+      <Surcos className="saludo-surcos" vivo={false} semilla={11} filas={13} />
+      <div className={`saludo-emoji ${!cumplida && fiesta ? 'con-emoji emoji-real' : ''}`} aria-hidden="true">{cumplida ? <Trofeo size={46} /> : fiesta ? fiesta.emoji : <Franja h={h} size={44} />}</div>
       <div className="saludo-texto">
         <h2>{franja.t}{nombre ? <>, <span>{nombre}</span></> : null}</h2>
-        <p className="saludo-fecha">{fecha}{fiesta && <b className="saludo-fiesta">{fiesta.emoji} {fiesta.saludo}</b>}</p>
+        <p className="saludo-fecha">{fecha}{fiesta && <b className="saludo-fiesta">{fiesta.saludo}</b>}</p>
         <p className="saludo-msg">{mensaje}</p>
       </div>
       <div className="saludo-anillo" role="img" aria-label={`Cumplimiento ${pct}%`} title="La flor se abre a medida que avanza la meta del día">

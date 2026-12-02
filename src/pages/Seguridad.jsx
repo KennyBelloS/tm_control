@@ -7,6 +7,8 @@ import { MODULOS, ROL_LABEL, puedeVer, puedeEditar, olvidarDatosLocales } from '
 import { evaluarSeguridad, clasificarEvento } from '../lib/seguridadSistema';
 import { combinarActividad, comportamiento } from '../lib/actividadUsuarios';
 import { avisar } from '../lib/avisos';
+import CentroIncidentes from '../components/seguridad/CentroIncidentes';
+import AccesosDispositivos from '../components/seguridad/AccesosDispositivos';
 
 const ROLES = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador'];
 const MODULO_TXT = { dashboard: 'Dashboard', personas: 'Personas', rendimientos: 'Rendimientos', reportes: 'Reportes', ranking: 'Ranking', lineas: 'Líneas', clasificacion: 'Clasificación', devoluciones: 'Devoluciones', colaborador: 'TIC', tableros: 'Tableros', indirectos: 'Indirectos', gerencia: 'Gerencia', configuracion: 'Configuración', usuarios: 'Usuarios', auditoria: 'Auditoría', seguridad: 'Seguridad', resumenes: 'Resúmenes', ayuda: 'Cómo se usa' };
@@ -75,25 +77,35 @@ export default function Seguridad() {
   return (
     <>
       <PageHeader title="Seguridad" subtitle="El estado de protección del sistema, solo para el Administrador." />
-      <div className="page seg">
-        <section className={`seg-hero seg-${ev.nivel.tono} panel`}>
-          <Escudo puntaje={ev.puntaje} tono={ev.nivel.tono} />
-          <div className="seg-hero-txt">
-            <small>Índice de seguridad <Nuevo id="seguridad" /></small>
+      <div className="page seg sg">
+        <section className={`sg-mando sg-${ev.nivel.tono}`} aria-label="Estado de la protección">
+          <div className="sg-puntaje">
+            <small>Estado de la protección <Nuevo id="seguridad" /></small>
+            <div className="sg-num"><b>{ev.puntaje}</b><span>/100</span></div>
             <h2>{ev.nivel.texto}</h2>
-            <p>{ev.pendientes.length === 0 ? 'Todo está en orden: no hay nada pendiente.' : `${ev.pendientes.length} ${ev.pendientes.length === 1 ? 'cosa conviene revisarla' : 'cosas conviene revisarlas'}${ev.pendientes.some(p => p.estado === 'critico') ? ', y hay algo urgente' : ''}.`}</p>
-            <div className="seg-chips"><span><i className="fa-solid fa-users"></i> {ev.resumen.activas} cuentas activas</span><span><i className="fa-solid fa-user-shield"></i> {ev.resumen.administradores} administradores</span><span><i className="fa-solid fa-pen-to-square"></i> {ev.resumen.editores} editan</span><span><i className="fa-solid fa-eye"></i> {ev.resumen.soloLectura} solo ven</span>{ev.resumen.especiales > 0 && <span><i className="fa-solid fa-user-lock"></i> {ev.resumen.especiales} con permiso especial</span>}</div>
+            <div className="sg-regla" role="img" aria-label={`Índice de seguridad: ${ev.puntaje} de 100`}>{Array.from({ length: 25 }, (_, i) => <i key={i} className={i < Math.round(ev.puntaje / 4) ? 'on' : ''} style={{ '--i': i }} />)}</div>
+            <p>{ev.pendientes.length === 0 ? 'Todo está en orden: no hay nada pendiente.' : `${ev.pendientes.length} ${ev.pendientes.length === 1 ? 'punto requiere' : 'puntos requieren'} atención${ev.pendientes.some(p => p.estado === 'critico') ? ', y hay algo urgente' : ''}.`}</p>
           </div>
-          <button className="btn-secondary seg-act" onClick={() => setVez(v => v + 1)} disabled={cargando}><i className={`fa-solid fa-rotate ${cargando ? 'fa-spin' : ''}`}></i> Revisar de nuevo</button>
+          <dl className="sg-indic">
+            <div><dt>Cuentas activas</dt><dd>{ev.resumen.activas}</dd><small>{ev.resumen.administradores} {ev.resumen.administradores === 1 ? 'administrador' : 'administradores'}</small></div>
+            <div><dt>Pueden editar</dt><dd>{ev.resumen.editores}</dd><small>{ev.resumen.soloLectura} solo ven</small></div>
+            <div><dt>Revisiones</dt><dd>{ev.checks.filter(c => c.estado === 'ok').length}<em>/{ev.checks.length}</em></dd><small>en orden</small></div>
+            <div><dt>Pendientes</dt><dd className={ev.pendientes.length ? 'sg-alerta' : ''}>{ev.pendientes.length}</dd><small>{ev.pendientes.some(p => p.estado === 'critico') ? 'con algo urgente' : 'por revisar'}</small></div>
+          </dl>
+          <button className="btn-secondary sg-revisar" data-agua=".sg-mando" data-agua-fuerza="0.3" onClick={() => setVez(v => v + 1)} disabled={cargando}><i className={`fa-solid fa-rotate ${cargando ? 'fa-spin' : ''}`}></i> Revisar de nuevo</button>
         </section>
+        {datos.actividad && <CentroIncidentes recientes={recientes} nombres={nombres} dias={datos.actividad.dias || dias} totalPeriodo={(datos.actividad.errores || []).reduce((s, e) => s + Number(e.total || 0), 0)} personasPeriodo={(datos.actividad.errores || []).length} />}
+        <AccesosDispositivos usuarios={datos.usuarios} />
         {!act.medido && <div className="alert warn seg-info-uso"><i className="fa-solid fa-circle-info"></i> El historial de uso (quién entra y qué errores ven) se activa cuando se completa la configuración de la base de datos. Mientras tanto, esas revisiones salen «sin datos».</div>}
-        {ev.pendientes.length > 0 && (
-          <section className="seg-sec"><h2><i className="fa-solid fa-list-check"></i> Qué conviene hacer</h2>
-            <ol className="seg-pend">{ev.pendientes.map((p, i) => <li key={p.id} className={`seg-p-${p.estado}`} style={{ '--i': i }}><span className="seg-n">{i + 1}</span><div><b>{p.titulo}</b><p>{p.detalle}</p>{p.accion && <em><i className="fa-solid fa-arrow-right"></i> {p.accion}</em>}{p.pasos && <ol className="seg-pasos">{p.pasos.map((t, k) => <li key={k}>{t}</li>)}</ol>}</div></li>)}</ol>
-          </section>)}
-        <section className="seg-sec"><h2><i className="fa-solid fa-clipboard-check"></i> Las {ev.checks.length} revisiones</h2>
-          <div className="seg-checks">{ev.checks.map((c, i) => <article key={c.id} className={`seg-check seg-e-${c.estado}`} style={{ '--i': i }}><span className="seg-ic"><i className={`fa-solid ${c.icono}`}></i></span><div><div className="seg-fila"><b>{c.titulo}</b><em><i className={`fa-solid ${ESTADO[c.estado].i}`}></i> {ESTADO[c.estado].t}</em></div><p>{c.detalle}</p><small>{c.peso} puntos</small></div></article>)}</div>
-        </section>
+        <div className="sg-dos">
+          <section className="sg-bloque" aria-labelledby="sg-prio"><header className="sg-cab"><h2 id="sg-prio">Qué atender primero</h2><p>Ordenado por riesgo: lo urgente arriba.</p></header>
+            {ev.pendientes.length === 0 ? <p className="sg-calma"><i className="fa-solid fa-circle-check"></i> No hay nada pendiente.</p> :
+              <ol className="sg-prio">{ev.pendientes.map((p, i) => <li key={p.id} className={`sg-p-${p.estado}`} style={{ '--i': i }}><span className="sg-n">{i + 1}</span><div><b>{p.titulo}</b><p>{p.detalle}</p>{p.accion && <em><i className="fa-solid fa-arrow-right"></i> {p.accion}</em>}{p.pasos && <ol className="seg-pasos">{p.pasos.map((t, k) => <li key={k}>{t}</li>)}</ol>}</div></li>)}</ol>}
+          </section>
+          <section className="sg-bloque" aria-labelledby="sg-rev"><header className="sg-cab"><h2 id="sg-rev">Protección, revisión por revisión</h2><p>{ev.checks.length} comprobaciones del sistema.</p></header>
+            <ul className="sg-rev">{ev.checks.slice().sort((a, b) => ['critico', 'aviso', 'nodato', 'ok'].indexOf(a.estado) - ['critico', 'aviso', 'nodato', 'ok'].indexOf(b.estado)).map(c => <li key={c.id} className={`sg-e-${c.estado}`}><span className="sg-luz" aria-hidden="true"></span><div><b>{c.titulo}</b><small>{c.detalle}</small></div><em>{ESTADO[c.estado].t}</em></li>)}</ul>
+          </section>
+        </div>
         <section className="seg-sec"><div className="seg-sec-cab"><h2><i className="fa-solid fa-ranking-star"></i> Quién usa la app <Nuevo id="uso-app" /></h2>
           <div className="seg-per" role="tablist" aria-label="Período">{PERIODOS.map(([d, t]) => <button key={d} role="tab" aria-selected={dias === d} className={dias === d ? 'on' : ''} onClick={() => setDias(d)}>{t}</button>)}</div></div>
           {act.medido ? (<>
@@ -117,9 +129,6 @@ export default function Seguridad() {
               </div>); })}</div>
           <p className="seg-nota">* permiso especial fijado por el Administrador. Toca una cuenta para ver cómo la usa.</p>
         </section>
-        {datos.actividad && <section className="seg-sec"><h2><i className="fa-solid fa-bug"></i> Errores recientes</h2>
-          {recientes.length === 0 ? <p className="seg-vacio"><i className="fa-solid fa-circle-check"></i> Ninguna persona ha visto errores. Todo bien.</p> : <ul className="seg-errs">{recientes.slice(0, 12).map((r, i) => <li key={i} style={{ '--i': i }}><code>{r.ref || '—'}</code><div><b>{nombres[r.usuario_id] || 'Cuenta eliminada'}</b><p>{r.mensaje}</p><small><i className={`fa-solid ${r.dispositivo === 'movil' ? 'fa-mobile-screen' : 'fa-desktop'}`}></i> {r.ruta || '—'} · {cuando(r.fecha)}</small></div></li>)}</ul>}
-        </section>}
         <section className="seg-sec"><h2><i className="fa-solid fa-key"></i> Mapa de permisos</h2>
           <div className="seg-matriz-caja"><table className="seg-matriz"><thead><tr><th>Módulo</th>{ROLES.map(r => <th key={r}>{ROL_LABEL[r]}</th>)}</tr></thead>
             <tbody>{modulos.map(m => <tr key={m}><th>{MODULO_TXT[m]}</th>{ROLES.map(r => { const ve = puedeVer(r, m), ed = ve && puedeEditar(r); return <td key={r} className={ed ? 'ed' : ve ? 've' : 'no'} title={`${ROL_LABEL[r]} · ${ed ? 've y edita' : ve ? 'solo ve' : 'sin acceso'}`}><i className={`fa-solid ${ed ? 'fa-pen' : ve ? 'fa-eye' : 'fa-lock'}`}></i></td>; })}</tr>)}</tbody></table></div>

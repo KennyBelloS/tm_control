@@ -70,7 +70,8 @@ Pensado para mostrar en una pantalla o televisor: diapositivas a pantalla comple
 
 El catálogo que une todo: el **Emp.Cod** une a la persona con el boncheo y la **mesa** es su código corto.
 
-1. Para cargar muchas personas, usa **Cargar Activos (Excel o PDF)**. Con el **PDF** del reporte (columnas Mesa, Nombre, Emp.Cod, Rol) solo se guarda la **mesa** de quien ya existe y quien falta se crea; las filas incompletas se ignoran sin avisar. Con el Excel se actualiza todo.
+1. Para cargar muchas personas, usa **Cargar Activos (Excel o PDF)**. Con el **PDF** del reporte (columnas Mesa, Nombre, Emp.Cod, Rol) solo se guarda la **mesa** de quien ya existe y quien falta se crea; las filas incompletas se ignoran sin avisar. Con el Excel se actualiza todo. **El listado que subes se toma como el de las personas activas**: quien no aparece pasa a **inactiva** y quien reaparece vuelve a **activa**. Antes de aplicar, la app te muestra quiénes son (y avisa si un código ahora trae otro nombre, o si se inactivaría más del 40 % de las activas). Con el PDF no se inactiva a las personas sin código, porque el PDF no las trae. Puedes elegir **a la vez** el reporte y el libro de nómina «ACTIVOS TM» (.xlsm): quien figura RETIRADO en la nómina también pasa a inactivo.
+   Las inactivas se **guardan 7 meses** (la columna Estado dice cuánto falta). Al cumplirse, la app **no borra sola**: avisa y pide confirmar la eliminación; con el escudo de cada fila, o con «Cancelar: conservar todas», se conservan para siempre. Las que ya tienen registros en el Histórico no se pueden eliminar sin borrar ese historial, y se conservan.
 2. Para agregar o corregir una, llena **Emp.Cod**, **Mesa (código)** y **Nombre completo** y pulsa **Guardar**.
 3. Mantén este catálogo al día: si una persona no está aquí, no aparece bien en los demás módulos.
 
@@ -133,6 +134,12 @@ La calidad de lo que se devuelve. Se alimenta con el Excel de devoluciones; al c
 - **Causas**, **Tendencia**, **Colaborador** (el seguimiento de una persona) y **Formadoras**.
 
 Las imágenes se pueden ver antes con **Vista previa** y bajar con **Descargar imagen**. La foto del *Top 5* trae el gráfico de barras y la tabla, como en la app. En el *Top 5* y en el *Top 3 por causa* eliges **Imagen con**: solo código (para mostrar en grupo), solo nombre (para verificar) o código y nombre. Los *mínimos de días trabajados* del Top 5 los fija el Administrador.
+
+### TIC — Curva de aprendizaje
+
+Dentro del TIC, la pestaña **Curva de aprendizaje** muestra cómo evoluciona el rendimiento de una persona. Elige **Con código** (toma sus datos de Personas y su rendimiento del Histórico) o **Manual** (tú escribes los puntos: fecha, tallos y horas, o directamente tallos por hora; la hora es opcional). Cambia la escala entre **hora a hora, día a día, semana a semana y mes a mes**. La curva dorada es el ajuste de aprendizaje (necesita al menos 5 puntos) y se proyecta hasta la meta.
+Arriba de la curva puedes fijar **lo esperado** de esa persona (tallos por hora y, opcional, una fecha): es distinto de la meta general, y la lectura te dice si va en ruta y cuándo llegaría. Debajo de la curva aparece **Más sobre esta curva**: fase (aprendiendo, estable o bajando), constancia, rachas sobre la meta, primera vez que llegó a la meta, horas acumuladas y el rendimiento por día de la semana. Arriba puedes **comparar con el promedio del equipo** o con **otra persona**, y bajar los puntos en **CSV**.
+
 
 ### TIC — Tablero Integrado del Colaborador
 
@@ -472,6 +479,361 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.43.9 — 01/12/2026 · Al recargar ya sale del color de la festividad y vuelven las entradas originales (≈ 1 día)
+
+Al recargar durante una festividad, la pantalla de arranque sale desde el primer instante con los colores de esa fecha (antes pasaba unos segundos en verde). Las animaciones de entrada de cada módulo y de las tarjetas en 3D vuelven a ser las de siempre; para que sigan fluidas, mientras entra la pantalla se pausa el movimiento de fondo y no se animan más de 14 elementos a la vez. Se quitó la línea clara que se veía en el borde durante la carga.
+
+### Versión 1.43.8 — 01/12/2026 · Cambiar de módulo sin trabas (≈ 1 día)
+
+Cada módulo conserva su forma propia de entrar, pero ahora es más corta y ligera: sin desenfoque, sin recortes ni giros pesados sobre pantallas enteras, y solo las primeras tarjetas hacen el gesto 3D. Los esqueletos de carga ya no laten todos a la vez. Se nota más al pasar de un módulo a otro.
+
+### Versión 1.43.7 — 01/12/2026 · Cambiar la persona desde la edición de la fila (≈ 1 día)
+
+Al pulsar el lápiz de una fila del Histórico, el nombre pasa a ser un botón «Cambiar persona» que sigue mostrando el nombre completo. Lo eliges de la lista, decides si mueves solo ese día o todos sus registros, y listo. El icono de persona de la fila sigue funcionando igual.
+
+### Versión 1.43.6 — 01/12/2026 · La carga late con más vida y se viste de la celebración (≈ 1 día)
+
+La pantalla de carga conserva solo el logo, pero ahora late fuerte, lanza ondas, tiene un halo que respira, destellos que giran y un brillo que lo recorre. Durante una festividad toma los colores de esa fecha y, en lugar de destellos, orbitan sus emojis. Sin festividad sigue verde. Con «reducir movimiento» queda quieta.
+
+### Versión 1.43.5 — 01/12/2026 · Festividades vuelven a pintar la app y la carga recupera el latido (≈ 1 día)
+
+- **Festividades con color:** cuando una festividad está activa, la app vuelve a vestirse de sus colores (Navidad en rojo y verde, Halloween en naranja…), como antes. **Solo en ese caso** cambian los colores; sin festividad, la app lleva los colores de la empresa. Se conservan los emojis reales y el adorno sobre el logo.
+- **Carga con latido:** después de armarse, el logo late (dos pulsos) y sale una onda suave, parecido a la versión anterior, durante unos 3 s. Sigue siendo solo el logo y solo usa opacidad y transformaciones, así que no se traba.
+- Sin cambios en la base de datos.
+
+### Versión 1.43.4 — 01/12/2026 · Carga solo con el logo, app más fluida y cambio de persona en el Histórico (≈ 1 día)
+
+- **Carga:** ahora solo se ve el logo armándose sobre el verde (sin título, barra, agua, rayos ni chispas). Se corrigió que se veía **dos veces** al recargar: la pantalla se volvía a crear a mitad de camino. Dura menos (≈ 2,3 s).
+- **App más fluida:** se detuvieron ciclos que corrían sin parar (la cara del turno repintaba en cada cuadro aunque estuviera quieta, el brillo del cursor y un observador que obligaba a medir la página con cada cambio) y se cambiaron unas 25 animaciones infinitas que repintaban sombras, filtros y fondos por versiones que solo usan opacidad. La barra superior ya no desenfoca el fondo al desplazar y la entrada 3D ya no usa desenfoque. En la prueba, el desplazamiento quedó a unos 60 cuadros por segundo y la pantalla quieta pasó de ≈ 38 a ≈ 56.
+- **Rendimientos → Histórico → botón «Cambiar persona»:** para cuando alguien cogió otro código en el Excel y apareció como otra persona. Eliges la persona correcta y pasas solo ese día o **todos** sus registros (los bloques de hora van con ellos). Si la persona correcta ya tiene registro ese día, puedes sumarlos. No necesita SQL nuevo.
+- **Festividades:** el logo vuelve a llevar el adorno de la festividad (🎄 en Navidad, 🎃 en Halloween…) sin cambiar ningún color de la empresa.
+- **Seguridad → Accesos:** cuando la conexión es del mismo equipo (`::1`, `127.0.0.1`, red local) ahora dice «Este equipo (conexión local)» en vez de «Lugar no disponible»; en producción sí se ubica por internet.
+- Sin cambios en la base de datos.
+
+### Versión 1.43.3 — 01/12/2026 · Carga más fluida y logo armado con colores de la marca (≈ 1 día)
+
+- **Más fluida:** la pantalla de carga ahora anima solo con transformaciones y opacidad (sin filtros, desenfoques ni sombras animadas) y la salida es un desvanecimiento suave en lugar de un recorte circular. Mientras está al frente, la app que ya cargó detrás no se pinta ni anima; al salir la carga, todo se reanuda. En la prueba, la carga pasó de unos 13 a unos 40 cuadros por segundo en un equipo sin tarjeta gráfica.
+- **Logo armado:** se combinó la animación de la 1.43.1 con la insignia redonda: aparece el disco, el aro gira y se asienta, el árbol brota del suelo, los lóbulos se abren, la flor roja florece y suelta pétalos. Al final entra la imagen real, que es la que vuela a la barra.
+- **Colores:** el fondo usa solo verdes de la paleta de la app (`#22883F → #166534 → #0F3D22`), el dorado de la paleta (`#C9932B`) y la insignia lleva verde `#3FAC49` y rojo `#D71920` de la guía de marca sobre disco blanco. Se quitaron los tonos que no eran de la paleta (`#1d7a3b`, `#E8C36A`, `#F3D58A`).
+- Sin cambios en la base de datos.
+
+### Versión 1.43.2 — 01/12/2026 · Vuelve el logo redondo y la carga con fondo verde (≈ 1 día)
+
+- **Logo:** se recuperó la insignia redonda real (aro, árbol y flor roja sobre disco blanco), ahora con los colores exactos de la marca (verde `#3FAC49`, rojo `#D71920`). Se ve igual en la pantalla de carga, la barra lateral, los encabezados y el inicio de sesión.
+- **Pantalla de carga:** vuelve el **fondo verde** de antes, con el aro dorado que se dibuja, las ondas y el nombre letra por letra. El resto de la 1.43.1 (animación 3D, reportes plegados, botón Horizontal, emojis de festividades) sigue igual.
+- Sin cambios en la base de datos.
+
+### Versión 1.43.1 — 01/12/2026 · Logo y carga con la marca, festividades sin cambiar colores, animación 3D en toda la app (≈ 1 día)
+
+- **Logo y pantalla de carga:** el emblema (árbol y flor) ya no va dentro de un círculo: se dibuja con los colores de la guía de marca (verde `#3FAC49`, rojo `#D71920`, negro) sobre fondo blanco/pastel. Al cargar, el suelo se traza, el árbol brota, los lóbulos se abren y la flor florece con una chispa de pétalos; luego aparece «TORREMOLINOS», «flower growers and distributors» y una línea verde que avanza con la espera.
+- **Dashboard como antes** (se quitó la cubierta oscura de la 1.43.0) y la **animación 3D se aplicó a muchas cosas**: tarjetas, paneles, tablas, avisos y títulos de todas las pantallas entran girados y a distinta profundidad, se acomodan y quedan planos; cada elemento se anima una sola vez. Con «reducir movimiento» no hay animación.
+- **Festividades:** ya no cambian ningún color de la empresa (la barra lateral sigue verde). Los emojis son los reales (🎄, 💐…) en la etiqueta de la barra superior, el saludo y la invitación.
+- **Rendimientos:** se quitó la tabla «Colaboradores del turno», que repetía información.
+- **Reportes:** «Resumen por línea y formadora», «Vista previa de Tiempo Productivo» y «Clasificación hora a hora» aparecen cerrados hasta que los abras. En la vista previa hay un botón **Horizontal** siempre visible que abre la imagen en pantalla completa y la gira sola (bloqueo de orientación; en iPhone, que no deja bloquearla, se gira la ventana).
+- Se guardó `CLAUDE.md` con los colores de la empresa y las reglas (fondos blancos/pastel, barra intacta).
+
+### Versión 1.43.0 — 01/12/2026 · Dashboard en cubierta de mando con paneles 3D (≈ 1 día)
+
+- **Nueva composición del Turno actual:** en lugar de la fila de tarjetas y el bloque de avance, ahora hay una «cubierta de mando» sobre un escenario verde con paneles de cristal de distintos tamaños: aro grande de cumplimiento, tallos de hoy contra la meta con hitos 25/50/75, mesas activas, total de tallos, rendimiento promedio, tallos por persona, tallos por hora del turno y el resumen vivo con su criatura. Son los mismos datos de siempre; no se calculó ni se inventó nada nuevo. Si no hay horas cargadas, el panel lo dice.
+- **Animación 3D de los paneles:** al abrir el Dashboard los paneles reales aparecen separados en el espacio, girados y a distintas profundidades, y se reorganizan hasta quedar planos y legibles. El botón **«Recomponer»** repite la animación cuando se quiera; con el mouse los paneles se inclinan un poco. En celular el efecto es más corto y sin cristal borroso para no cargar el teléfono. Con «reducir movimiento» no hay animación.
+- En celular la cubierta se apila: aro, tallos, cuatro indicadores en cuadrícula, horas y resumen vivo.
+
+### Versión 1.42.1 — 01/12/2026 · El logo se arma solo en la pantalla de carga (≈ 1 día)
+
+- **Pantalla de carga distinta:** el logo ya no aparece de golpe. El círculo brota, el aro verde se dibuja, el árbol crece desde el suelo y la flor florece con una explosión de pétalos rojos y dorados; después entra el nombre. La presentación dura ahora unos 3 segundos como mínimo para que se vea completa. Con «reducir movimiento» el logo aparece ya armado.
+
+### Versión 1.42.0 — 01/12/2026 · Quién entra y desde dónde, copias automáticas en silencio y pantalla de carga espectacular (≈ 1 día)
+
+- **Seguridad → «Quién entra, desde dónde y con qué»:** lista de dispositivos que se conectan (persona, equipo y navegador, ciudad aproximada, última vez). Desde ahí un administrador puede **denegar** un dispositivo o **cerrar la cuenta** de una persona. Un dispositivo denegado no ve ni el inicio de sesión: solo una pantalla de error con la temática de la app (referencia TM-403). Se detecta en unos 90 segundos; si no se puede comprobar, la app no se bloquea.
+- **Copias de seguridad:** en Auditoría → Copia de seguridad aparecen todas las copias guardadas, marcadas como manual o automática. «Generar copia ahora» también la guarda ahí. Cada 15 días se crea sola una copia, en silencio y sin avisar a nadie; se conservan las últimas 12 automáticas. Si algo falla, los administradores ven un error con la temática de la app («La copia automática no floreció») con un botón para ir a Auditoría.
+- **Pantalla de carga espectacular:** rayos de luz que giran, chispas doradas que suben, órbita dorada, onda de impacto cuando el logo se completa, además de lo anterior. Con «reducir movimiento» queda estática.
+- **Para activarlo:** ejecutar `supabase/migracion_accesos.sql` en Supabase y tener `SUPABASE_SERVICE_ROLE_KEY` en Vercel.
+
+### Versión 1.41.3 — 01/12/2026 · Personas sin código en la curva, logo vectorial y pantalla de carga renovada (≈ 1 día)
+- **Curva de aprendizaje, días trabajados:** el «día de experiencia» cuenta solo los días con tiempo trabajado y rendimiento; los días sin registro (domingos, festivos, ausencias) no cuentan ni ocupan lugar en la gráfica. La nota bajo la tabla lo dice.
+- **Persona sin código:** el primer día se registra solo con el **nombre** (pestaña Manual). Cuando ya tenga código, se elige su nombre en el catálogo y aparece el botón **«Asociar al código de …»**: todos sus puntos (y lo «esperado» si lo tenía) pasan a su código y la curva sigue completa. Si el nombre ya coincide con el del catálogo (sin importar tildes, mayúsculas o espacios), sus puntos también se juntan solos en la vista «Con código».
+- **Logo vectorial:** el logo se redibujó en vectorial (misma forma y colores), se ve nítido en cualquier tamaño en la pantalla de carga, la barra lateral, el encabezado del celular, el inicio de sesión, la bienvenida y el modo presentación. Los PDF y las credenciales conservan el logo anterior.
+- **Pantalla de carga nueva:** fondo con profundidad, logo grande que «crece» dentro de su círculo con un brillo, halo dorado, anillo de avance real, nombre letra por letra, regla dorada que se llena durante la carga y el mismo cierre en iris con vuelo del logo a la barra. Con «reducir movimiento» queda estática.
+
+### Versión 1.41.2 — 01/12/2026 · Curva de aprendizaje más clara para seguir a las personas nuevas (≈ 1 día)
+- **La línea oscura ahora es el rendimiento real de cada día** unido punto a punto (antes era un promedio móvil que no coincidía con los puntos y confundía). Cada punto muestra su número y es verde si cumple el mínimo de su día o vino si queda por debajo.
+- **El mínimo de la tabla** se ve como escalones con el valor de cada día escrito encima; el eje muestra primero «Día N» y debajo la fecha.
+- Se quitó el relleno y el promedio móvil de esa vista; la curva de aprendizaje queda como «Tendencia» discreta y la **Meta** es la de Configuración («Meta de tallos por hora / persona»), con su valor en la leyenda.
+- Nueva frase de lectura arriba de la gráfica: cuántos días con tabla lleva, cuántos cumplió, y cuánto hizo frente a lo pedido el último día.
+- Leyenda en lenguaje simple. En el celular se oculta el rótulo de la meta sobre la gráfica para que no tape los números.
+
+### Versión 1.41.1 — 30/11/2026 · Curva de aprendizaje: tallos fijos de la tabla y % calculado contra la meta (≈ 1 día)
+- **Las tablas de Configuración ahora guardan los tallos mínimos esperados** (fijos, tal como están en las tablas originales) y el **% mínimo de rendimiento se calcula solo**: tallos esperados ÷ meta por hora del proceso. Si cambia la meta, cambia el %, no los tallos.
+- Días **3 al 10** (antes 2 al 9). Clasificación: 56-112-169-225-281-337-393-450 tallos (meta 550). Boncheo: 44-87-131-175-218-262-306-350 tallos (meta 450). Calidad mínima 90 %. Cada tabla tiene su propia meta, que se puede cambiar.
+- La gráfica y la tabla «Sus primeros días frente a la tabla» usan esos tallos como mínimo de cada día. Si ya habías guardado tablas con el formato anterior (en %), se reemplazan por las originales.
+
+### Versión 1.41.0 — 28/11/2026 · Filtro de inactivas y curva de aprendizaje automática con la tabla de Configuración (≈ 1 día)
+- **Personas:** el filtro ahora es **Activas / Inactivas / Todas** (con cuántas hay de cada una). Antes solo se podía ver «solo activas» o todas.
+- **TIC → Curva de aprendizaje (vista Día a día):** la gráfica usa sola la tabla de Configuración. Cada punto sabe en qué **día de experiencia** va la persona (cuenta los días trabajados desde su primer registro) y se dibuja el **mínimo de la tabla** en escalones dorados. Los puntos quedan **verdes si cumplen** el mínimo de su día y **vino si están por debajo**; debajo del eje se ve «Día 2… Día 9». La curva ajustada pasa a verde claro para no confundirse con el mínimo.
+- Se elige la tabla del **bonchador** o del **clasificador** (por defecto según el rol de la persona). Nuevo cuadro «Días de la tabla: X de Y cumplidos» y la tabla «Sus primeros días frente a la tabla» con fecha, mínimo, real, barra de avance y estado.
+- Las festividades y sus emojis se conservan tal cual.
+
+### Versión 1.40.0 — 28/11/2026 · Configuración: tablas de curva de aprendizaje del bonchador y del clasificador (≈ 1 día)
+- **Nuevo en Configuración → «Curva de aprendizaje — rendimiento mínimo por día»:** dos tablas editables, **Boncheo (bonchador)** y **Clasificación (clasificador)**. Cada fila es un día de experiencia con su **% mínimo de calidad** y **% mínimo de rendimiento**; el **rendimiento mínimo esperado** se calcula solo: meta de tallos por hora × % mínimo de rendimiento.
+- Arrancan del **día 2 al día 9** con los porcentajes de las tablas originales (Boncheo 10-19-29-39-49-58-68-78 %; Clasificación 10-20-31-41-51-61-72-82 %; calidad 90 %). Los tallos ya no salen de 450: salen de la meta por hora configurada.
+- Cada tabla puede tener su propia meta por hora (bonchador y clasificador); si se deja vacía usa la «Meta de tallos por hora / persona» general. Se pueden cambiar días y porcentajes, agregar o quitar días y volver a la tabla original.
+- **Base de datos:** se guardan en `configuracion.curva_aprendizaje`. Si la columna no existe, correr una vez `supabase/migracion_curva_parametros.sql` en el SQL Editor; mientras tanto se guardan solo en ese navegador y la pantalla lo avisa.
+
+### Versión 1.39.0 — 28/11/2026 · Nómina: activas e inactivas bien leídas, solo Manufactura y Empaque, y opción de dejar activa (≈ 1 día)
+- **Arreglo importante:** en la nómina «ACTIVOS TM» una misma persona puede tener varias filas con el mismo ID (un contrato anterior RETIRADO y el actual ACTIVO). La app se quedaba con la última fila y por eso marcaba como RETIRADA a gente activa (por ejemplo Adriana Puerto Pinilla). Ahora, **si cualquier fila de esa persona dice ACTIVO, cuenta como activa**. Con el archivo del 18 de noviembre: antes salían 42 personas retiradas por error; ahora solo las que de verdad figuran retiradas.
+- **Solo Manufactura y Empaque:** de la nómina solo se tienen en cuenta las personas de la columna AREA = MANUFACTURA o EMPAQUE. A nadie de otra área lo inactiva ni lo reactiva la nómina.
+- **Filas y columnas ocultas:** se leen igual (también las que esconde el filtro de Excel) y las columnas se buscan por su título, no por su posición.
+- **Dejar activa:** en la revisión, cada persona que pasaría a inactiva tiene una casilla «Dejar activa». Si tiene registros en las **últimas 3 semanas** (Histórico o Turno Actual), la app lo avisa con la fecha del último registro y la deja marcada para seguir activa; desmárcala si de verdad se fue.
+- Quien figura ACTIVO en nómina (manufactura/empaque) y estaba inactiva en el catálogo vuelve a activa. Se avisa quién está activo en nómina y falta en el catálogo (la nómina no crea personas).
+
+### Versión 1.38.5 — 28/11/2026 · El Dashboard vuelve a mostrar todo y los gráficos no se salen de sus tarjetas (≈ 1 día)
+- **Arreglo:** el Dashboard abría mostrando solo la primera escena del dock (Turno Actual) y escondía Último Histórico, Clasificación y formadoras y Visualizaciones. Ahora siempre se abre con **todo visible**, igual que las demás pantallas.
+- **Arreglo:** si cambia el ancho del área de contenido (dock, menú plegado, barra de desplazamiento) los gráficos se vuelven a medir; ya no se salen por el borde de su tarjeta. Los textos largos parten línea dentro de la tarjeta.
+- Se quitó la segunda barra de iconos que aparecía encima del contenido del Dashboard (repetía los mismos iconos del dock).
+
+### Versión 1.38.4 — 28/11/2026 · El dock de escenas se esconde y ya no tapa el contenido (≈ 1 día)
+- **Solo apariencia:** los iconos de la derecha (escenas de cada pantalla) ahora quedan pegados al borde, casi transparentes y con una franja visible. Al acercar el puntero (o tocarlos en el celular) se despliegan y se ven completos. La pantalla usa todo el ancho: ya no se reserva espacio ni se superponen sobre tarjetas o gráficos. No cambia ningún dato ni función.
+
+### Versión 1.38.3 — 28/11/2026 · Personas: ya no se esconden las tarjetas ni el plano de mesas (≈ 1 día)
+- **Arreglo:** en Personas (y en las demás pantallas con iconos de escenas a la derecha) la app recordaba la última escena elegida. Si tocabas «Listado de personas» y volvías después, las tarjetas y el plano de mesas quedaban ocultos y solo se veían al recargar la página. Ahora cada pantalla **siempre se abre mostrando todo** («Ver todo»); las escenas siguen funcionando mientras estás en la pantalla.
+
+### Versión 1.38.2 — 28/11/2026 · Se vuelve al aspecto translúcido anterior (≈ 1 día)
+- **Se retiró el rediseño visual de las versiones 1.36 a 1.38** (marco verde con hoja crema, pestaña del menú, losas, tablas de papel, botones píldora, Pulso del turno y transiciones 3D). La app vuelve al aspecto translúcido de la versión 1.34.
+- Se conserva el **calendario propio** de la 1.35 y el cambio de los colores a los hexadecimales corporativos exactos.
+
+### Versión 1.38.1 — 28/11/2026 · Corrección: menús y notificaciones tapados (≈ 1 día)
+- **Arreglado**: el panel de notificaciones y el menú del perfil quedaban por debajo de las tarjetas del contenido. Ahora siempre se ven encima. También se quitó la cuadrícula decorativa que se veía a través del menú.
+
+### Versión 1.38.0 — 28/11/2026 · Nueva apariencia «Marco y hoja» (≈ 1 día)
+- **Otro cascarón para toda la app**: un marco verde profundo con luz de atardecer y la aplicación como una **hoja de papel crema** encajada con esquinas amplias. El menú vive sobre el marco y el módulo activo es una **pestaña que se funde con la hoja** (mismos módulos, mismo orden, mismas rutas).
+- **Estilo editorial**: etiqueta de módulo en píldora, títulos finos, secciones con regla punteada, tablas de papel con encabezado en monoespaciada, paneles planos con borde fino y botones en forma de píldora.
+- **Planos flotantes inclinados** para el indicador protagonista (solo con ratón; en táctil quedan planos).
+- En tema oscuro la hoja se vuelve verde casi negro; los títulos grandes ahora se leen bien.
+- En celular se conserva la navegación inferior de siempre; el cascarón con marco es solo de escritorio (≥ 1024 px).
+
+### Versión 1.37.0 — 28/11/2026 · Pulso del turno y indicador protagonista en cada módulo (≈ 1 día)
+- **Pulso del turno (Dashboard)**: las horas del Turno Actual como columnas en perspectiva. Al pasar o tocar una hora, el panel muestra sus tallos, mesas, rendimiento, el cambio con signo frente a la hora anterior y qué horas quedaron por debajo del 80 % de la meta por hora (regla visible). Se puede alternar entre tallos y rendimiento. Usa solo los datos que ya calcula el Dashboard.
+- **Indicador protagonista** en Personas, Rendimientos, Líneas y los demás módulos con resumen: el primer dato pasa a una losa verde grande con luz; los demás se acomodan al lado (en celular, el protagonista ocupa todo el ancho).
+- **Dock lateral** recogido en celular para no tapar contenido.
+
+### Versión 1.36.0 — 28/11/2026 · Rediseño «Invernadero de cristal» (≈ 1 día)
+- **Nueva dirección visual en toda la app**: luz ambiental de los colores de marca, suelo en perspectiva bajo el encabezado, títulos con volumen, losas extruidas para los datos, paneles de cristal, cabeceras de tablas en verde profundo y botón principal con relieve que se hunde al pulsar.
+- **Dashboard recompuesto** (mismos cuatro datos del Turno Actual): el total de tallos pasa a ser la pieza protagonista, grande y con luz, y los demás datos se acomodan a su lado. En celular se apilan en dos columnas.
+- **Inclinación 3D suave** (máximo 5°) en las tarjetas destacadas, solo con ratón y sin «reducir movimiento».
+- Los colores quedan fijados a los hexadecimales corporativos (#0F3D22, #166534, #2F9E4F, #22883F, #C9932B, #A91D3A, #F5F4EF); se sustituyeron los pocos tonos parecidos que había.
+
+### Versión 1.35.0 — 28/11/2026 · Calendario propio y transiciones 3D entre módulos (≈ 1 día)
+- **Calendario propio en todas las fechas**: ya no sale el selector del navegador. Cada campo de fecha muestra la fecha escrita («27 nov 2026») y abre un calendario con semana desde el lunes, meses y años, **Hoy**, **Borrar**, fechas fuera de rango deshabilitadas, teclado completo y la opción de escribir dd/mm/aaaa. En el celular se abre centrado y con botones grandes. El formato guardado y las reglas de cada pantalla no cambian.
+- **Transiciones 3D con sentido**: al cambiar de módulo, el contenido entra con profundidad desde la derecha si el módulo está más abajo en el menú y desde la izquierda si está más arriba; las ventanas se abren con giro suave. El menú lateral conserva su estructura (solo mejora el paso del puntero y el módulo activo). Con «reducir movimiento» todo se muestra sin animación.
+- **Dashboard solo con cambio visual**: mismos datos, orden y funciones; tarjetas con más profundidad, pistas de progreso hundidas y entrada escalonada en 3D.
+- Los controles tipo segmentado o pestañas tienen un acabado hundido/elevado; las tablas y tarjetas de datos no cambian.
+
+### Versión 1.34.0 — 28/11/2026 · La curva de aprendizaje con «lo esperado» por persona (≈ 1 día)
+- **Lo esperado, aparte de la meta general**: en la Curva de aprendizaje se puede poner, por persona, cuántos tallos por hora se esperan y, si se quiere, para qué fecha. Hay sugerencias con un clic (la meta general, el promedio del equipo de los últimos 30 días y su mejor día +5 %).
+- **Más inteligente**: la gráfica dibuja la línea de lo esperado y, con fecha, la **ruta esperada**; la lectura dice si va por delante, en ruta o atrasada, cuándo llegaría según su curva, si llega antes o después de la fecha, y qué ritmo le falta frente al que lleva. Requiere el SQL `supabase/migracion_curva_esperado.sql`; sin él se guarda solo en ese navegador.
+
+### Versión 1.33.0 — 27/11/2026 · Dock al costado con giros en 3D y carga de dos archivos con la nómina (≈ 1 día)
+- **El dock de escenas ahora está en el costado derecho** (vertical, ya no tapa el contenido de abajo). Al cambiar de escena, la pantalla actual gira hacia atrás y la nueva entra girando en 3D; con «reducir movimiento» se cambia sin giro.
+- **Se pueden subir dos archivos a la vez** en Personas: el reporte de Activos Boncheo (Excel o PDF) y el libro de nómina «ACTIVOS TM» (.xlsm). De la nómina solo se leen **ID, nombre y estado**: quien figura **RETIRADO** pasa a inactivo (si aparece en el listado de Boncheo pero está retirado en nómina, manda la nómina). Antes de aplicar se verifica que los códigos de la nómina coincidan con los del catálogo; si no coinciden, no se usa.
+
+### Versión 1.32.0 — 27/11/2026 · Inactivas desde el listado, plazo de 7 meses y más análisis en la curva (≈ 1 día)
+- **El listado de activas define quién está inactivo**: al subir el Excel o el PDF, quien no aparece pasa a inactiva y quien reaparece se reactiva, con una pantalla de revisión antes de aplicar.
+- **Inactivas se guardan 7 meses**; después la app pide confirmar antes de eliminar y se puede cancelar (conservar). Requiere el SQL `supabase/migracion_personas_inactivas.sql`.
+- **Curva de aprendizaje**: comparación con el promedio del equipo y con otra persona, constancia, rachas, fase, día de la semana y descarga en CSV.
+
+### Versión 1.31.0 — 27/11/2026 · Personas sin código, curva de aprendizaje y versión sin novedades (≈ 1 día)
+- **Personas sin código o con «Mesa»**: al subir el reporte ya se toman también las personas indirectas y clasificadoras (sin Emp.Cod). Quedan en Personas con la etiqueta «Sin código» y aparecen para asignar bonchadores. También se pueden agregar a mano dejando el código vacío.
+- **TIC → Curva de aprendizaje**: nuevo submódulo con dos fuentes, *Con código* (rendimiento del Histórico, día a día) y *Manual* (puntos escritos a mano). Se ve hora a hora (turno de hoy o puntos manuales con hora), día a día, semana a semana y mes a mes, con curva de aprendizaje, proyección a la meta y lectura en palabras. Los puntos manuales necesitan correr el SQL `supabase/migracion_curva_aprendizaje.sql`; mientras no se corra, quedan solo en ese navegador.
+- **Versión sin novedades**: se quitaron de la app los avisos y pantallas de novedades; solo se muestra el número de versión.
+
+### Versión 1.30.0 — 25/11/2026 · Firma visual por módulo y docks en Clasificación y Usuarios (≈ 1 día)
+- **Cada módulo tiene su motivo propio en la cabecera** (podio en Ranking, carriles en Líneas, cajas en Clasificación, franjas en Devoluciones, malla en TIC, marco en Tableros, brotes en Rendimientos, ondas en Personas), solo con los colores corporativos y con movimiento suave.
+- **Dock de escenas también en Clasificación** (subir reporte / hora a hora) **y Usuarios** (crear cuenta / cuentas existentes). Ranking, Devoluciones y Tableros tienen una sola pieza de contenido y no llevan dock.
+- Las animaciones de entrada ya no generan barra horizontal en tablet ni celular.
+
+### Versión 1.29.0 — 25/11/2026 · Festividades de vuelta, dock en cada módulo y gráficos con vida (≈ 1 día)
+- **Festividades:** cuando hay una activa (por ejemplo Navidad) vuelven a teñir la barra lateral, los títulos, botones y tarjetas con su paleta. El resto del año se ven los verdes corporativos de siempre.
+- **Dock de escenas en cada módulo:** Personas, Rendimientos, Reportes, Líneas, Configuración y Auditoría tienen la barra flotante de iconos del Dashboard. «Ver todo» es la pantalla de siempre y es donde se empieza; cada icono lleva a una sección con una transición suave. La barra principal sigue en su lugar.
+- **Cada módulo entra distinto:** Personas desliza en perspectiva, Rendimientos abre como cortina, Reportes gira, Ranking cae, Líneas barre, Clasificación hace zoom, etc.
+- **Gráficos con vida:** la línea de producción se dibuja, la meta «camina», el último dato late, las barras del comparativo reaccionan al tocar y muestran su valor, y los gráficos de ApexCharts se dibujan poco a poco. Respetan «reducir movimiento».
+- **Reportes · vista previa en pantalla completa:** botón «Horizontal» en el celular (gira la imagen automáticamente; donde el navegador no deja bloquear la orientación, gira la ventana).
+
+### Versión 1.28.0 — 25/11/2026 · Filtros en hoja inferior, comparativo y pulido móvil (≈ 1 día)
+- En el celular, los filtros de cada pantalla se abren desde un botón «Filtros» en una hoja inferior (arrastrar hacia abajo, tocar fuera o «Listo» la cierra). En escritorio no cambia nada y ningún filtro se quitó.
+- Nuevo gráfico «Hoy frente a los días anteriores» en el Dashboard: barras por día, promedio y marca de días atípicos (más de 30 % del promedio, regla visible).
+- Se retiraron los pétalos por hora del Dashboard.
+- Ajustes en celular y modo oscuro: tarjetas de Reportes, selector de archivo en Clasificación, tarjeta de Indirectos, primera columna fija en tablas de horas.
+
+### Versión 1.27.0 — 25/11/2026 · Tablas en tarjetas en el celular y controles con relieve (≈ 1 día)
+- **Celular:** las tablas de pocas columnas (Personas, Líneas, etc.) se muestran como tarjetas «etiqueta · valor»; no se pierde ninguna columna. Las tablas de horas y las de exportación no cambian.
+- **Controles con relieve táctil:** botones secundarios elevados que se hunden al presionar, campos de búsqueda y filtros hundidos, interruptores y pistas de progreso en relieve. El texto y las tablas no llevan relieve.
+- **Profundidad:** las tarjetas de indicadores y los paneles flotan en capas con sombras suaves.
+
+### Versión 1.26.0 — 25/11/2026 · Movimiento entre módulos y celular más compacto (≈ 1 día)
+- **Movimiento:** cada módulo entra en cascada, las tarjetas de indicadores llegan una tras otra, los paneles aparecen al desplazar (donde el navegador lo permite) y los botones responden al toque. Todo se apaga con «reducir movimiento».
+- **Celular:** los indicadores van en 2 columnas, el título del módulo es más compacto, los campos son cómodos al dedo, el buscador de Personas ocupa todo el ancho y el gráfico de producción acumulada se lee bien.
+
+### Versión 1.25.0 — 25/11/2026 · «Hoy, hora a hora»: se guarda el día y se reinicia a las 10:00 a. m. (≈ 1 día)
+- **Tablero del colaborador:** el gráfico «Hoy, hora a hora» ya no se corta ni se agranda de más, y avisa si las horas del día no se están guardando.
+- **Reinicio a las 10:00 a. m.:** las horas de hoy quedan guardadas y se borran solas a las 10:00 a. m. del día siguiente (antes 6:00 a. m.). Requiere correr `supabase/migracion_turno_10am.sql`.
+- **Rendimientos:** al subir el Turno Actual, el mensaje dice si las horas quedaron guardadas.
+
+### Versión 1.24.0 — 25/11/2026 · Cara en la barra, Modo Presentación limpio y eliminar personas (≈ 1 día)
+- **Dashboard:** la cara del turno vuelve a ir en la punta de la barra de progreso.
+- **Modo Presentación:** ya no aparece la barra de navegación sobre la presentación.
+- **Personas:** además de Desactivar (conserva el historial y el código), ahora hay botón Eliminar; solo funciona si la persona nunca tuvo registros, si no, indica usar Desactivar.
+
+### Versión 1.23.0 — 25/11/2026 · Las pantallas de la propuesta, dentro de la app (≈ 1 día)
+
+- **Rendimientos:** nueva tabla «Colaboradores del turno» (posición, código, tallos, rendimiento, progreso segmentado con marca de meta, % meta y estado en píldora), con filtros En meta / Cerca / Bajo meta. En el celular cada colaborador es una tarjeta.
+- **Personas:** nuevo «Plano de mesas»: cada persona activa como ficha de color con su % del último Turno Actual; al tocarla se ve quién es y cómo rindió.
+- **Reportes:** índice numerado de reportes (lleva a Ranking, Líneas, Rendimientos o a la sección de Clasificación hora a hora) y hoja «Resumen del turno» con producción, rendimiento, frente a la meta y ranking.
+- **Dashboard:** gráfico «Producción acumulada» del turno por hora, con la meta del día como referencia.
+- **Efectos y festividades:** panel con esquinas más amplias y fichas de festividad más claras.
+- Todo lo nuevo es de solo lectura (usa datos ya cargados). No se quitó ni se cambió ninguna tabla, columna, indicador ni animación existente.
+
+### Versión 1.22.0 — 25/11/2026 · Cabeceras grandes y mapa de rendimiento; arreglo de la barra lateral (≈ 1 día)
+
+- **Arreglo:** en la versión 1.21.0 la barra lateral dejó de quedarse fija y se cortaba al bajar por la página. Vuelve a acompañar el desplazamiento.
+- **Cabecera grande de cada módulo** (por ejemplo «Reportes.» o «Rendimientos.») con su etiqueta de grupo y número. Es decoración: el título real sigue en la barra superior.
+- **Rendimientos: mapa de rendimiento** por línea y bloque horario del Turno Actual, con la mejor celda destacada. Solo lee lo ya cargado; no cambia ninguna tabla ni cálculo existente.
+
+### Versión 1.21.0 — 25/11/2026 · Identidad visual por módulo (≈ 1 día)
+
+- **Cada módulo tiene su propio color pastel**, su banda superior con colinas y su numeral grande y fino (01 Dashboard, 02 Personas, 03 Rendimientos…), que acompañan al título sin tapar nada.
+- **Saludo del día, novedades, tarjetas de indicadores, paneles, tablas, botones y ranking** reciben un tratamiento claro: superficies blancas, pasteles neutros, cifras grandes y finas, barras segmentadas y filas con cebra suave. La barra lateral gana profundidad y colinas al pie.
+- Solo apariencia: no se quitó ni se movió ningún elemento, y el tema oscuro queda como estaba.
+
+### Versión 1.20.0 — 25/11/2026 · Recuperación de lo original y capa visual luminosa (≈ 1 día)
+
+- **Se recuperó lo que el rediseño había quitado o alterado:** la cara del turno vuelve dentro del anillo de porcentaje (con el % grande a su lado); la criatura (araña, mariposa o mantis) vuelve a ir por las cifras del resumen y a llevarlas al escenario; vuelven las cuatro tarjetas del Turno Actual (incluida «Total Tallos · Última carga por hora») y las del último histórico; el selector del carrusel recupera sus nombres y su botón de rotación; las criaturas de las demás secciones recuperan su ritmo y su forma de asomarse junto al cursor.
+- **Hora a hora de Clasificación:** los encabezados de hora (5 a 6 AM, 6 a 7 AM…), «Línea», «Fecha» y «Acum. día» se habían vuelto invisibles (texto blanco sobre fondo transparente). Vuelven a verse, también en la imagen y el PDF.
+- **Capa visual luminosa (solo apariencia):** paneles blancos con colinas y cifras grandes y finas, barras segmentadas con marca de meta, tarjetas con pastilla pastel, encabezados de tabla en verde pastel, y títulos de sección con icono. No se quitó ni se movió ningún elemento; el tema oscuro queda como estaba.
+
+### Versión 1.19.0 — 24/11/2026 · Rediseño, fase 2: Dashboard con jerarquía y celular propio (≈ 2 días)
+
+- **Dashboard sin las cuatro tarjetas iguales:** el protagonista es el panel «Producción del Turno Actual» (anillo, total de tallos y avance). A su lado, el **pulso del turno** muestra tres datos de distinto peso: rendimiento promedio (con medidor frente a la meta por hora), mesas activas y cumplimiento. El último histórico pasó a una sola franja discreta de tres cifras.
+- **Araña, mariposa y mantis se mueven solas:** viven dentro del panel de producción y se pasean sin necesidad de acercar el puntero (la mariposa vuela y se posa; la araña y la mantis caminan por el contorno). Son pequeñas, no reciben clics y se detienen si el panel no se ve. Con «reducir movimiento» quedan posadas.
+- **Celular con navegación propia:** en pantallas pequeñas ya no hay menú lateral; hay una **barra inferior** (Dashboard, Personas, Rendimientos, TIC y «Más») y la hoja «Más» con todos los módulos agrupados, que se cierra tocando fuera, con Escape o arrastrándola hacia abajo. El logo de la carga vuela hasta la cabecera.
+- **Festividades sin mezclar colores:** una festividad ahora solo añade adornos (cinta, insignia, partículas); ya no reemplaza el verde, el dorado ni el vino de la marca.
+- No hay cambios en la base de datos.
+
+### Versión 1.18.2 — 23/11/2026 · Limpieza de copias viejas en desarrollo (≈ 1 día)
+
+- **Más seguro para desarrollo:** al abrir la app con `npm run dev`, si el navegador conserva un service worker o un caché de una versión anterior en el mismo puerto, se eliminan automáticamente y la página se recarga una vez. Así los cambios de pantalla (como la barra lateral nueva) no quedan ocultos por una copia vieja.
+- Sin cambios en la base de datos.
+
+### Versión 1.18.1 — 23/11/2026 · Barra lateral: ajuste de proporciones y número de versión visible (≈ 1 día)
+
+- **Barra sin desplazamiento:** los 18 módulos caben completos sin barra de scroll en pantallas desde ~850 px de alto (la altura de cada módulo se adapta a la pantalla); si la pantalla es más baja, el menú se desplaza con una barra discreta.
+- **Botón de contraer integrado al encabezado:** a la derecha del nombre; al contraer queda justo debajo del logo.
+- **Número de versión al pie de la barra** (por ejemplo «v1.18.1»): permite comprobar a simple vista qué versión se está ejecutando.
+- Sin cambios en la base de datos.
+
+### Versión 1.18.0 — 23/11/2026 · Rediseño, fase 1: barra lateral nueva y logo que viaja (≈ 1 día)
+
+- **Barra lateral reconstruida desde cero:** los 18 módulos se ven completos tanto expandida como contraída (iconos del mismo tamaño, bien separados, módulo activo marcado con el indicador dorado que se desliza). Contraída muestra solo iconos y, al pasar el puntero, una etiqueta con el nombre. El botón de contraer ahora está abajo, dentro de la barra.
+- **El logo viaja:** al terminar la pantalla de carga, el mismo logo vuela hasta su lugar arriba en la barra y los módulos entran uno tras otro. Con «reducir movimiento» activado no hay vuelo.
+- **Colores corporativos intactos:** verde institucional, dorado y vino como siempre; solo cambian jerarquía y transparencias.
+- **Celular:** el menú sigue siendo el cajón lateral (se rediseña en la fase 2); ahora cubre también la barra superior.
+- No hay cambios en la base de datos.
+
+### Versión 1.17.0 — 21/11/2026 · QR de consulta por nombre y QR de persona al instante (≈ 2 días)
+
+- **QR de una persona, de una:** si buscas a alguien en el TIC (por ejemplo el código 23) y pulsas «Credencial QR», el QR de esa persona se genera solo, con todo su TIC. No hay que volver a buscarla; si reabres el panel en la misma pestaña, ves el mismo QR y no se crea otro.
+- **QR general (por nombre):** un solo QR para pegar en la finca. Quien lo escanea escribe su nombre y apellido y ve su propio TIC completo: índice, rendimiento, devoluciones, presentismo, equipo y lectura. Opción de pedir también el código. Vence, se puede retirar, limita intentos y la pantalla se borra sola a los 2 minutos.
+- **Base de datos:** ejecutar una vez `supabase/migracion_consulta_tic.sql` (después de `migracion_credenciales_qr.sql`).
+
+### Versión 1.16.1 — 21/11/2026 · Botón «Ver el último día cargado» definitivo (≈ 1 día)
+
+- **Causa raíz corregida:** las reglas generales de los botones dentro de tablas (30×30 px, pensadas para iconos, y su color al pasar el mouse) ya no se aplican a los botones de acción con texto. Se ve completo, con letra blanca, en reposo, al pasar el mouse y al enfocar.
+
+### Versión 1.16.0 — 21/11/2026 · Credencial QR con todo el TIC (≈ 1 día)
+
+- **Todo lo del TIC al escanear:** la credencial muestra el índice integral, rendimiento y meta, devoluciones y causas, presentismo, equipo y puesto, y la lectura automática. Es una foto del momento de emitirla.
+- **Sin reprocesos:** si ya buscaste a la persona en el TIC, el generador la toma sola y reutiliza el tablero que ya está cargado. Avisa si esa persona ya tiene una credencial vigente.
+- **Botón legible:** «Generar credencial» ya no se ve lavado cuando falta elegir; y «Ver el último día cargado» deja de encogerse dentro de la tabla.
+- **Base de datos:** hay que ejecutar una vez el SQL de `supabase/migracion_credenciales_qr.sql`; mientras no esté, el generador lo dice claramente.
+
+### Versión 1.15.7 — 21/11/2026 · Ramo de rosas mucho más elaborado (≈ 1 día)
+
+- **Rosas con volumen:** cada pétalo tiene base oscura, cuerpo rosado, labio iluminado, nervaduras y sombra sobre el pétalo de atrás; cinco anillos de pétalos cierran hacia el capullo central.
+- **Ramo más lleno:** doce rosas en cúpula, hojas grandes y lazo; ajustado para no cortarse en escritorio ni móvil.
+
+### Versión 1.15.6 — 21/11/2026 · Rosas más parecidas a la referencia (≈ 1 día)
+
+- **Rosas rediseñadas:** pétalos envolventes en media luna con luz en el borde, pliegues oscuros y centro de capullo; ramo en cúpula de diez rosas rosadas con hojas grandes, lazo rosa grande, destellos y escamas doradas. Sin caja ni regalo.
+- En móvil el ramo se acomodó para que no se corte.
+
+### Versión 1.15.5 — 21/11/2026 · Ramo de rosas y logo al tocar (≈ 1 día)
+
+- **Ramo de rosas elaborado:** en lugar del árbol, un ramo de rosas rosadas, vino, rubor y doradas; cada rosa se dibuja por capas de pétalos con espiral central y brillo, con hojas, lazo, destellos que titilan, corazones que suben y pétalos que caen. Se mece con el viento.
+- **Al tocar la pantalla:** aparece el logo de la empresa (sin caja de regalo); la persona camina hasta él, le toma la foto con destello y el logo brilla; la instantánea muestra el logo.
+
+### Versión 1.15.4 — 21/11/2026 · Escena del inicio de sesión mucho más viva (≈ 1 día)
+
+- **Colina más rica:** colina de fondo para dar profundidad, ciprés con cientos de hojas que ondulan con el viento, pasto en tres capas que se aparta del cursor, flores, semillas luminosas que flotan, hojas que caen y pájaros que cruzan de vez en cuando.
+- **Persona más detallada:** cara, cabello, chaqueta, correa de la cámara, parpadeo y respiración; camina de verdad.
+- **Al hacer clic en el pasto:** aparece una carita; la persona camina hasta ella, se voltea, sube la cámara, dispara con un destello que ilumina la colina, sale una foto instantánea, la carita sonríe y la persona vuelve a su lugar.
+
+### Versión 1.15.3 — 21/11/2026 · Escena de la colina en el inicio de sesión (≈ 1 día)
+
+- **Inicio de sesión con la escena del video de referencia, sobre el verde de la app:** una colina de pasto con un árbol; el viento mece el pasto y el árbol. Una persona espera con la cámara en la mano, la sube al ojo, dispara (destello cálido), la baja, la deja colgar de la correa y la vuelve a tomar. Al hacer clic en el pasto aparece una carita dibujada a mano y la persona se voltea a tomarle una foto.
+- Los dibujos son propios (vectoriales, en canvas); no se usan las imágenes de la referencia. Con «reducir movimiento» queda como un solo cuadro. En el celular la colina baja para no tapar el texto.
+
+### Versión 1.15.2 — 21/11/2026 · Agua y fondo del inicio de sesión bien visibles, criaturas discretas y sin Dashboard (≈ 2 días)
+
+- **Fondo del inicio de sesión:** ondas con crestas de luz mucho más visibles, luz que se mueve bajo el agua, partículas más marcadas y anillos de agua que salen donde pasa o toca el cursor.
+- **Efecto de agua de los botones:** además de la deformación del panel, ahora sale un anillo de luz desde el botón que cruza el panel, de modo que el efecto se ve aunque el navegador (p. ej. Firefox) pinte distinto el filtro. El filtro se reconstruyó con dos copias que se alternan para que Firefox lo repinte en cada cuadro.
+- **Araña, mariposa y mantis:** ya no aparecen en el Dashboard. En el resto de secciones son discretas: más pequeñas, se mueven mucho menos seguido y solo por la franja superior. En el Dashboard, elegir una hora del turno cambia el panel directamente.
+
+### Versión 1.15.1 — 21/11/2026 · Presentación de carga más larga y cuidada, selector de día anterior y Turno Actual como antes (≈ 2 días)
+
+- **Presentación de carga (también al recargar):** dura unos 2,3 s para apreciarla. Un anillo dorado se dibuja alrededor del logo, salen ondas de agua, el nombre aparece letra por letra y sube el agua desde abajo; al final se cierra como un iris. La app se prepara por debajo, así que no se siente lenta. Con «reducir movimiento» solo dura medio segundo.
+- **Ver el día anterior o la última carga:** el selector del carrusel ahora es un control grande con «Turno actual · En vivo hoy» y «Día anterior · ayer · vie 20 nov» (o «última carga» si no fue ayer), más un botón «Automático / Reanudar» para fijar el día.
+- **Botón «Ver el último día cargado»** (Rendimientos → Histórico, cuando hoy no hay datos): ya no se recorta; tiene ancho propio, ícono y tamaño táctil, y en el celular el aviso se queda a la vista.
+- **Turno Actual vuelve a su diseño anterior** (tarjetas, anillo con el porcentaje y cifra con barra e hitos), y **la cara del turno va sobre la punta de la barra de progreso**: sube con el avance y cambia de humor. Se conserva debajo «Cargas del turno por hora», donde la araña sube la miniatura elegida.
+
+### Versión 1.15.0 — 21/11/2026 · Credencial QR, Producción en vivo rehecha, araña con hilo y notificaciones renovadas (≈ 2 días)
+
+- **TIC · Credencial QR** (solo quien puede editar): elige hasta 12 personas, la duración (1 h, 8 h, 24 h, 7 d o 30 d) y qué se muestra (rendimiento y/o equipo). Cada credencial tiene su código QR, cuenta regresiva, copiar enlace, descargar imagen y **revocar**. Al escanearla desde otro dispositivo se abre sin iniciar sesión; al vencer o revocarse muestra «Vencida / No válida». El código secreto viaja en el enlace tras `#` y en la base solo se guarda su huella (SHA-256).
+- **Producción en vivo rehecha:** sin tarjetas de resumen; el turno actual es el protagonista (cifra enorme, meta y %), la cara del turno va sobre la barra de avance, indicadores clave grandes y la lista «Por hora» con miniaturas. En el celular tiene su propia composición.
+- **Araña:** ocho patas articuladas con marcha alterna, hilo desde el abdomen, camina por el borde del panel, lanza el hilo a la miniatura elegida, la sube envuelta en tela y cambia el contenido.
+- **Agua:** el efecto ahora es una ola de luz y refracción que parte del botón y cruza el panel (1,5 s), también al tocar en el celular.
+- **Notificaciones rediseñadas:** botones **Marcar todas como leídas** y **Eliminar todas** (con confirmación), y aviso automático «Devoluciones cargadas» tras subir devoluciones (sin repetirse el mismo día). Requiere ejecutar `supabase/migracion_notificaciones_devoluciones.sql`.
+- **Migraciones nuevas:** `supabase/migracion_credenciales_qr.sql` y `supabase/migracion_notificaciones_devoluciones.sql` (ejecutar en el SQL Editor de Supabase antes de publicar).
+
+### Versión 1.14.0 — 21/11/2026 · Inicio de sesión original con fondo de agua, botones que ondulan, cara del turno y mantis (≈ 2 días)
+
+- **Inicio de sesión: vuelve su diseño original** (composición, colores y tipografía de antes). Solo se le añadió un fondo animado con los mismos verdes (ondas lentas y partículas de luz que se apartan del cursor), entrada escalonada del formulario y un brillo en el botón mientras entra.
+- **Botones con efecto de agua:** al pasar el cursor (o tocar, en el celular) por **Entrar**, **Presentar**, **Subir Reporte Boncheo** y **Revisar de nuevo**, el panel completo ondula como bajo el agua y se calma al salir. No cambia colores, textos ni el área de toque.
+- **Recarga más cuidada:** el fondo verde aparece desde el primer instante (sin pantalla blanca), el logo entra cuando ya está listo, anillos de agua respiran detrás y el mensaje dice lo que de verdad pasa («Verificando tu sesión…»). Al terminar, la app entra con un fundido corto.
+- **La cara del Turno Actual vuelve:** ahora es una cara dibujada que cambia de humor con los mismos umbrales de siempre (100 %, 60 %, 30 %): alegre, contenta, concentrada y preocupada. Parpadea, mira hacia el cursor y se sorprende un instante cuando el estado mejora. Va dentro de un anillo que marca el avance.
+- **Producción en vivo recompuesta:** señal «En vivo», medallón con la cara, cifra grande, carril con hitos de 25/50/75 % y el resumen vivo a la derecha. Mismos datos y cálculos.
+- **Mantis para Alejandro** (ya no mariposa): cabeza que sigue al cursor, antenas articuladas, patas delanteras que agarran la cifra y la llevan al escenario.
+- **Araña de Kenny rediseñada:** patas articuladas con anillos dorados y vellos, abdomen con dibujo, ocho ojos, quelíceros y palpos; sube de golpe por su hilo si el cursor pasa cerca.
+- **Mariposa en más pantallas:** para Luisa, formadores e ingenieros. Aparece al entrar a cada sección, se aparta si el cursor se le acerca, de vez en cuando recorre la pantalla y se asoma cerca del cursor si estás quieto. Si alguien cumple varias condiciones, manda su nombre y después su rol (nunca dos personajes).
+- **Pantallas sin datos** con viñeta propia (surcos y brote) y botones de «Elegir archivo» con la identidad de la app.
+- **La Presentación se queda como estaba.**
+
+### Versión 1.13.0 — 21/11/2026 · Segunda mirada al diseño: Seguridad nueva, centro de incidentes y mariposas con vida (≈ 2 días)
+
+- **Seguridad rediseñada como centro de control:** arriba el estado de la protección (puntaje, estado y cifras), y debajo prioridades y revisiones. Usa solo los datos que la app ya tenía.
+- **Centro de incidentes (antes «Errores recientes»):** los registros equivalentes se agrupan en una sola incidencia con cuántas veces ocurrió, a quién afectó, el módulo y la fecha legible. Se clasifican en Crítico, Alto, Medio, Rendimiento e Informativo (repetirse no lo vuelve crítico). Al abrir una incidencia se ve el mensaje técnico completo y los registros originales. Filtros por gravedad; las advertencias van aparte. Muestra los 25 registros más recientes que entrega el sistema.
+- **Mariposa y araña con movimiento propio:** en el Dashboard la mariposa (Luisa, Alejandro y Formador) o la araña (Kenny, colgada de un hilo tenso) toma una cifra del resumen y la lleva al escenario; en las demás pantallas rondan por el borde. Respetan «reducir movimiento».
+- **Mesa 0 ya no se muestra** en históricos, listas, tableros ni exportaciones (solo se oculta al mostrar; los datos y totales no cambian).
+- **Inicio más compacto:** saludo y novedades más bajos, y el resumen vivo ya no repite las cifras de arriba.
+- **La Presentación se queda como estaba.**
+
+### Versión 1.12.0 — 21/11/2026 · Nueva identidad visual, login y correo de recuperación rediseñados (≈ 2 días)
+
+- **Una cara nueva, solo visual:** la app pasa a ser un «libro de producción de la finca»: tipografía de libro para títulos y cifras, papel cálido, menú lateral con índice numerado, cifras del día en una sola tira y paneles abiertos. **Los colores de marca (verde, dorado y vino) no cambian** y no se tocó ninguna función, dato, permiso ni cálculo.
+- **Íconos y marcas propias:** salieron los emojis y los íconos genéricos; los íconos ahora se dibujan con la app (ya no depende de Font Awesome). El podio usa medallas, el líder una corona y el avance de la meta un brote que crece.
+- **Inicio de sesión nuevo:** a un lado los surcos de la finca, al otro el formulario; con botón para ver la contraseña y el mismo acceso de siempre (usuario o correo).
+- **Correo de «restablecer contraseña» rediseñado:** plantilla lista en `supabase/email-templates/restablecer-contrasena.html` (ver `docs/DISENO.md` para pegarla en Supabase → Authentication → Email Templates → Reset Password).
+- **Mascotas (solo decoración):** mariposa para Luisa, Alejandro y el rol Formador; araña para Kenny. Aparecen en el saludo del Dashboard y cruzan la pantalla de vez en cuando; si el dispositivo pide «reducir movimiento», se quedan quietas. Las reglas están en `src/lib/mascotas.js`.
+- **La Presentación se queda como estaba.**
 
 ### Versión 1.11.0 — 30/10/2026 · La presentación no se cierra sola y «Hoy, hora a hora» en el TIC (≈ 2 días)
 

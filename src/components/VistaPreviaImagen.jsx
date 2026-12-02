@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { estiloFotoObjeto } from '../lib/imagenBase';
+import { entrarPantallaCompleta, salirPantallaCompleta, bloquearHorizontal, liberarOrientacion } from '../lib/pantallaCompleta';
 
 const ZMIN = 0.5, ZMAX = 4;
 const limitar = z => Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 100) / 100));
@@ -77,16 +78,27 @@ export function ImagenZoom({ src, alt = 'Vista previa de la imagen' }) {
 }
 
 /** Ventana grande con la vista previa (de un HTML o de una imagen ya capturada) y sus acciones. Se puede pasar a PANTALLA COMPLETA. */
-export function ModalVistaImagen({ titulo, html, src, ancho = 1120, acciones = [], pie, onCerrar, inicialCompleta = false }) {
+export function ModalVistaImagen({ titulo, html, src, ancho = 1120, acciones = [], pie, onCerrar, inicialCompleta = false, inicialHorizontal = false }) {
   const [completa, setCompleta] = useState(inicialCompleta);
+  const [horiz, setHoriz] = useState(false);       // horizontal automático (bloqueo real de orientación)
+  const [girada, setGirada] = useState(false);     // respaldo donde el navegador no deja bloquear (iPhone): se gira la ventana con CSS
+  const alternarHorizontal = async () => {
+    if (horiz) { liberarOrientacion(); salirPantallaCompleta(); setGirada(false); setHoriz(false); return; }
+    setCompleta(true); entrarPantallaCompleta(); setHoriz(true);
+    const r = await bloquearHorizontal();
+    if (r !== 'bloqueada') setGirada(true);
+  };
+  useEffect(() => { if (inicialHorizontal) alternarHorizontal(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => () => { liberarOrientacion(); salirPantallaCompleta(); }, []);
   useEffect(() => { const k = e => { if (e.key === 'Escape') onCerrar(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onCerrar]);
   useEffect(() => { const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = prev; }; }, []);   // el fondo no se mueve mientras se mira la imagen
   return (
-    <div className="vb-overlay vp-overlay" role="dialog" aria-modal="true" aria-label={titulo} onMouseDown={e => { if (e.target === e.currentTarget) onCerrar(); }}>
+    <div className={`vb-overlay vp-overlay${girada ? ' vp-girada' : ''}`} role="dialog" aria-modal="true" aria-label={titulo} onMouseDown={e => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className={`vb-modal vp-modal ${completa ? 'vp-completa' : ''}`}>
         <header>
           <h2><i className="fa-solid fa-eye"></i> {titulo}</h2>
           <div className="vp-cab-botones">
+            <button className={`vp-expandir vp-horizontal${horiz ? ' activo' : ''}`} onClick={alternarHorizontal} aria-pressed={horiz} title={horiz ? 'Volver a vertical' : 'Poner la imagen en horizontal automáticamente'}><i className="fa-solid fa-mobile-screen-button" style={{ transform: horiz ? 'rotate(90deg)' : 'none' }}></i> <span>{horiz ? 'Vertical' : 'Horizontal'}</span></button>
             <button className="vp-expandir" onClick={() => setCompleta(c => !c)} aria-pressed={completa}><i className={`fa-solid ${completa ? 'fa-compress' : 'fa-expand'}`}></i> <span>{completa ? 'Reducir' : 'Pantalla completa'}</span></button>
             <button className="vb-cerrar" onClick={onCerrar} aria-label="Cerrar"><i className="fa-solid fa-xmark"></i></button>
           </div>

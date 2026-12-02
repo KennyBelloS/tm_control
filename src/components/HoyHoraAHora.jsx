@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getHorasPersonaHoy, getConfig } from '../lib/db';
+import { getHorasPersonaHoy, getConfig, tablaHorasTurnoLista } from '../lib/db';
 import { evaluarEvolucion, geometriaGrafico } from '../lib/evolucionHoras';
 import { useRealtimeRefresco } from '../lib/useRealtimeRefresco';
 import Nuevo from './Nuevo';
@@ -11,10 +11,10 @@ const TEND = { sube: { t: 'Va mejorando', c: 'sube', i: 'fa-arrow-trend-up' }, b
 
 /**
  * «Hoy, hora a hora» (TIC): cómo ha ido el rendimiento de UNA persona durante el turno de hoy, hora por hora, contra la meta.
- * Sirve para ver si viene mejorando o empeorando y en qué hora cambió. Se guarda solo el día de hoy y se reinicia a las 6:00 a. m.
+ * Sirve para ver si viene mejorando o empeorando y en qué hora cambió. Se guarda solo el día de hoy y se reinicia a las 10:00 a. m. del día siguiente
  */
 export default function HoyHoraAHora({ persona }) {
-  const [filas, setFilas] = useState(null), [meta, setMeta] = useState(470), [sel, setSel] = useState(null), [tick, setTick] = useState(0);
+  const [tabla, setTabla] = useState(true), [filas, setFilas] = useState(null), [meta, setMeta] = useState(470), [sel, setSel] = useState(null), [tick, setTick] = useState(0);
   useRealtimeRefresco(['rendimiento_actual', 'turno_actual_horas'], () => setTick(t => t + 1));
   useEffect(() => { setFilas(null); setSel(null); }, [persona.id]);
   useEffect(() => {
@@ -22,16 +22,18 @@ export default function HoyHoraAHora({ persona }) {
     Promise.all([getHorasPersonaHoy(persona.id), getConfig().catch(() => null)]).then(([f, c]) => { if (!vivo) return; setFilas(f); if (c?.metaHora) setMeta(c.metaHora); }).catch(() => { if (vivo) setFilas(prev => prev ?? []); });
     return () => { vivo = false; };
   }, [persona.id, tick]);
+  useEffect(() => { tablaHorasTurnoLista().then(setTabla); }, [tick]);
   const ev = useMemo(() => (filas?.length ? evaluarEvolucion(filas, meta) : null), [filas, meta]);
-  const g = useMemo(() => (ev ? geometriaGrafico(ev.horas, meta) : null), [ev, meta]);
+  const g = useMemo(() => (ev ? geometriaGrafico(ev.horas, meta, { md: 40 }) : null), [ev, meta]);
   const idx = ev ? Math.min(sel ?? ev.horas.length - 1, ev.horas.length - 1) : 0, h = ev?.horas[idx], v = h ? VER[h.veredicto] : null, t = ev ? TEND[ev.tendencia] : null;
 
   return (
     <section className="hh panel" aria-label="Hoy, hora a hora">
       <header className="hh-cab">
-        <div><h2><i className="fa-solid fa-chart-line"></i> Hoy, hora a hora <Nuevo id="hora-a-hora-persona" /></h2><p>Cómo ha ido el rendimiento de <b>{persona.nombre}</b> en el turno de hoy, hora por hora. Toca una hora para ver su detalle. Solo se guarda el día de hoy: a las 6:00 a. m. se reinicia.</p></div>
+        <div><h2><i className="fa-solid fa-chart-line"></i> Hoy, hora a hora <Nuevo id="hora-a-hora-persona" /></h2><p>Cómo ha ido el rendimiento de <b>{persona.nombre}</b> en el turno de hoy, hora por hora. Toca una hora para ver su detalle. Solo se guarda el día de hoy: a las 10:00 a. m. del día siguiente se reinicia.</p></div>
         {t && <span className={`hh-tend hh-t-${t.c}`}><i className={`fa-solid ${t.i}`}></i> {t.t}</span>}
       </header>
+      {!tabla && <p className="hh-vacio hh-aviso"><i className="fa-solid fa-triangle-exclamation"></i> Las horas del día todavía no se guardan hora a hora: falta correr el SQL del turno en Supabase (el administrador lo tiene en el chat/manual). Mientras tanto solo se ve lo que trae el último reporte cargado.</p>}
       {filas === null && <p className="hh-vacio"><i className="fa-solid fa-spinner fa-spin"></i> Cargando las horas de hoy…</p>}
       {filas && !ev && <p className="hh-vacio"><i className="fa-solid fa-hourglass-start"></i> Hoy todavía no hay horas cargadas de {persona.nombre}. Aparecen cuando se sube el Turno Actual.</p>}
       {ev && g && (
@@ -40,7 +42,7 @@ export default function HoyHoraAHora({ persona }) {
             <svg className="hh-svg" viewBox={`0 0 ${g.ancho} ${g.alto}`} role="img" aria-label={`Rendimiento por hora de ${persona.nombre} hoy`}>
               {g.ticks.map(k => <g key={k.v}><line className="hh-rejilla" x1={g.izq} x2={g.der} y1={k.y} y2={k.y} /><text className="hh-eje" x={g.izq - 8} y={k.y + 4} textAnchor="end">{k.v}</text></g>)}
               <path className="hh-area" d={g.area} />
-              <line className="hh-meta" x1={g.izq} x2={g.der} y1={g.yMeta} y2={g.yMeta} /><text className="hh-meta-txt" x={g.der} y={g.yMeta - 6} textAnchor="end">Meta {fmt(meta)}</text>
+              <line className="hh-meta" x1={g.izq} x2={g.der} y1={g.yMeta} y2={g.yMeta} /><text className="hh-meta-txt" x={g.izq + 8} y={g.yMeta + 16} textAnchor="start">Meta {fmt(meta)}</text>
               {g.segmentos.map((s, i) => <line key={i} className="hh-tramo" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={VER[s.veredicto].c} style={{ '--i': i }} />)}
               {g.puntos.map(p => (
                 <g key={p.i} className={`hh-punto ${p.i === idx ? 'on' : ''}`} role="button" tabIndex={0} aria-label={`${p.etiqueta}: ${fmt(p.rend)} tallos por hora`} onClick={() => setSel(p.i)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(p.i); } }}>

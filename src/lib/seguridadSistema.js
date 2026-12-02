@@ -3,7 +3,7 @@
  * ÍNDICE DE SEGURIDAD (0 a 100), la lista de revisiones con qué hacer en cada una y el estado de cada cuenta. No consulta nada: la pantalla le pasa los datos.
  * Regla de oro: si un dato NO se pudo leer, la revisión dice «sin datos» (cuenta la mitad); NUNCA se inventa («nunca entró» solo si se sabe que no entró).
  */
-export const DIAS_SIN_ENTRAR = 60, DIAS_EDITOR_SIN_ENTRAR = 30, DIAS_COPIA = 35, USO_ALTO = 80, EDITORES = ['administrador', 'ingeniero', 'digitador'];
+export const DIAS_SIN_ENTRAR = 60, DIAS_EDITOR_SIN_ENTRAR = 30, DIAS_COPIA = 20, USO_ALTO = 80, EDITORES = ['administrador', 'ingeniero', 'digitador'];
 export const ERRORES_AVISO = 5, ERRORES_CRITICO = 30;
 const dias = (iso, ahora) => (iso ? Math.max(0, Math.floor((Date.parse(ahora) - Date.parse(iso)) / 864e5)) : null);
 const lista = (l, max = 3) => (l.length <= max ? l.join(', ') : `${l.slice(0, max).join(', ')} y ${l.length - max} más`);
@@ -75,8 +75,8 @@ export function evaluarSeguridad({ usuarios = [], tablas = null, eventos = [], u
 
   const copias = eventos.filter(e => /respaldo|backup|copia|exportar/i.test(String(e.accion || ''))).map(e => dias(e.fecha, ahora)).filter(d => d !== null);
   const ultima = copias.length ? Math.min(...copias) : null;
-  if (ultima === null) add('copia', 12, 'fa-cloud-arrow-up', 'Copia de seguridad', 'critico', 'No hay ninguna copia de seguridad registrada.', 'Haz una copia ahora en Auditoría → Copia de seguridad y revisa que la copia mensual automática esté configurada.');
-  else if (ultima > DIAS_COPIA) add('copia', 12, 'fa-cloud-arrow-up', 'Copia de seguridad', 'aviso', `La última copia es de hace ${ultima} días.`, 'La copia automática es mensual: revisa que siga funcionando o haz una manual.');
+  if (ultima === null) add('copia', 12, 'fa-cloud-arrow-up', 'Copia de seguridad', 'critico', 'No hay ninguna copia de seguridad registrada.', 'Haz una copia ahora en Auditoría → Copia de seguridad y revisa que la copia automática (cada 15 días) automática esté configurada.');
+  else if (ultima > DIAS_COPIA) add('copia', 12, 'fa-cloud-arrow-up', 'Copia de seguridad', 'aviso', `La última copia es de hace ${ultima} días.`, 'La copia automática es cada 15 días: revisa que siga funcionando o haz una manual.');
   else add('copia', 12, 'fa-cloud-arrow-up', 'Copia de seguridad', 'ok', ultima === 0 ? 'Hay una copia de hoy.' : `La última copia es de hace ${plural(ultima, 'día', 'días')}.`);
 
   if (usoPct === null || usoPct === undefined) add('espacio', 7, 'fa-hard-drive', 'Espacio de la base de datos', 'nodato', 'No se pudo leer el espacio usado.', '');
@@ -98,7 +98,7 @@ export function evaluarSeguridad({ usuarios = [], tablas = null, eventos = [], u
 
   if (servidor === null) add('servidor', 8, 'fa-server', 'Servicio de cuentas', 'nodato', 'No se pudo comprobar el servicio de cuentas.', '');
   else if (!servidor.servicioUsuarios) add('servidor', 8, 'fa-server', 'Servicio de cuentas', 'critico', 'El servicio de cuentas no está configurado: no se pueden crear ni administrar usuarios.', 'Falta la llave de servicio en el servidor. Estos son los pasos:', PASOS_SERVIDOR);
-  else if (!servidor.tareasProgramadas) add('servidor', 8, 'fa-server', 'Servicio de cuentas', 'aviso', 'El servicio de cuentas funciona, pero las tareas automáticas (copia mensual y reinicio de las 6 a. m.) no están configuradas.', 'Falta el secreto de las tareas programadas. Estos son los pasos:', PASOS_SERVIDOR);
+  else if (!servidor.tareasProgramadas) add('servidor', 8, 'fa-server', 'Servicio de cuentas', 'aviso', 'El servicio de cuentas funciona, pero las tareas automáticas (copia mensual y reinicio de las 10 a. m.) no están configuradas.', 'Falta el secreto de las tareas programadas. Estos son los pasos:', PASOS_SERVIDOR);
   else add('servidor', 8, 'fa-server', 'Servicio de cuentas', 'ok', 'El servicio de cuentas y las tareas automáticas están configurados.');
 
   const puntaje = Math.round(checks.reduce((s, c) => s + c.peso * factor[c.estado], 0));

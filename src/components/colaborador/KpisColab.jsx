@@ -15,7 +15,7 @@ export default function KpisColab({ t }) {
   const tono = r.estado ? { success: 'ok', warning: 'aviso', danger: 'mal' }[r.estado.css] : 'neutro';
   return (
     <div className="colab-kpis">
-      <article className="colab-kpi" style={{ '--acento': '#176B3A' }}>
+      <article className="colab-kpi" style={{ '--acento': '#166534' }}>
         <span>Rendimiento promedio</span>
         <strong><NumeroAnimado valor={r.promedioRend} /><em> t/h</em></strong>
         <Delta c={cambio(r.promedioRend, p.promedioRend, true)} />

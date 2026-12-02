@@ -3,7 +3,7 @@
  * dibujo de la imagen) para poder probarlo sin WhatsApp ni base de datos reales.
  */
 import { periodoResumen } from '../src/lib/resumenGeneral.js';
-import { debeRespaldoMensual } from '../src/lib/respaldoBD.js';
+import { debeRespaldoAutomatico } from '../src/lib/respaldoBD.js';
 import { armarResumen, renderPng } from './_resumenServidor.js';
 import { configuracionWhatsapp, whatsappConfigurado, enviarResumenWhatsapp } from './_whatsapp.js';
 import { crearBackupServidor } from './_respaldoServidor.js';
@@ -61,10 +61,10 @@ export function crearServicio({ cliente, env = process.env, fetchFn = globalThis
     for (const e of data || []) { const s = await enviarUno(e); if (s === 'enviado') resultado.enviados++; else if (s === 'error') resultado.errores++; else resultado.cancelados++; }
     return resultado;
   }
-  /** Copia mensual desde el servidor (solo si todavía no hay una de este mes). */
+  /** Copia automática desde el servidor (cada 15 días: solo si la última automática tiene 15 días o más). */
   async function respaldoMensual() {
     const { data } = await cliente.from('respaldo_eventos').select('fecha').eq('accion', 'backup_mensual').order('fecha', { ascending: false }).limit(1);
-    if (!debeRespaldoMensual({ hoy: hoyISO(), ultimoAutomatico: data?.[0]?.fecha || null })) return { hecho: false };
+    if (!debeRespaldoAutomatico({ hoy: hoyISO(), ultimoAutomatico: data?.[0]?.fecha || null })) return { hecho: false };
     return { hecho: true, ...(await respaldo(cliente, hoyISO())) };
   }
   return { programar, enviarUno, enviarPendientes, respaldoMensual, configuracion, hoyISO };

@@ -1,0 +1,44 @@
+/* Producción en vivo: composición propia (no una tabla): señal «en vivo», medallón con la cara del turno dentro de un anillo de avance,
+   cifra grande, carril con hitos y el resumen vivo a la derecha. Mismos datos y cálculos que antes. */
+.performance-summary.pv{ display:block; padding:22px 28px 26px; }
+.pv-cab{ position:relative; z-index:1; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid rgba(232,212,154,.22); }
+.pv-cab h2{ font-family:var(--f-display); font-size:20px; font-weight:500; letter-spacing:-.01em; color:#fff; margin:0; }
+.pv-vivo{ display:inline-flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:#FFD9DD; padding:5px 10px 5px 9px; border-radius:2px; background:rgba(122,31,43,.55); box-shadow:inset 0 0 0 1px rgba(255,160,170,.35); }
+.pv-vivo i{ width:8px; height:8px; border-radius:50%; background:#FF5A6E; box-shadow:0 0 0 0 rgba(255,90,110,.6); animation:pv-latido 1.6s ease-out infinite; }
+.pv-bloques{ margin-left:auto; font-family:var(--f-mono); font-size:11px; letter-spacing:.08em; color:rgba(234,243,236,.7); }
+@keyframes pv-latido{ 0%{ box-shadow:0 0 0 0 rgba(255,90,110,.65) } 70%,100%{ box-shadow:0 0 0 10px rgba(255,90,110,0) } }
+.pv-cuerpo{ position:relative; z-index:1; display:grid; grid-template-columns:auto minmax(0,1fr) minmax(360px,.95fr); gap:28px; align-items:center; }
+.pv-estado{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; min-width:140px; }
+.pv-anillo{ position:relative; width:128px; height:128px; display:flex; align-items:center; justify-content:center; }
+.pv-anillo > svg:first-child{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.pv-pista{ fill:rgba(0,0,0,.18); stroke:rgba(255,255,255,.16); stroke-width:6; }
+.pv-arco{ fill:none; stroke-width:6; stroke-linecap:round; transition:stroke-dasharray 1s cubic-bezier(.22,1,.36,1), stroke .4s; filter:drop-shadow(0 0 6px rgba(255,255,255,.25)); }
+.pv-marca{ stroke:rgba(232,212,154,.7); stroke-width:1.4; }
+.pv-anillo .cara-turno{ position:relative; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+.pv-pct{ font-family:var(--f-display); font-size:30px; font-weight:500; letter-spacing:-.03em; line-height:1; margin-top:8px; background:#fff; padding:2px 12px; border-radius:3px; font-variant-numeric:lining-nums tabular-nums; }
+.pv-texto{ font-size:12px; color:rgba(234,243,236,.88); max-width:150px; line-height:1.3; }
+.pv-centro{ min-width:0; }
+.pv-centro .summary-stat-numero{ font-size:clamp(44px,5.2vw,74px); }
+.pv-carril{ position:relative; height:14px; margin:14px 0 22px; border-radius:2px; background:rgba(0,0,0,.28); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 2px 4px rgba(0,0,0,.3); }
+.pv-relleno{ position:absolute; inset:0 auto 0 0; border-radius:2px; transition:width 1s cubic-bezier(.22,1,.36,1), background .4s; overflow:hidden; max-width:100%; }
+.pv-relleno::after{ content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%); transform:translateX(-120%); animation:pv-brillo 3.4s ease-in-out infinite; }
+@keyframes pv-brillo{ 0%,35%{ transform:translateX(-120%) } 100%{ transform:translateX(220%) } }
+.pv-hito{ position:absolute; top:-3px; bottom:-3px; width:1px; background:rgba(232,212,154,.55); }
+.pv-hito em{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:3px; font-family:var(--f-mono); font-style:normal; font-size:9.5px; letter-spacing:.06em; color:rgba(234,243,236,.6); }
+.pv-faltan{ margin:0 0 8px; font-weight:600; color:#fff; }
+.performance-summary.pv .rv{ min-width:0; }
+@media (max-width:1180px){ .pv-cuerpo{ grid-template-columns:auto minmax(0,1fr); } .performance-summary.pv .rv{ grid-column:1 / -1; } }
+@media (max-width:640px){ .performance-summary.pv{ padding:16px 16px 20px; } .pv-cuerpo{ grid-template-columns:1fr; gap:18px; } .pv-estado{ flex-direction:row; justify-content:flex-start; text-align:left; gap:14px; flex-wrap:wrap; } .pv-anillo{ width:104px; height:104px; } .pv-anillo .cara-turno{ width:60px; height:60px; } .pv-bloques{ margin-left:0; } .pv-texto{ flex:1 1 140px; } }
+@media (prefers-reduced-motion:reduce){ .pv-vivo i, .pv-relleno::after{ animation:none; } }
+.performance-summary.pv .summary-nota{ color:rgba(234,243,236,.75); } .performance-summary.pv .summary-nota a{ color:#E8D49A; text-decoration:underline; text-underline-offset:2px; }
+@media (max-width:640px){ .performance-summary.pv .summary-stat-principal{ justify-content:flex-start; } .pv-centro{ text-align:left; } }
+
+/* La cara del turno vive sobre la punta de la barra (sube con el avance); el anillo muestra el porcentaje. */
+.pv-barra{ position:relative; margin-top:44px; } .pv-barra .pv-carril{ margin-top:0; }
+.pv-cara{ position:absolute; top:7px; left:clamp(0px, calc(var(--p) * 1%), 100%); width:0; height:0; z-index:2; transition:left 1s cubic-bezier(.22,1,.36,1); }
+.pv-cara > *{ position:absolute; left:-30px; bottom:4px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
+.pv-cara::after{ content:''; position:absolute; left:-6px; bottom:-3px; border:6px solid transparent; border-top:7px solid #fff; border-bottom:0; opacity:.9; }
+.pv-pct-centro{ position:relative; font-family:var(--f-display); font-size:38px; font-weight:500; letter-spacing:-.03em; line-height:1; font-variant-numeric:lining-nums tabular-nums; } .pv-pct-centro small{ font-size:.5em; margin-left:1px; }
+@media (max-width:640px){ .pv-pct-centro{ font-size:32px; } .pv-cara > *{ left:-26px; width:52px; height:52px; } }
+@media (prefers-reduced-motion:reduce){ .pv-cara{ transition:none; } }
+@media (max-width:640px){ .pv-barra{ margin-right:24px; } }

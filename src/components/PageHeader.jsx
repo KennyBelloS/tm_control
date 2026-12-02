@@ -6,7 +6,7 @@ import EnVivo from './EnVivo';
 import NotificationBell from './NotificationBell';
 import MenuUsuario from './MenuUsuario';
 import FiestaChip from './efectos/FiestaChip';
-import logoUrl from '../assets/logo-icon.png';
+import logoUrl from '../assets/logo-tm.svg';
 
 
 /** ¿Es una pantalla de celular o tablet pequeña? (el menú de tres líneas y la barra compacta). */
@@ -42,7 +42,7 @@ export default function PageHeader({ title, subtitle, children }) {
         <button className="menu-toggle" onClick={toggleMenu} aria-label="Abrir menú">
           <i className="fa-solid fa-bars"></i>
         </button>
-        <img className="topbar-logo" src={logoUrl} alt="Torremolinos" width="38" height="38" />
+        <img className="topbar-logo" data-logo-destino src={logoUrl} alt="Torremolinos" width="38" height="38" />
         <div className="topbar-titulos">
           {ubicacion && <span className="topbar-grupo">{ubicacion.grupo}</span>}
           <h1>{title}</h1>

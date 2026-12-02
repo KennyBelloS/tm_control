@@ -11,7 +11,7 @@ const FILAS = [
 ];
 
 /** Indicadores de la parte de arriba del Excel: Día · Semana · Mes · Histórico. */
-const ACENTOS = { dia: '#C9932B', semana: '#176B3A', mes: '#2563EB', historico: '#1F3864' };
+const ACENTOS = { dia: '#C9932B', semana: '#166534', mes: '#2563EB', historico: '#1F3864' };
 
 export default function ResumenDev({ resumen, periodos, fecha, calidad, cuadra, primera, diaSinCargar }) {
   const cols = [

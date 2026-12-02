@@ -5,12 +5,13 @@
 import { supabase } from './supabaseClient';
 import { hayConexion } from './conexion';
 import { limpiarParaRegistro, refError } from './mensajesError';
+import { registrarDispositivo } from './dispositivo';
 
 export const UMBRAL_LENTO_MS = 1500;                 // un toque que tarda más de esto en responder se anota como «lento»
 const dispositivo = () => (/Mobi|Android|iPhone|iPad/i.test(typeof navigator === 'undefined' ? '' : navigator.userAgent) ? 'movil' : 'pc');
 let ultimaEntrada = 0, enviados = 0; const vistos = new Map();
 export async function registrarAcceso() {
-  try { if (!hayConexion() || Date.now() - ultimaEntrada < 15 * 60 * 1000) return; ultimaEntrada = Date.now(); await supabase.rpc('registrar_acceso', { p_dispositivo: dispositivo() }); } catch { /* sin registro */ }
+  try { if (!hayConexion() || Date.now() - ultimaEntrada < 15 * 60 * 1000) return; ultimaEntrada = Date.now(); await supabase.rpc('registrar_acceso', { p_dispositivo: dispositivo() }); if (await registrarDispositivo()) window.dispatchEvent(new Event('tm-acceso-negado')); } catch { /* sin registro */ }
 }
 export async function registrarError({ texto, ref, ruta, origen }) {
   try {

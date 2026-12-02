@@ -1,12 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Texto from '../components/TextoMd';
-import Novedades from '../components/Novedades';
 import Nuevo from '../components/Nuevo';
 import PageHeader from '../components/PageHeader';
 import manualMd from '../../MANUAL.md?raw';
-import { extraerBloque, parsear, secciones, filtrar, versiones, subseccion, novedades } from '../lib/manualMarkdown';
-import { marcarNovedadesVistas } from '../lib/novedades';
+import { extraerBloque, parsear, secciones, filtrar, versiones, subseccion } from '../lib/manualMarkdown';
 import { useSesion } from '../lib/useSesion';
 import { puedeVer, puedeEditar } from '../lib/roles';
 import { armarPasos } from '../lib/recorrido';
@@ -17,7 +15,6 @@ import { armarLecciones } from '../lib/aprende';
 // El manual se lee UNA vez: lo que se ve aquí es exactamente MANUAL.md (zonas USO y NOVEDADES).
 const BLOQUES_USO = parsear(extraerBloque(manualMd, 'USO'));
 const SEC_USO = secciones(BLOQUES_USO);
-const NOVEDADES = novedades(manualMd);
 const VERSION = versiones(manualMd)[0]?.version;
 
 function Bloque({ b }) {
@@ -37,19 +34,18 @@ function Bloque({ b }) {
   return null;
 }
 
-/** Cómo se usa: el MANUAL.md dentro de la app, con buscador, índice y las novedades de cada versión. */
+/** Cómo se usa: el MANUAL.md dentro de la app, con buscador e índice. */
 export default function Ayuda() {
   const [params, setParams] = useSearchParams();
   const { sesion } = useSesion();
   const rol = sesion?.rol;
-  const tab = params.get('tab') === 'novedades' ? 'novedades' : params.get('tab') === 'manual' ? 'manual' : 'recorrido';
+  const tab = params.get('tab') === 'manual' ? 'manual' : 'recorrido';
   const texto = tab === 'manual' && params.get('ver') === 'texto';
   const [q, setQ] = useState('');
   const pasos = useMemo(() => armarPasos({ puedeVer: k => puedeVer(rol, k), puedeEditar: puedeEditar(sesion) }), [rol, sesion?.edicion]);
   const lecciones = useMemo(() => armarLecciones({ puedeVer: k => puedeVer(rol, k), puedeEditar: puedeEditar(sesion) }), [rol, sesion?.edicion]);
   const conLeccion = useMemo(() => new Set(lecciones.map(l => l.id)), [lecciones]);
   const lista = useMemo(() => filtrar(SEC_USO, q), [q]);
-  useEffect(() => { if (tab === 'novedades') marcarNovedadesVistas(); }, [tab]);
   const ir = id => document.getElementById(`ay-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const titulos = lista.filter(s => s.titulo);
   const leyendo = texto;
@@ -62,13 +58,11 @@ export default function Ayuda() {
           <div className="fuente-toggle" role="tablist" aria-label="Contenido de la guía">
             <button role="tab" aria-selected={tab === 'recorrido'} className={tab === 'recorrido' ? 'activo' : ''} onClick={() => setParams({})}><i className="fa-solid fa-route"></i> Recorrido</button>
             <button role="tab" aria-selected={tab === 'manual'} className={tab === 'manual' ? 'activo' : ''} onClick={() => setParams({ tab: 'manual' })}><i className="fa-solid fa-graduation-cap"></i> Manual<Nuevo id="lecciones-auto" /></button>
-            <button role="tab" aria-selected={tab === 'novedades'} className={tab === 'novedades' ? 'activo' : ''} onClick={() => setParams({ tab: 'novedades' })}><i className="fa-solid fa-gift"></i> Novedades</button>
           </div>
           {texto && <button className="btn-secondary" onClick={() => setParams({ tab: 'manual' })}><i className="fa-solid fa-graduation-cap"></i> Volver a las lecciones</button>}
           {leyendo && <label className="ay-buscar"><i className="fa-solid fa-magnifying-glass"></i><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar en el manual…" aria-label="Buscar en el manual" /></label>}
         </div>
-        {tab === 'recorrido' && <Recorrido pasos={pasos} practica={conLeccion} onManual={() => setParams({ tab: 'manual' })} onNovedades={() => setParams({ tab: 'novedades' })} />}
-        {tab === 'novedades' && <Novedades entradas={NOVEDADES} />}
+        {tab === 'recorrido' && <Recorrido pasos={pasos} practica={conLeccion} onManual={() => setParams({ tab: 'manual' })} />}
         {tab === 'manual' && !texto && <Suspense fallback={<div className="pc" aria-busy="true"><div className="pc-barra"></div><div className="pc-bloque"></div></div>}><Aprende lecciones={lecciones} guiaDe={guiaDe} onReferencia={() => setParams({ tab: 'manual', ver: 'texto' })} inicial={{ leccion: params.get('leccion'), etapa: params.get('etapa') }} /></Suspense>}
         {leyendo && (
           <div className="ay-cuerpo">

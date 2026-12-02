@@ -23,6 +23,8 @@ import AsignarClasificador from '../components/lineas/AsignarClasificador';
 import { usePeriodoDev, useExtrasTablero } from '../lib/periodoDev';
 import { FiltroDevoluciones, FiltroExtrasTablero, valorPeriodo, etiquetaPeriodo, CifraDev } from '../components/devoluciones/PiezasDevLineas';
 import { EstadoVacio, FilasEsqueleto } from '../components/Estados';
+import { medallaDe } from '../identidad/Marcas';
+import { mesaVisible } from '../lib/mesa';
 
 const nombreMes = mes => {
   const [y, m] = mes.split('-').map(Number);
@@ -32,7 +34,6 @@ function hoyISO() {
   return fechaLocalISO(); // hora local: toISOString() usa UTC y después de las 7 p.m. marcaría mañana
 }
 
-const MEDALLAS = ['🥇', '🥈', '🥉'];
 
 export default function Lineas() {
   const { sesion } = useSesion();
@@ -216,7 +217,7 @@ export default function Lineas() {
   const lineasActivas = useMemo(() => lineas.filter(l => lineasDia.has(l.id) ? lineasDia.get(l.id) : l.activa), [lineas, lineasDia]);
 
   // Cada persona se muestra y se busca por su CÓDIGO (el más corto), nunca por el id largo
-  const codigoDe = (id, mesa) => (mesa != null ? String(mesa) : (codigosDerivados.get(id) ?? null));
+  const codigoDe = (id, mesa) => (mesaVisible(mesa) !== null ? String(mesa) : (codigosDerivados.get(id) ?? null));
   const personasFiltradas = useMemo(() => {
     const vigentes = personas.filter(p => p.activo && !esFilaMesaLegada(p))
       .map(p => ({ ...p, codigo: codigoDe(p.id, p.mesa) }))
@@ -635,7 +636,7 @@ export default function Lineas() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {rendimientoPorLinea.slice(0, 5).map((l, i) => (
                 <div key={l.linea_id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px', borderRadius: 10, background: i < 3 ? 'var(--background)' : 'transparent' }}>
-                  <span style={{ fontSize: 20, width: 30 }}>{MEDALLAS[i] || `${i + 1}°`}</span>
+                  <span style={{ fontSize: 20, width: 30 }}>{i < 3 ? medallaDe(i, 26) : `${i + 1}°`}</span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 700, fontSize: 13.5 }}>{l.linea}</div>
                     {l.supervisor && <div style={{ fontSize: 11, color: 'var(--gray)' }}>Supervisor: {l.supervisor}</div>}

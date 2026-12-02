@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>Restablece tu contraseña · TMControl</title></head>
+<body style="margin:0;padding:0;background-color:#EDE8DA;">
+  <!-- Texto de vista previa (lo que se lee junto al asunto en la bandeja) -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#EDE8DA;font-size:1px;line-height:1px;">Toca el botón para elegir una contraseña nueva en TMControl. Si no fuiste tú, no tienes que hacer nada.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EDE8DA;">
+    <tr><td align="center" style="padding:34px 14px;">
+      <table role="presentation" width="580" cellpadding="0" cellspacing="0" border="0" style="width:580px;max-width:100%;background-color:#FBF8EF;border:1px solid #CFC7AE;">
+
+        <!-- Cabecera: la portada del libro -->
+        <tr><td bgcolor="#0F3D22" style="padding:30px 36px 0;background-color:#0F3D22;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="58" valign="middle" style="padding:0 16px 0 0;"><img src="{{ .SiteURL }}/logo-correo.png" width="52" height="52" alt="Torremolinos" style="display:block;width:52px;height:52px;border-radius:26px;border:2px solid #C9932B;background-color:#ffffff;"></td>
+            <td valign="middle">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:19px;letter-spacing:2px;color:#FBF8EF;">TORREMOLINOS</p>
+              <p style="margin:5px 0 0;font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:4px;color:#E8D49A;">TMCONTROL &nbsp;·&nbsp; ACCESO</p>
+            </td>
+          </tr></table>
+          <p style="margin:34px 0 0;font-family:'Courier New',Courier,monospace;font-size:10.5px;letter-spacing:3px;text-transform:uppercase;color:#E8D49A;">Nota de seguridad &nbsp;Nº&nbsp;01</p>
+          <h1 style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:1.08;font-weight:normal;letter-spacing:-0.8px;color:#FBF8EF;">Elige una contraseña <i style="color:#E8D49A;">nueva</i></h1>
+          <p style="margin:14px 0 26px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.55;font-style:italic;color:#CFE3D5;">Alguien, seguramente tú, pidió restablecerla.</p>
+        </td></tr>
+        <!-- Doble filete dorado + hilera de capullos -->
+        <tr><td bgcolor="#0F3D22" style="background-color:#0F3D22;padding:0 36px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="height:3px;line-height:3px;font-size:0;border-top:1px solid #C9932B;border-bottom:1px solid #C9932B;">&nbsp;</td></tr></table></td></tr>
+        <tr><td bgcolor="#0F3D22" align="center" style="background-color:#0F3D22;padding:10px 36px 12px;font-family:Arial,sans-serif;font-size:11px;letter-spacing:9px;line-height:11px;color:#A91D3A;">&#9679;&#9679;&#9679;<span style="color:#E8D49A;">&#9679;</span>&#9679;&#9679;&#9679;<span style="color:#E8D49A;">&#9679;</span>&#9679;&#9679;&#9679;&#9679;<span style="color:#E8D49A;">&#9679;</span>&#9679;&#9679;&#9679;</td></tr>
+
+        <!-- Cuerpo -->
+        <tr><td style="padding:30px 36px 8px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid #1B2420;border-bottom:1px solid #CFC7AE;margin:0 0 24px;">
+            <tr>
+              <td style="padding:11px 0;font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7A745F;">Cuenta<br><span style="font-size:12px;letter-spacing:0.5px;text-transform:none;color:#1B2420;">{{ .Email }}</span></td>
+              <td align="right" style="padding:11px 0;font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7A745F;">Acción<br><span style="font-size:12px;letter-spacing:0.5px;color:#A91D3A;">restablecer contraseña</span></td>
+            </tr>
+          </table>
+          <p style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#1B2420;">Hola.</p>
+          <p style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#33403A;">Recibimos una solicitud para cambiar la contraseña de tu cuenta en TMControl. Toca el botón y escribe la nueva; en un minuto vuelves a tu tablero.</p>
+
+          <!-- Botón (tabla: funciona también en Outlook) -->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 8px;">
+            <tr><td bgcolor="#166534" style="background-color:#166534;border:1px solid #0F3D22;border-bottom:3px solid #C9932B;">
+              <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:15px 34px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;letter-spacing:0.5px;color:#ffffff;text-decoration:none;">Crear mi contraseña nueva &nbsp;&rarr;</a>
+            </td></tr>
+          </table>
+          <p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.55;color:#7A745F;">El enlace es personal y de un solo uso. Si ya no funciona, pide que te lo envíen de nuevo.</p>
+
+          <p style="margin:26px 0 8px;font-family:'Courier New',Courier,monospace;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#7A745F;">¿El botón no abre? Copia este enlace</p>
+          <div style="padding:12px 14px;background-color:#F1ECDC;border:1px solid #CFC7AE;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.55;color:#1B2420;word-break:break-all;">{{ .ConfirmationURL }}</div>
+
+          <!-- Aviso -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 22px;">
+            <tr><td width="3" bgcolor="#A91D3A" style="background-color:#A91D3A;font-size:0;line-height:0;">&nbsp;</td>
+            <td style="padding:2px 0 2px 16px;">
+              <p style="margin:0 0 4px;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold;color:#1B2420;">¿No fuiste tú?</p>
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;color:#4B554F;">Ignora este correo: tu contraseña actual sigue funcionando y nadie puede entrar con él. Si lo sigues recibiendo, avisa al Administrador.</p>
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <!-- Pie -->
+        <tr><td bgcolor="#F1ECDC" style="background-color:#F1ECDC;padding:16px 36px;border-top:1px solid #CFC7AE;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7A745F;">Torremolinos · Falcon Farms</td>
+            <td align="right" style="font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:1px;color:#A39C84;">Libro de producción</td>
+          </tr></table>
+        </td></tr>
+      </table>
+      <p style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#8A846C;">Este es un mensaje automático de seguridad; no necesitas responderlo.</p>
+    </td></tr>
+  </table>
+</body></html>

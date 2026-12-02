@@ -1,11 +1,15 @@
-import { lazy, useEffect, useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import SplashScreen from './components/SplashScreen';
+import { volarLogo } from './lib/vueloLogo';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import { useSesion } from './lib/useSesion';
 import { cargadores } from './lib/paginas';
+import AccesoDenegado from './components/AccesoDenegado';
+import { consultarAcceso, marcadoNegado } from './lib/dispositivo';
+import { supabase } from './lib/supabaseClient';
 
 // Cada pantalla se descarga solo cuando se entra a ella (y se precarga al acercarse al menú); el inicio carga la suya en paralelo con la sesión.
 const Dashboard = lazy(cargadores['/']);
@@ -26,23 +30,42 @@ const Auditoria = lazy(cargadores['/auditoria']);
 const Seguridad = lazy(cargadores['/seguridad']);
 const Resumenes = lazy(cargadores['/resumenes']);
 const Ayuda = lazy(cargadores['/ayuda']);
+const Credencial = lazy(() => import('./pages/Credencial'));
+const Consulta = lazy(() => import('./pages/Consulta'));
 if (typeof window !== 'undefined') cargadores['/']();
-const TIEMPO_MINIMO_SPLASH = 600;                                              // la presentación dura lo justo, y solo la primera vez de la sesión
-const yaVistoSplash = () => { try { return sessionStorage.getItem('tm_splash') === '1'; } catch { return false; } };
+/* La presentación se ve en cada carga (también al recargar) ~3,3 s para apreciarla; la app se prepara DEBAJO, así que no se siente lenta:
+   cuando termina el tiempo, la pantalla se cierra como un iris y la app ya está lista. Con «reducir movimiento» solo dura lo justo. */
+const reducirMovimiento = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const TIEMPO_SPLASH = () => (reducirMovimiento() ? 500 : 3300), TIEMPO_SALIDA = () => (reducirMovimiento() ? 0 : 750);
 export default function App() {
-  const [mostrarSplash, setMostrarSplash] = useState(() => !yaVistoSplash());
+  const { pathname } = useLocation();
+  const [minimo, setMinimo] = useState(false), [fuera, setFuera] = useState(false);
+  // Control de accesos: antes de enseñar nada (ni el inicio de sesión) se pregunta si este equipo tiene la entrada denegada. Si no se puede saber, se deja pasar.
+  const [acceso, setAcceso] = useState(() => (marcadoNegado() ? 'negado' : 'revisando'));
   const {
     cargando,
     sesion
   } = useSesion();
+  useEffect(() => { const t = setTimeout(() => setMinimo(true), TIEMPO_SPLASH()); return () => clearTimeout(t); }, []);
   useEffect(() => {
-    try { sessionStorage.setItem('tm_splash', '1'); } catch { /* sin almacenamiento */ }
-    const t = setTimeout(() => setMostrarSplash(false), TIEMPO_MINIMO_SPLASH);
-    return () => clearTimeout(t);
+    let vivo = true;
+    const revisar = async () => { const r = await consultarAcceso(); if (!vivo) return; setAcceso(r === true || (r === null && marcadoNegado()) ? 'negado' : 'libre'); };
+    revisar();
+    const cada = setInterval(() => { if (document.visibilityState === 'visible') revisar(); }, 90_000);
+    const alVolver = () => { if (document.visibilityState === 'visible') revisar(); };
+    const alNegar = () => setAcceso('negado');
+    document.addEventListener('visibilitychange', alVolver); window.addEventListener('tm-acceso-negado', alNegar);
+    return () => { vivo = false; clearInterval(cada); document.removeEventListener('visibilitychange', alVolver); window.removeEventListener('tm-acceso-negado', alNegar); };
   }, []);
-  if (mostrarSplash || cargando) return <SplashScreen />;
-  if (!sesion) return <Login />;
-  return <Routes>
+  useEffect(() => { if (acceso === 'negado') supabase.auth.signOut({ scope: 'local' }).catch(() => {}); }, [acceso]);
+  const saliendo = minimo && !cargando && acceso !== 'revisando';
+  useEffect(() => { if (!saliendo) return undefined; volarLogo({ duracion: 950 }); const t = setTimeout(() => setFuera(true), TIEMPO_SALIDA()); return () => clearTimeout(t); }, [saliendo]);
+  if (pathname === '/consulta') return <Suspense fallback={null}><Consulta /></Suspense>;                 // pública: puesto de consulta por nombre (QR general)
+  if (pathname === '/credencial') return <Suspense fallback={null}><Credencial /></Suspense>;           // pública: la abre quien escanea el QR, sin iniciar sesión
+  const splash = fuera ? null : <SplashScreen saliendo={saliendo} duracion={TIEMPO_SPLASH()} mensaje={cargando ? 'Verificando tu sesión…' : 'Abriendo TMControl…'} />;
+  if (acceso === 'negado') return <AccesoDenegado />;                                               // ni el inicio de sesión: solo el error
+  if (cargando || acceso === 'revisando') return <>{null}{splash}</>;       // misma posición que abajo: la presentación NO se vuelve a crear (antes se veía dos veces)
+  const cuerpo = !sesion ? <Login /> : <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/personas" element={<ProtectedRoute modulo="personas"><Personas /></ProtectedRoute>} />
@@ -64,4 +87,5 @@ export default function App() {
         <Route path="/ayuda" element={<ProtectedRoute modulo="ayuda"><Ayuda /></ProtectedRoute>} />
       </Route>
     </Routes>;
+  return <>{cuerpo}{splash}</>;
 }

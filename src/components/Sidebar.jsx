@@ -1,10 +1,11 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { alternarMenu } from '../lib/ajustesUI';
-import logo from '../assets/logo-icon.png';
+import logo from '../assets/logo-tm.svg';
 import { puedeVer } from '../lib/roles';
 import { useSesion } from '../lib/useSesion';
-import { esNuevaFuncion } from '../lib/novedades';
+import { novedadActual } from '../lib/novedades';
+const versionActual = () => novedadActual()?.version || '';
 // Insignia "Nuevo": se muestra hasta que la persona entra una vez al módulo (se recuerda en el navegador).
 const CLAVE_VISTOS = 'tm_modulos_vistos';
 const yaVisto = k => { try { return (JSON.parse(localStorage.getItem(CLAVE_VISTOS)) || []).includes(k); } catch { return false; } };
@@ -167,57 +168,38 @@ export default function Sidebar({
     const r = a.getBoundingClientRect();
     setTip({ texto: a.dataset.tip, y: r.top + r.height / 2 });
   };
-  return <aside className={`sidebar ${open ? 'open' : ''}`}>
-      <div className="logo">
-        <img src={logo} alt="Falcon Farms · Torremolinos" />
-        <div>
+  const enlace = m => <li key={m.to} className="rail-item">
+      <NavLink to={m.to} end={m.end} data-tip={m.titulo || m.label} onClick={onNavigate} className={({ isActive }) => `rail-link${isActive ? ' nav-active' : ''}`}>
+        <span className="rail-ico"><i className={`fa-solid ${m.icon}`}></i></span>
+        <span className="rail-etq">{m.label}{m.sub && <small className="rail-sub">{m.sub}</small>}</span>
+      </NavLink>
+    </li>;
+  const grupo = (titulo, lista) => lista.length > 0 && <section className="rail-grupo" aria-label={titulo}>
+      <p className="rail-titulo"><span>{titulo}</span></p>
+      <ul>{lista.map(enlace)}</ul>
+    </section>;
+  return <aside className={`rail ${open ? 'open' : ''}`}>
+      <div className="rail-cab">
+        <img className="rail-logo" data-logo-destino src={logo} alt="Falcon Farms · Torremolinos" />
+        <div className="rail-marca">
           <h2>TORREMOLINOS</h2>
           <span>TMCONTROL</span>
         </div>
-        <button className="sidebar-close" onClick={onClose} aria-label="Cerrar menú">
-          <i className="fa-solid fa-xmark"></i>
-        </button>
-        <button className="sidebar-colapsar" onClick={alternarMenu} aria-label="Contraer o expandir el menú" title="Contraer o expandir el menú  ( [ )">
+        <button className="rail-colapsar" onClick={alternarMenu} aria-label="Contraer o expandir el menú" title="Contraer o expandir el menú  ( [ )">
           <i className="fa-solid fa-angles-left"></i>
         </button>
+        <button className="rail-cerrar" onClick={onClose} aria-label="Cerrar menú">
+          <i className="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <nav ref={navRef} onMouseOver={mostrarTip} onFocus={mostrarTip} onMouseLeave={() => setTip(null)} onBlur={() => setTip(null)} onScroll={() => setTip(null)}>
-        <ul>
-          {principales.map(m => <li key={m.to} className="nav-item">
-              <NavLink to={m.to} end={m.end} data-tip={m.titulo || m.label} onClick={onNavigate} className={({
-            isActive
-          }) => isActive ? 'nav-active' : ''}>
-                <i className={`fa-solid ${m.icon}`}></i><span className="nav-etq">{m.label}{m.sub && <small className="nav-sub">{m.sub}</small>}</span>{esNuevaFuncion(m.key) && <em className="nav-nuevo">Nuevo</em>}
-              </NavLink>
-            </li>)}
-        </ul>
-
-        {gestion.length > 0 && <>
-            <p className="nav-group-label">Gestión</p>
-            <ul>
-              {gestion.map(m => <li key={m.to} className="nav-item">
-                  <NavLink to={m.to} data-tip={m.titulo || m.label} onClick={onNavigate} className={({
-              isActive
-            }) => isActive ? 'nav-active' : ''}>
-                    <i className={`fa-solid ${m.icon}`}></i><span className="nav-etq">{m.label}{m.sub && <small className="nav-sub">{m.sub}</small>}</span>{esNuevaFuncion(m.key) && <em className="nav-nuevo">Nuevo</em>}
-                  </NavLink>
-                </li>)}
-            </ul>
-          </>}
-
-        {tecnicos.length > 0 && <>
-            <p className="nav-group-label">Técnico</p>
-            <ul>
-              {tecnicos.map(m => <li key={m.to} className="nav-item">
-                  <NavLink to={m.to} data-tip={m.titulo || m.label} onClick={onNavigate} className={({
-              isActive
-            }) => isActive ? 'nav-active' : ''}>
-                    <i className={`fa-solid ${m.icon}`}></i><span className="nav-etq">{m.label}{m.sub && <small className="nav-sub">{m.sub}</small>}</span>{esNuevaFuncion(m.key) && <em className="nav-nuevo">Nuevo</em>}
-                  </NavLink>
-                </li>)}
-            </ul>
-          </>}
+      <nav className="rail-nav" ref={navRef} aria-label="Módulos" onMouseOver={mostrarTip} onFocus={mostrarTip} onMouseLeave={() => setTip(null)} onBlur={() => setTip(null)} onScroll={() => setTip(null)}>
+        <section className="rail-grupo rail-grupo-main">
+          <ul>{principales.map(enlace)}</ul>
+        </section>
+        {grupo('Gestión', gestion)}
+        {grupo('Técnico', tecnicos)}
       </nav>
-    {tip && <div className="menu-tip" style={{ top: tip.y }} role="tooltip">{tip.texto}</div>}
+      <p className="rail-version" title="Versión de la aplicación que se está ejecutando">v{versionActual()}</p>
+    {tip && <div className="rail-tip" style={{ top: tip.y }} role="tooltip">{tip.texto}</div>}
     </aside>;
 }

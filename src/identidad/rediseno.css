@@ -1,0 +1,72 @@
+/* v1.36 · REDISEÑO: «INVERNADERO DE CRISTAL». Materiales distintos (cristal, losa extruida, pista hundida), luz ambiental, suelo en perspectiva
+   y composición asimétrica en el Dashboard. Colores solo los corporativos: #0F3D22 #166534 #2F9E4F #22883F #C9932B #A91D3A #F5F4EF. */
+:root{ --c-profundo:#0F3D22; --c-verde:#166534; --c-claro:#2F9E4F; --c-medio:#22883F; --c-oro:#C9932B; --c-vino:#A91D3A; --c-hueso:#F5F4EF;
+  --losa:0 1px 0 rgba(255,255,255,.95) inset, 0 -3px 0 rgba(15,61,34,.07) inset, 0 4px 0 -1px rgba(15,61,34,.09), 0 18px 30px -16px rgba(15,61,34,.38), 0 0 0 1px rgba(15,61,34,.06); }
+
+/* ── Luz ambiental y suelo en perspectiva detrás de todo ─────────────────────────────── */
+html:not([data-tema="oscuro"]) body{ background:
+  radial-gradient(900px 520px at 88% -8%, rgba(201,147,43,.20), transparent 62%),
+  radial-gradient(1100px 700px at -6% 38%, rgba(47,158,79,.16), transparent 60%),
+  radial-gradient(800px 600px at 60% 108%, rgba(22,101,52,.14), transparent 64%), var(--c-hueso); background-attachment:fixed; }
+.main{ position:relative; }
+.main::before{ display:none !important; content:""; position:absolute; left:0; right:0; top:0; height:340px; pointer-events:none; z-index:0; opacity:.55;
+  background:repeating-linear-gradient(90deg, rgba(22,101,52,.07) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(22,101,52,.06) 0 1px, transparent 1px 48px);
+  transform:perspective(520px) rotateX(58deg) translateY(-120px) scale(1.6); transform-origin:50% 0; -webkit-mask-image:linear-gradient(180deg, transparent, #000 40%, transparent); mask-image:linear-gradient(180deg, transparent, #000 40%, transparent); }
+.main > *:not(.topbar){ position:relative; z-index:1; }
+.main > .topbar{ z-index:60 !important; }
+
+/* ── Titular con volumen: capas tonales en verde que se separan al pasar el cursor ───── */
+.hero-titulo{ text-shadow:1px 1px 0 rgba(47,158,79,.35), 2px 2px 0 rgba(34,136,63,.28), 3px 3px 0 rgba(22,101,52,.2), 4px 5px 0 rgba(15,61,34,.14), 8px 14px 24px rgba(15,61,34,.22); transition:text-shadow .5s cubic-bezier(.2,.8,.2,1); }
+
+/* ── Materiales: losas extruidas (datos) y cristal (paneles) ──────────────────────────── */
+.card, .avx-card, .rk-fila, .clsd-card{ box-shadow:var(--losa); border-radius:18px; }
+.card:hover{ box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 -3px 0 rgba(15,61,34,.07) inset, 0 7px 0 -1px rgba(15,61,34,.1), 0 30px 40px -16px rgba(15,61,34,.42), 0 0 0 1px rgba(47,158,79,.35); }
+.panel, .performance-summary, .table-panel, .step-panel{ background:linear-gradient(160deg, rgba(255,255,255,.86), rgba(245,244,239,.7)); backdrop-filter:blur(10px) saturate(1.15); -webkit-backdrop-filter:blur(10px) saturate(1.15);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 24px 44px -26px rgba(15,61,34,.38), 0 0 0 1px rgba(15,61,34,.07); border-radius:20px; }
+.dashboard-section-title{ display:flex; align-items:center; gap:12px; font-family:var(--f-display,'Newsreader',serif); font-weight:300; font-size:26px; letter-spacing:-.02em; }
+.dashboard-section-title::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(201,147,43,.55), transparent); }
+
+/* ── DASHBOARD: composición asimétrica del Turno Actual (mismos 4 datos, mismo orden de lectura) ─ */
+html[data-modulo="inicio"] #sec-turno + .cards{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto; gap:16px; }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2){ grid-column:1; grid-row:1 / span 2; min-height:250px; color:#fff; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end;
+  background:radial-gradient(520px 260px at 90% 0, rgba(201,147,43,.38), transparent 62%), linear-gradient(155deg, var(--c-claro) -40%, var(--c-verde) 38%, var(--c-profundo) 120%) !important; box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 8px 0 -1px rgba(15,61,34,.35), 0 34px 50px -22px rgba(15,61,34,.6) !important; }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2)::after{ content:""; position:absolute; inset:auto -10% -30% -10%; height:70%; background:repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 38px); transform:perspective(300px) rotateX(62deg); transform-origin:50% 0; pointer-events:none; }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2) h2{ font-size:clamp(60px,7.6vw,112px) !important; line-height:.95 !important; color:#fff; font-weight:300; letter-spacing:-.05em; text-shadow:0 6px 24px rgba(0,0,0,.28); }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2) span, html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2) small{ color:rgba(255,255,255,.82); }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2) .icon{ position:absolute; top:18px; right:18px; background:rgba(255,255,255,.14); color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.3); }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(1){ grid-column:2; grid-row:1; } html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(3){ grid-column:3; grid-row:1; }
+html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(4){ grid-column:2 / span 2; grid-row:2; }
+@media (max-width:900px){ html[data-modulo="inicio"] #sec-turno + .cards{ grid-template-columns:1fr 1fr; } html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(n){ grid-column:auto; grid-row:auto; }
+  html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(2){ grid-column:1 / -1; min-height:200px; order:-1; } html[data-modulo="inicio"] #sec-turno + .cards .card:nth-child(4){ grid-column:1 / -1; } }
+
+/* Tablas: cabecera de cristal oscuro y filas con luz al pasar */
+table thead th{ background:linear-gradient(180deg, var(--c-verde), var(--c-profundo)); color:#fff; border:none; }
+table tbody tr:hover > td{ background:linear-gradient(90deg, rgba(47,158,79,.10), transparent 70%); }
+/* Alertas con volumen: vino solo para lo negativo */
+.alert.warn{ border-radius:14px; box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 10px 20px -14px rgba(201,147,43,.7); }
+.alert.error, .alert.danger{ box-shadow:0 10px 20px -14px rgba(169,29,58,.6); }
+/* Botón principal: losa verde con borde de luz */
+.btn-primary{ box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 4px 0 var(--c-profundo), 0 14px 22px -10px rgba(15,61,34,.6); border-radius:14px; }
+.btn-primary:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 6px 0 var(--c-profundo), 0 20px 28px -10px rgba(15,61,34,.65); }
+.btn-primary:active:not(:disabled){ transform:translateY(3px); box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 1px 0 var(--c-profundo), 0 6px 12px -6px rgba(15,61,34,.6); }
+
+html[data-tema="oscuro"] .main::before{ opacity:.35; }
+html[data-tema="oscuro"] .panel, html[data-tema="oscuro"] .performance-summary, html[data-tema="oscuro"] .table-panel, html[data-tema="oscuro"] .step-panel{ background:linear-gradient(160deg, rgba(34,48,40,.8), rgba(22,31,26,.7)); box-shadow:0 24px 44px -26px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+@media (prefers-reduced-motion:reduce){ .main::before{ transform:perspective(520px) rotateX(58deg) translateY(-120px) scale(1.6); } }
+
+/* Celular: el dock lateral queda recogido (solo asoma una pestaña) para no tapar contenido; al tocarlo se despliega */
+@media (max-width:640px){
+  .dock-escenas{ right:-42px !important; opacity:.9 !important; transition:right .3s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .dock-escenas:focus-within, .dock-escenas:hover{ right:6px !important; opacity:1 !important; }
+}
+
+/* ── Todos los módulos (menos Dashboard): el primer indicador de cada resumen es el protagonista ───────────── */
+html:not([data-modulo="inicio"]) .main > .page > .cards{ display:grid; grid-template-columns:minmax(0,1.7fr) repeat(auto-fit,minmax(150px,1fr)); gap:14px; }
+html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child{ position:relative; overflow:hidden; color:#fff; min-height:150px; display:flex; flex-direction:column; justify-content:flex-end;
+  background:radial-gradient(420px 220px at 92% 0, rgba(201,147,43,.36), transparent 62%), linear-gradient(155deg, #2F9E4F -40%, #166534 40%, #0F3D22 125%) !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 7px 0 -1px rgba(15,61,34,.33), 0 28px 40px -22px rgba(15,61,34,.6) !important; }
+html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child::after{ content:""; position:absolute; inset:auto -10% -35% -10%; height:70%; background:repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 34px); transform:perspective(280px) rotateX(62deg); transform-origin:50% 0; pointer-events:none; }
+html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child h2{ color:#fff !important; font-size:clamp(44px,5vw,76px) !important; line-height:1 !important; font-weight:300 !important; letter-spacing:-.045em; text-shadow:0 5px 18px rgba(0,0,0,.25); }
+html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child span, html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child small{ color:rgba(255,255,255,.85) !important; }
+html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child .icon{ position:absolute; top:14px; right:14px; background:rgba(255,255,255,.15) !important; color:#fff !important; box-shadow:0 0 0 1px rgba(255,255,255,.3) !important; }
+@media (max-width:640px){ html:not([data-modulo="inicio"]) .main > .page > .cards{ grid-template-columns:1fr 1fr; } html:not([data-modulo="inicio"]) .main > .page > .cards > .card:first-child{ grid-column:1 / -1; min-height:130px; } }

@@ -40,11 +40,17 @@ export function activarMicroInteracciones() {
       grupo.style.setProperty('--thumb-y', `${activo.offsetTop}px`);
       grupo.style.setProperty('--thumb-w', `${activo.offsetWidth}px`);
       grupo.style.setProperty('--thumb-h', `${activo.offsetHeight}px`);
-      grupo.classList.add('con-thumb');
+      if (!grupo.classList.contains('con-thumb')) grupo.classList.add('con-thumb');   // sin reescribir la clase en cada pasada (provocaba un ciclo sin fin)
     });
   };
   const pedirPastillas = () => { if (!medirPendiente) { medirPendiente = true; requestAnimationFrame(colocarPastillas); } };
-  const observador = new MutationObserver(pedirPastillas);
+  const importa = n => n.nodeType === 1 && (n.matches?.('.fuente-toggle, .fuente-toggle *') || n.querySelector?.('.fuente-toggle'));
+  const observador = new MutationObserver(lista => {      // antes reaccionaba a CUALQUIER cambio de clase de la página (forzaba medir en cada cuadro)
+    for (const m of lista) {
+      if (m.type === 'attributes') { if (m.target.matches?.('.fuente-toggle button')) { pedirPastillas(); return; } continue; }
+      for (const n of m.addedNodes) if (importa(n)) { pedirPastillas(); return; }
+    }
+  });
   observador.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', pedirPastillas);
   pedirPastillas();

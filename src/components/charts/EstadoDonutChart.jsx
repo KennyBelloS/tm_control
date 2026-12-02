@@ -1,4 +1,5 @@
 import Chart from 'react-apexcharts';
+import { animacionGrafico } from '../../lib/vidaGraficos';
 import { calcularPorcentajeMeta, clasificarEstado } from '../../lib/calculos';
 import { EstadoVacio } from '../Estados';
 const COLOR_EXCELENTE = '#166534';
@@ -33,7 +34,7 @@ export default function EstadoDonutChart({
     return <EstadoVacio icono="fa-chart-pie" titulo="Sin datos para graficar" />;
   }
   return <Chart type="donut" height={height} series={valores} options={{
-    chart: {
+    chart: { animations: animacionGrafico,
       fontFamily: 'inherit'
     },
     labels: etiquetas,

@@ -7,7 +7,7 @@ import Nuevo from './Nuevo';
 /** La foto del ranking tal cual se descarga (PNG/JPG), dentro de la app y grande: mismo encabezado, tarjetas, estados y tabla. */
 export default function PreviaRanking({ tipo, filas, cfg, fecha, fechaISO = null, titulo }) {
   const horas = rangoHoras(filas, cfg || {}, { fecha: fechaISO, historico: tipo === 'historico' });
-  const [html, setHtml] = useState(null), [ampliada, setAmpliada] = useState(false);
+  const [html, setHtml] = useState(null), [ampliada, setAmpliada] = useState(false), [horiz, setHoriz] = useState(false);
   // La foto se dibuja en un momento libre, DESPUÉS de mostrar la pantalla (así entrar a Reportes no se traba).
   useEffect(() => {
     let vivo = true, id;
@@ -23,10 +23,13 @@ export default function PreviaRanking({ tipo, filas, cfg, fecha, fechaISO = null
           <div className="horario-chip" title={horas.origen === 'datos' ? 'Desde la primera hora hasta la última que traen los datos' : horas.origen === 'media-jornada' ? 'Miércoles y sábado son media jornada: de 6 a 12, salvo que los datos digan otra cosa' : 'La jornada configurada'}><i className="fa-regular fa-clock"></i> Horario: <strong>{horas.texto}</strong><Nuevo id="horario-duracion" /></div>
           <p className="vp-nota"><i className="fa-solid fa-circle-info"></i> Así se verá la imagen que descargues (PNG o JPG). Cada estado se ve igual aquí y en la foto.</p>
         </div>
-        <button className="btn-secondary" onClick={() => setAmpliada(true)} disabled={!html}><i className="fa-solid fa-expand"></i> Pantalla completa</button>
+        <div className="vp-botones-previa">
+          <button className="btn-secondary" onClick={() => { setHoriz(true); setAmpliada(true); }} disabled={!html} title="Abre la imagen y la pone en horizontal automáticamente"><i className="fa-solid fa-rotate"></i> Horizontal</button>
+          <button className="btn-secondary" onClick={() => { setHoriz(false); setAmpliada(true); }} disabled={!html}><i className="fa-solid fa-expand"></i> Pantalla completa</button>
+        </div>
       </div>
       {html ? <VistaPreviaImagen html={html} etiqueta={titulo} escalaMax={1.6} /> : <p style={{ color: 'var(--gray)' }}><i className="fa-solid fa-spinner fa-spin"></i> Armando la vista previa…</p>}
-      {ampliada && <ModalVistaImagen titulo={titulo} html={html} inicialCompleta onCerrar={() => setAmpliada(false)} />}
+      {ampliada && <ModalVistaImagen titulo={titulo} html={html} inicialCompleta inicialHorizontal={horiz} onCerrar={() => setAmpliada(false)} />}
     </div>
   );
 }

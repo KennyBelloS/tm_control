@@ -61,7 +61,7 @@ export function activarInteraccionesVivas() {
 
   let toquesLogo = [];
   const alClic = e => {
-    const logo = e.target.closest?.('.sidebar .logo img');
+    const logo = e.target.closest?.('.rail .rail-logo');
     if (logo) {
       const t = Date.now(); toquesLogo = [...toquesLogo.filter(x => t - x < 1400), t];
       if (toquesLogo.length >= 3) { toquesLogo = []; celebrar(); }

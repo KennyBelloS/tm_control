@@ -28,4 +28,4 @@ export default function AnilloProgreso({ pct, tamano = 150, grosor = 12, childre
       <div className="anillo-progreso-centro">{children}</div>
     </div>
   );
-}
+} 

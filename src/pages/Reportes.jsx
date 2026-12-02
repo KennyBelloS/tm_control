@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import PageHeader from '../components/PageHeader';
 import PreviaRanking from '../components/PreviaRanking';
 import ClasificacionPanel from '../components/ClasificacionPanel';
+import Plegable from '../components/Plegable';
+import ReportesIndice from '../components/ReportesIndice';
 import { fechaLocalISO } from '../lib/clasificacionCalculos';
 import { useSesion } from '../lib/useSesion';
 import { getConfig, getHistorico, getActual } from '../lib/db';
@@ -178,6 +180,7 @@ export default function Reportes() {
     <>
       <PageHeader title="Reportes" subtitle="Filtra, revisa la vista previa y descarga el reporte en el formato que necesites." />
       <div className="page">
+        <ReportesIndice />
         <section className="step-panel">
           <h3><i className="fa-solid fa-filter"></i> ¿Qué quieres descargar?</h3>
           <div className="form-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
@@ -308,6 +311,7 @@ export default function Reportes() {
         )}
 
         {(resumenPorLinea.length > 0 || resumenPorFormadora.length > 0) && (
+          <Plegable icono="fa-industry" titulo="Resumen por línea y por formadora" nota="toca para ver">
           <div className="two-col-panels">
             <section className="table-panel">
               <div className="panel-header">
@@ -356,9 +360,11 @@ export default function Reportes() {
               </div>
             </section>
           </div>
+          </Plegable>
         )}
 
         {esAdministrador && !cargando && ranking.length > 0 && (
+          <Plegable icono="fa-user-shield" titulo="Vista previa de Tiempo Productivo" nota="solo administrador · toca para ver">
           <section className="table-panel">
             <div className="panel-header">
               <div>
@@ -388,6 +394,7 @@ export default function Reportes() {
               </table>
             </div>
           </section>
+          </Plegable>
         )}
 
         <section className="panel">
@@ -400,6 +407,7 @@ export default function Reportes() {
           )}
         </section>
 
+        <Plegable icono="fa-boxes-stacked" titulo="Clasificación hora a hora" nota="toca para ver">
         <section className="panel">
           <div className="panel-header">
             <div>
@@ -410,6 +418,7 @@ export default function Reportes() {
           </div>
           <ClasificacionPanel fecha={fechaClasif} />
         </section>
+        </Plegable>
       </div>
     </>
   );

@@ -5,6 +5,7 @@ import { parsearDevoluciones, prepararCarga } from '../../lib/devolucionesExcel'
 import { importarDevoluciones } from '../../lib/devoluciones';
 import { fechaLocalISO } from '../../lib/clasificacionCalculos';
 import { fmt, fFecha } from './util';
+import { avisarCarga } from '../../lib/avisosFuera';
 
 /** Lee el Excel en un hilo aparte (tarda unos segundos); si el navegador no puede, lo hace aquí mismo. */
 function leerEnSegundoPlano(buffer, hoy) {
@@ -51,6 +52,7 @@ export default function CargaDevoluciones({ meta, hayDatos, puedeCargar, onGuard
       setOk(reemplazar ? `Se recargó todo desde cero: ${fmt(c.dias.length)} registros.`
         : cambios === 0 ? 'Sin cambios: el archivo no trae información nueva, así que no se escribió nada en la base de datos.'
         : `Listo: ${fmt(r?.dias ?? c.dias.length)} registro${(r?.dias ?? c.dias.length) === 1 ? '' : 's'} nuevo${(r?.dias ?? c.dias.length) === 1 ? '' : 's'} o con cambios${r?.borrados ? `, ${fmt(r.borrados)} eliminado${r.borrados === 1 ? '' : 's'} (ya no estaban en el archivo)` : ''}${c.resumen.hasta ? `, datos hasta el ${fFecha(c.resumen.hasta)}` : ''}. Solo se escribió lo nuevo o distinto.`);
+      if (reemplazar || cambios > 0) avisarCarga([{ evento: 'devoluciones', fecha: c.resumen.hasta }]);          // solo si de verdad se escribió algo: la campana de todos y, si está activo, el celular
       setParseado(null); setCarga(null); setFase('inactiva');
       await onGuardado?.();
     } catch (e) { setError(e.message || 'No se pudo guardar.'); setFase('vista'); } finally { liberar(); }

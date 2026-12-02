@@ -1,0 +1,48 @@
+/* Fluidez (v1.43.4). Reglas para que la app no se trabe. Va SIEMPRE al final de los estilos.
+   1) Las animaciones infinitas que repintaban en cada cuadro (sombras, filtros, fondos que se mueven, trazos) se redefinen con la misma
+      etiqueta usando solo opacidad (o quedan quietas), que corre en la tarjeta gráfica sin repintar.
+   2) Sin desenfoque de fondo en la barra superior fija (se recalculaba al desplazar) ni mezcla de capas sobre todo el contenido.
+   Los colores de la empresa no se tocan. */
+@keyframes vb-pulso{ 0%,100%{ opacity:1 } 50%{ opacity:.78 } }
+@keyframes tv-latido{ 0%,100%{ opacity:1 } 50%{ opacity:.8 } }
+@keyframes tic-pulso{ 0%,100%{ opacity:1 } 50%{ opacity:.82 } }
+@keyframes rv-pulso{ 0%,100%{ opacity:1 } 50%{ opacity:.8 } }
+@keyframes pv-latido{ 0%,100%{ opacity:1 } 50%{ opacity:.82 } }
+@keyframes nuevo-late{ 0%,100%{ opacity:1 } 50%{ opacity:.7 } }
+@keyframes nt-pulso{ 0%,100%{ opacity:1 } 50%{ opacity:.7 } }
+@keyframes live-pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.45 } }
+@keyframes cs-latido{ 0%,100%{ opacity:1 } 50%{ opacity:.82 } }
+@keyframes chip-brilla{ 0%,100%{ opacity:1 } 50%{ opacity:.9 } }
+@keyframes cursor-pulso{ 0%,100%{ opacity:1 } 50%{ opacity:.82 } }
+@keyframes lx-latido{ 0%,100%{ opacity:1 } 50%{ opacity:.55 } }
+@keyframes vd-latido{ 0%,100%{ opacity:1 } 50%{ opacity:.85 } }
+@keyframes pf-marco{ 0%,100%{ opacity:1 } 50%{ opacity:.88 } }
+@keyframes esqueleto{ 0%,100%{ opacity:.55 } 50%{ opacity:1 } }
+@keyframes brillo-esqueleto{ 0%,100%{ opacity:.55 } 50%{ opacity:1 } }
+@keyframes pc-brilla{ from,to{ opacity:1 } }
+@keyframes saludo-mueve{ from,to{ opacity:1 } }
+@keyframes fm-deriva{ from,to{ opacity:1 } }
+@keyframes embed-glow-shift{ from,to{ opacity:1 } }
+@keyframes cr-holo{ from,to{ opacity:1 } }
+@keyframes rv-brilla{ from,to{ opacity:1 } }
+@keyframes vd-camina{ from,to{ opacity:1 } }
+@keyframes cv-marcha{ from,to{ opacity:1 } }
+/* barra superior fija: sin desenfoque de fondo (se recalculaba en cada cuadro al desplazar); mismo color, un poco más firme */
+.topbar, html:not([data-tema="oscuro"]) .topbar{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html:not([data-tema="oscuro"]) .topbar{ background:color-mix(in srgb,#fff 93%,transparent) !important; }
+.topbar{ background:color-mix(in srgb,var(--papel) 94%,transparent); }
+/* el brillo que sigue al cursor ya no mezcla capas con todo lo que hay debajo */
+.aura-cursor, html[data-tema="oscuro"] .aura-cursor{ mix-blend-mode:normal !important; }
+/* las capas que se mueven solas se anuncian a la tarjeta gráfica y no obligan a medir ni repintar el resto */
+.aurora, .ambiente-canvas{ contain:strict; }
+@media (prefers-reduced-motion:reduce){ .aurora i, .aurora::before, .aurora::after{ animation:none !important; } }
+
+/* ═══ v1.43.8 · CAMBIAR DE MÓDULO SIN TRABARSE ═══
+   Las entradas de cada módulo (de lado, cortina, caída, barrido, zoom…) y la entrada 3D de las tarjetas siguen idénticas.
+   Lo que se optimizó es lo que ocurre ALREDEDOR: mientras entra la pantalla (≈1 s) se pausan los movimientos de fondo (aurora, ambiente, lucecitas)
+   para que todo el cuadro sea de la animación de entrada, y los bloques que entran se preparan en su propia capa. */
+html[data-entrando] .aurora, html[data-entrando] .aurora *, html[data-entrando] .ambiente-canvas,
+html[data-entrando] .rail-cab::before, html[data-entrando] .esqueleto, html[data-entrando] .esq-linea{ animation-play-state:paused !important; }
+@media (prefers-reduced-motion:no-preference){ html[data-entrando] .main > .page > *{ will-change:transform,opacity; backface-visibility:hidden; } }
+/* los esqueletos de carga laten solo en las primeras filas; el resto queda quieto (antes eran decenas de animaciones a la vez) */
+.esqueleto:nth-child(n+7), .esq-linea:nth-child(n+7){ animation:none !important; opacity:.75; }

@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { TABLAS } from '../src/lib/respaldoGlobal.js';
-import { armarBackup, archivoBackup, retenerUltimos, debeRespaldoMensual } from '../src/lib/respaldoBD.js';
+import { armarBackup, archivoBackup, retenerUltimos, debeRespaldoAutomatico } from '../src/lib/respaldoBD.js';
 
 async function leerTabla(cliente, tabla) {
   const out = [];
@@ -17,7 +17,7 @@ async function leerTabla(cliente, tabla) {
 export async function crearBackupServidor(cliente, hoy) {
   const filas = {}, hashes = {};
   for (const t of TABLAS) { filas[t.tabla] = await leerTabla(cliente, t.tabla); hashes[t.tabla] = createHash('sha256').update(JSON.stringify(filas[t.tabla])).digest('hex'); }
-  const objeto = armarBackup({ filas, hashes, origen: 'mensual' });
+  const objeto = armarBackup({ filas, hashes, origen: 'automatica' });
   const gz = gzipSync(JSON.stringify(objeto)), nombre = archivoBackup(objeto.rango, hoy);
   const sub = await cliente.storage.from('respaldos').upload(`auto/${nombre}`, gz, { contentType: 'application/gzip', upsert: true });
   if (sub.error) throw new Error(`No se pudo guardar la copia en el almacenamiento: ${sub.error.message}`);
@@ -31,10 +31,10 @@ export async function crearBackupServidor(cliente, hoy) {
 /** Fecha de hoy en Colombia (UTC−5 todo el año). */
 export const hoyColombia = (ahora = new Date()) => new Date(ahora.getTime() - 5 * 3600e3).toISOString().slice(0, 10);
 
-/** La copia del mes: solo si todavía no hay una de este mes. `respaldo` y `ahora` se pueden inyectar para probarlo. */
+/** La copia automática (cada 15 días): solo si la última automática tiene 15 días o más. `respaldo` y `ahora` se pueden inyectar para probarlo. */
 export async function respaldoMensual(cliente, { ahora = new Date(), respaldo = crearBackupServidor } = {}) {
   const hoy = hoyColombia(ahora);
   const { data } = await cliente.from('respaldo_eventos').select('fecha').eq('accion', 'backup_mensual').order('fecha', { ascending: false }).limit(1);
-  if (!debeRespaldoMensual({ hoy, ultimoAutomatico: data?.[0]?.fecha || null })) return { hecho: false };
+  if (!debeRespaldoAutomatico({ hoy, ultimoAutomatico: data?.[0]?.fecha || null })) return { hecho: false };
   return { hecho: true, ...(await respaldo(cliente, hoy)) };
 }

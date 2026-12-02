@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import logo from '../assets/logo-icon.png';
+import logo from '../assets/logo-tm.svg';
 import PieLegal from '../components/PieLegal';
 import { iniciarSesion } from '../lib/roles';
+import FondoAgua from '../identidad/agua/FondoAgua';
+import EscenaColina from '../identidad/agua/EscenaColina';
 export default function Login() {
   const [usuario, setUsuario] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +22,8 @@ export default function Login() {
     }
   }
   return <div className="login-pantalla">
+      <FondoAgua />
+      <EscenaColina />
       <form className="login-card" onSubmit={entrar}>
         <img src={logo} alt="Falcon Farms · Torremolinos" className="login-logo" />
         <h1>TORREMOLINOS</h1>
@@ -36,7 +40,7 @@ export default function Login() {
         <label>Contraseña</label>
         <input type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required />
 
-        <button type="submit" className="btn-primary" disabled={cargando} style={{
+        <button type="submit" className="btn-primary" data-agua=".login-card" data-agua-fuerza="0.3" disabled={cargando} style={{
         justifyContent: 'center',
         marginTop: 10
       }}>

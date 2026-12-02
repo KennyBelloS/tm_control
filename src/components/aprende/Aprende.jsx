@@ -7,6 +7,7 @@ import { DETALLE } from '../../lib/aprendeDetalle';
 import { leerDominadas, guardarDominadas } from '../../lib/aprendeProgreso';
 import { normalizar } from '../../lib/manualMarkdown';
 import { celebrar } from '../../lib/confeti';
+import { Brote } from '../../identidad/Marcas';
 
 const ETAPAS = [['mira', 'Mira', 'fa-eye'], ['prueba', 'Pruébalo', 'fa-hand-pointer'], ['reto', 'Demuéstralo', 'fa-trophy']];
 
@@ -92,7 +93,7 @@ export default function Aprende({ lecciones, guiaDe, onReferencia, inicial }) {
     <div className="ap">
       <section className="ap-progreso">
         <div className="ap-anillo" style={{ '--p': prog.pct }}><b>{prog.pct}%</b></div>
-        <div className="ap-prog-txt"><span className="ap-nivel">{niv.emoji} {niv.nombre}</span><h2>Dominas {prog.hechas} de {prog.total} lecciones</h2><p>{prog.hechas === prog.total ? '¡Ya eres experto en TMControl! 🎉' : 'Cada lección: mira, pruébalo con un simulador real y demuéstralo con un reto.'}</p></div>
+        <div className="ap-prog-txt"><span className="ap-nivel"><Brote pct={prog.total ? (prog.hechas / prog.total) * 100 : 0} size={20} /> {niv.nombre}</span><h2>Dominas {prog.hechas} de {prog.total} lecciones</h2><p>{prog.hechas === prog.total ? '¡Ya eres experto en TMControl! 🎉' : 'Cada lección: mira, pruébalo con un simulador real y demuéstralo con un reto.'}</p></div>
         {sig && <button className="btn-primary ap-seguir" onClick={() => setAbierta(sig.id)}><i className="fa-solid fa-play"></i> {prog.hechas === 0 ? 'Empezar' : 'Continuar'}: {sig.titulo}</button>}
       </section>
       <div className="ap-herramientas">

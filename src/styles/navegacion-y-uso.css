@@ -38,42 +38,6 @@
 .barra-ruta i{ display:block; height:100%; transform-origin:left; background:linear-gradient(90deg,var(--gold),var(--primary-light)); box-shadow:0 0 10px var(--primary-light); animation:barra-ruta 720ms var(--ease-salida) forwards; }
 @keyframes barra-ruta{ 0%{ transform:scaleX(0); opacity:1; } 70%{ transform:scaleX(.92); opacity:1; } 100%{ transform:scaleX(1); opacity:0; } }
 
-/* ---------- 5) MENÚ LATERAL: indicador deslizante + modo "riel" ---------- */
-.sidebar nav{ position:relative; }
-.sidebar nav::before{
-  content:''; position:absolute; left:0; top:0; width:var(--ind-w,0px); height:var(--ind-h,0px); opacity:var(--ind-op,0);
-  transform:translate(var(--ind-x,0px), var(--ind-y,0px)); border-radius:0 12px 12px 0; pointer-events:none;
-  background:rgba(255,255,255,.11); box-shadow:inset 3px 0 0 var(--gold), 0 8px 18px -12px rgba(0,0,0,.6);
-  transition:transform .42s var(--ease-resorte), width .3s var(--ease-salida), height .3s var(--ease-salida), opacity .2s ease;
-}
-.sidebar nav li a.nav-active{ background:transparent !important; box-shadow:none !important; border-left-color:transparent !important; }
-.sidebar nav li a{ position:relative; z-index:1; }
-.sidebar-colapsar{ display:none; }
-@media (min-width:1024px){
-  .sidebar-colapsar{ display:flex; align-items:center; justify-content:center; width:28px; height:28px; margin-left:auto; border-radius:9px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.7); font-size:12px; transition:background-color var(--mov-1) ease, color var(--mov-1) ease, transform var(--mov-2) var(--ease-resorte); }
-  .sidebar-colapsar:hover{ background:rgba(255,255,255,.18); color:#fff; transform:scale(1.08); }
-  .sidebar-colapsar i{ transition:transform var(--mov-3) var(--ease-resorte); }
-  .sidebar{ transition:transform .3s ease, width .36s var(--ease-salida); }
-
-  html[data-menu="mini"] .sidebar{ width:78px; }
-  html[data-menu="mini"] .sidebar .logo{ flex-direction:column; justify-content:center; gap:10px; padding:16px 0; }
-  html[data-menu="mini"] .sidebar .logo > div{ display:none; }
-  html[data-menu="mini"] .sidebar-colapsar{ margin-left:0; }
-  html[data-menu="mini"] .sidebar-colapsar i{ transform:rotate(180deg); }
-  html[data-menu="mini"] .sidebar nav li a{ justify-content:center; gap:0; margin:0 10px; padding:11px 0; border-radius:12px; border-left:0; }
-  html[data-menu="mini"] .sidebar nav li a .nav-etq{ display:none; }
-  html[data-menu="mini"] .sidebar nav li a i{ width:auto; font-size:16px; }
-  html[data-menu="mini"] .sidebar nav::before{ border-radius:12px; }
-  html[data-menu="mini"] .sidebar .nav-group-label{ font-size:0; height:1px; padding:0; margin:12px 20px; background:rgba(255,255,255,.16); }
-  /* Etiqueta flotante al pasar el cursor, para no perder el nombre de cada pantalla */
-  html[data-menu="mini"] .sidebar nav li a::after{
-    content:attr(data-tip); position:absolute; left:calc(100% + 14px); top:50%; transform:translate(-6px,-50%); opacity:0; pointer-events:none; z-index:80;
-    padding:6px 11px; border-radius:9px; background:#0E1A13; color:#fff; font-size:12px; font-weight:600; white-space:nowrap; box-shadow:var(--elev-3);
-    transition:opacity var(--mov-2) ease, transform var(--mov-2) var(--ease-salida);
-  }
-  html[data-menu="mini"] .sidebar nav li a:hover::after, html[data-menu="mini"] .sidebar nav li a:focus-visible::after{ opacity:1; transform:translate(0,-50%); }
-}
-
 /* ---------- 6) ÍNDICE DE SECCIONES (Dashboard) ---------- */
 .indice-secciones{
   position:sticky; top:var(--alto-topbar,0px); z-index:25; align-self:flex-start; max-width:100%; display:flex; gap:2px; padding:5px; margin-bottom:-8px;
@@ -114,7 +78,7 @@
 }
 html[data-densidad="compacta"] tbody td{ padding-top:6px; padding-bottom:6px; }
 html[data-densidad="compacta"] thead th{ padding-top:8px; padding-bottom:8px; }
-html[data-densidad="compacta"] tbody td button{ width:26px; height:26px; }
+html[data-densidad="compacta"] tbody td button:not(.ev-accion){ width:26px; height:26px; }
 html[data-densidad="compacta"] .rk-fila{ padding-top:7px; padding-bottom:7px; }
 html[data-densidad="compacta"] .rk-barra{ height:20px; }
 html[data-densidad="compacta"] .fl2-cab{ padding-top:9px; padding-bottom:9px; }
@@ -153,7 +117,7 @@ html[data-densidad="compacta"] .card{ padding-top:13px; padding-bottom:13px; }
 
 @media (prefers-reduced-motion:reduce){
   .barra-ruta i, .en-vivo-vivo .en-vivo-punto::after, .en-vivo-destello, .numero-cambio, .btn-primary.pulso::before, .btn-secondary.pulso::before{ animation:none !important; }
-  .sidebar nav::before, .indice-secciones::before, .fuente-toggle.con-thumb::before{ transition:none; }
+  .indice-secciones::before, .fuente-toggle.con-thumb::before{ transition:none; }
 }
 
 /* ---------- 13) CELULAR: nada se corta ni se sale de la pantalla ---------- */

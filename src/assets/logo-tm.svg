@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 5 800 800" width="800" height="800" role="img" aria-label="Torremolinos">
+  <defs>
+    <path id="mitad" d="M356 330 V520 C356 552 345 567 322 567 H166 A11 11 0 0 0 166 589 H322 C372 589 391 570 391 540 V300 C391 270 372 250 340 250 C300 250 282 275 282 305 C282 330 296 346 316 352 C330 356 345 350 356 330 Z"/>
+    <path id="lobulo" d="M283 240 C228 232 186 262 186 300 C186 338 220 358 258 350 C268 348 275 344 280 338 C262 330 255 316 258 298 C262 276 274 258 296 246 Z"/>
+  </defs>
+  <circle cx="405" cy="405" r="395" fill="#FFFFFF"/>
+  <circle cx="405" cy="405" r="332" fill="none" stroke="#3FAC49" stroke-width="19"/>
+  <g fill="#3FAC49">
+    <use href="#mitad"/><use href="#lobulo"/>
+    <g transform="translate(810 0) scale(-1 1)"><use href="#mitad"/><use href="#lobulo"/></g>
+  </g>
+  <path fill="#D71920" d="M236 222 C250 195 270 176 300 174 C325 172 340 186 346 200 C362 186 380 172 405 172 C430 172 448 186 464 200 C470 186 485 172 510 174 C540 176 560 195 574 222 C535 222 500 232 405 250 C310 232 275 222 236 222 Z"/>
+</svg>

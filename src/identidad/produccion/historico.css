@@ -1,0 +1,16 @@
+/* Selector «Turno actual / Día anterior» del carrusel: control segmentado grande, con la fecha a la vista y un botón claro para fijar o reanudar. */
+.carrusel-header{ flex-wrap:wrap; gap:10px 14px; }
+.cs-dia{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; padding:5px; border-radius:12px; background:rgba(15,61,34,.08); box-shadow:inset 0 0 0 1px rgba(15,61,34,.12); }
+.cs-op, .cs-auto{ display:inline-flex; align-items:center; gap:10px; min-height:46px; padding:6px 14px; border-radius:9px; border:0; background:transparent; color:#0F3D22; cursor:pointer; text-align:left; font:inherit; transition:background .18s, box-shadow .18s, color .18s, transform .18s; }
+.cs-op i{ width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:13px; background:#fff; color:#0F3D22; box-shadow:0 0 0 1px rgba(15,61,34,.18); flex:none; }
+.cs-op span{ display:flex; flex-direction:column; line-height:1.15; } .cs-op b{ font-size:14px; font-weight:700; } .cs-op small{ font-size:11.5px; opacity:.72; margin-top:2px; font-family:var(--f-mono, ui-monospace, monospace); letter-spacing:.02em; }
+.cs-op:hover:not(.activo){ background:rgba(15,61,34,.1); }
+.cs-op.activo{ background:linear-gradient(180deg,#14502C,#0F3D22); color:#fff; box-shadow:0 8px 18px -10px rgba(8,30,18,.7), inset 0 -2px 0 #C9932B; }
+.cs-op.activo i{ background:#C9932B; color:#1A2A20; box-shadow:none; } .cs-op.activo small{ opacity:.9; color:#E8D49A; }
+.cs-op.vivo.activo i{ animation:cs-latido 1.8s ease-in-out infinite; }
+.cs-auto{ margin-left:2px; padding-inline:12px; font-size:12.5px; font-weight:600; border:1px dashed rgba(15,61,34,.35); color:#0F3D22; }
+.cs-auto.on{ background:rgba(201,147,43,.16); border-style:solid; border-color:#C9932B; } .cs-auto:hover{ background:rgba(201,147,43,.26); }
+.cs-op:focus-visible, .cs-auto:focus-visible{ outline:2px solid #C9932B; outline-offset:2px; }
+@keyframes cs-latido{ 0%,100%{ box-shadow:0 0 0 0 rgba(201,147,43,.55) } 50%{ box-shadow:0 0 0 7px rgba(201,147,43,0) } }
+@media (max-width:640px){ .cs-dia{ width:100%; display:grid; grid-template-columns:1fr 1fr; } .cs-op{ padding-inline:10px; min-height:52px; } .cs-op i{ width:26px; height:26px; } .cs-auto{ grid-column:1 / -1; justify-content:center; min-height:44px; } }
+@media (prefers-reduced-motion:reduce){ .cs-op.vivo.activo i{ animation:none; } .cs-op, .cs-auto{ transition:none; } }

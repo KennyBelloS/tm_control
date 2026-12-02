@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import FlorMeta from '../FlorMeta';
 
 const ESPACIO_IZQ = 322, ESPACIO_DER = 590;       // píxeles del lienzo ocupados por el logo (izquierda) y por los botones (derecha, con el de la decoración)
-const MARCA = ['#34A35A', '#C9932B', '#A91D3A', '#FFFFFF'];                          // colores de la marca cuando no hay festividad
+const MARCA = ['#2F9E4F', '#C9932B', '#A91D3A', '#FFFFFF'];                          // colores de la marca cuando no hay festividad
 const paleta = fiesta => fiesta?.confeti || MARCA;
 
 /** Lluvia de confeti hecha solo con CSS (ligera, sin canvas): piezas de colores y algunos emojis de la festividad. */

@@ -79,9 +79,13 @@ export function estadoSemestral({ hoy, fechaMasAntigua, ultimaDepuracion }) {
   const toca = hayAntigua && (!ultimaDepuracion || mesesEntre(ultimaDepuracion.slice(0, 10), hoy) >= 6);
   return { corte, disponible: hayAntigua, toca, mesesDeDatos: fechaMasAntigua ? mesesEntre(fechaMasAntigua, hoy) : 0 };
 }
-/** Copia automática mensual: toca si todavía no hay una de este mes. */
-export const debeRespaldoMensual = ({ hoy, ultimoAutomatico }) => !ultimoAutomatico || String(ultimoAutomatico).slice(0, 7) < hoy.slice(0, 7);
+/** Copia automática: cada 15 días. Toca si nunca se hizo una o si la última automática tiene 15 días o más. (La acción se sigue guardando como «backup_mensual» por compatibilidad con la base.) */
+export const DIAS_ENTRE_COPIAS = 15;
+const difDias = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+export const debeRespaldoAutomatico = ({ hoy, ultimoAutomatico }) => !ultimoAutomatico || difDias(String(ultimoAutomatico).slice(0, 10), hoy) >= DIAS_ENTRE_COPIAS;
+export const debeRespaldoMensual = debeRespaldoAutomatico;     // nombre anterior (mismo comportamiento)
 export const rutaAutomatico = archivo => `auto/${archivo}`;
+export const rutaManual = archivo => `manual/${archivo}`;
 /** De la lista de copias automáticas ({ nombre, fecha } con la fecha en que se guardaron), los nombres que sobran para conservar solo las últimas n. Solo toca archivos .tmbackup. */
 export function retenerUltimos(copias, n = 12) { const o = copias.filter(c => /\.tmbackup$/.test(c.nombre)).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))); return o.slice(0, Math.max(0, o.length - n)).map(c => c.nombre); }
 export const nombreArchivoBD = (f = new Date()) => { const p = x => String(x).padStart(2, '0'); return `torremolinos_BD_${f.getFullYear()}-${p(f.getMonth() + 1)}-${p(f.getDate())}_${p(f.getHours())}${p(f.getMinutes())}.tmbackup`; };

@@ -66,17 +66,22 @@ function devolucionesDe(persona, datosDev, P, equipo) {
  * Arma TODO el tablero de una persona para un período.
  * @param persona { id, nombre, mesa }   @param ref fecha de referencia aaaa-mm-dd   @param tipo 'semana' | 'mes' | '30' | '90'
  */
-export async function cargarTableroColaborador({ persona, ref, tipo = 'mes', pesos = K.PESOS_DEFECTO }) {
-  const cfg = await getConfig();
+export async function contextoTIC({ ref, tipo = 'mes' }) {
+  const P = K.periodoColaborador(tipo, ref);
+  const [cfg, ranking, datosDev, actual] = await Promise.all([getConfig(), getRankingRango(P.desde, P.hasta).catch(() => null), cargarDatosDevoluciones().catch(() => null), getActual({}).catch(() => [])]);
+  return { cfg, ranking, datosDev, actual };
+}
+export async function cargarTableroColaborador({ persona, ref, tipo = 'mes', pesos = K.PESOS_DEFECTO, compartido = null }) {
+  const cfg = compartido?.cfg ?? await getConfig();
   const metaHora = cfg.metaHora || 470;
   const P = K.periodoColaborador(tipo, ref), Pprev = K.periodoPrevio(P);
 
   const [filasPropias, ranking, datosDev, asignacion, actual, pares] = await Promise.all([
     getHistorico({ desde: Pprev.desde, hasta: P.hasta, colaboradorId: persona.id }),
-    getRankingRango(P.desde, P.hasta).catch(() => null),
-    cargarDatosDevoluciones().catch(() => null),
+    compartido ? compartido.ranking : getRankingRango(P.desde, P.hasta).catch(() => null),
+    compartido ? compartido.datosDev : cargarDatosDevoluciones().catch(() => null),
     asignacionReciente(persona, ref).catch(() => null),
-    getActual({}).catch(() => []),
+    compartido ? compartido.actual : getActual({}).catch(() => []),
     paresDeClasificador(persona.id, Pprev.desde, P.hasta)               // ¿trabajó como clasificador de algún bonchador en estos días?
   ]);
 

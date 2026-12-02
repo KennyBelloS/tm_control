@@ -39,3 +39,6 @@ html[data-tema="oscuro"][data-fiesta="accion_gracias"]{ --primary:color-mix(in s
 /* 🎄 Navidad */
 html[data-fiesta="navidad"]{ --primary:#B91C1C; --primary-dark:#0F4423; --primary-light:#4ADE80; --accent:#16A34A; --gold:#FBBF24; --secondary:#15803D; --primary-soft:color-mix(in srgb, #B91C1C 10%, #fff); --fiesta-brillo:#4ADE80; }
 html[data-tema="oscuro"][data-fiesta="navidad"]{ --primary:color-mix(in srgb, #B91C1C 78%, #fff); --primary-light:color-mix(in srgb, #4ADE80 88%, #fff); --primary-soft:color-mix(in srgb, #B91C1C 18%, #0B120E); --fiesta-brillo:#4ADE80; }
+
+/* Festividad activa: los 4 verdes de marca siguen la paleta de la fiesta (solo mientras esté activa) */
+html[data-fiesta]{ --m-profundo:var(--primary-dark); --m-verde:var(--primary); --m-vivo:var(--primary-light); --m-comp:var(--accent); }

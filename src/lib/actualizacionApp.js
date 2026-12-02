@@ -28,9 +28,21 @@ function mostrarAviso(texto) {
   document.body.appendChild(d);
 }
 
+/** Solo en desarrollo (npm run dev): un service worker que quedó registrado en este mismo puerto por una versión anterior
+ *  sirve archivos viejos y hace que parezca que "no cambió nada". Se elimina junto con su caché y se recarga una vez. */
+async function limpiarCopiasViejas() {
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    const claves = 'caches' in window ? await caches.keys() : [];
+    if (!regs.length && !claves.length) return;
+    await Promise.all([...regs.map(r => r.unregister()), ...claves.map(k => caches.delete(k))]);
+    if (!sessionStorage.getItem('tm_limpio')) { sessionStorage.setItem('tm_limpio', '1'); window.location.reload(); }
+  } catch { /* sin permisos: no pasa nada */ }
+}
+
 export function iniciarActualizacionAutomatica() {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
-  if (import.meta.env && import.meta.env.DEV) return;                          // en desarrollo no hay service worker
+  if (import.meta.env && import.meta.env.DEV) { limpiarCopiasViejas(); return; }  // en desarrollo no hay service worker: si quedó uno de una versión anterior, se elimina
   let actualizar = null, pendiente = false;
   const aplicar = () => {
     if (hayTareasEnCurso()) { setTimeout(aplicar, 5000); return; }              // espera a que termine la carga o el guardado

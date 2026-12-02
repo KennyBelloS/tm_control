@@ -1,0 +1,91 @@
+/* ═══ Capa visual «luminosa» (v1.20) ═══════════════════════════════════════════════════════════════
+   Solo presentación: superficies blancas, pasteles neutros, verde corporativo como insignia, dorado puntual y vino solo para alertas.
+   No oculta ni quita ningún elemento: reutiliza los mismos componentes y clases. */
+:root{
+  --lx-g0:var(--m-profundo); --lx-g1:var(--m-verde); --lx-g2:var(--m-vivo); --lx-oro:#C9932B; --lx-vino:#A91D3A;
+  --lx-sage:#E4F0E7; --lx-sage2:#CFE5D5; --lx-sand:#F7ECD2; --lx-blush:#F9E3E7; --lx-stone:#EFEEE8; --lx-mut:#3F5F4B; --lx-bd:#E7E5DD;
+  --lx-colinas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C150 20 300 100 470 62 S800 10 1000 58 S1150 70 1200 48 V120 H0Z' fill='%23CFE5D5' fill-opacity='.55'/%3E%3Cpath d='M0 92 C200 54 360 112 560 84 S900 40 1200 86 V120 H0Z' fill='%232F9E4F' fill-opacity='.16'/%3E%3C/svg%3E");
+}
+
+/* ── Turno Actual: panel blanco con colinas, cifras grandes y finas ── */
+html:not([data-tema="oscuro"]) .performance-summary.pv{
+  color:var(--lx-g0); background:linear-gradient(180deg,#fff 0%,#FBFDFB 62%,var(--lx-sage) 100%); background-image:none;
+  border-radius:18px; box-shadow:0 1px 0 #fff inset, 0 0 0 1px var(--lx-bd), 0 22px 44px -28px rgba(15,61,34,.35); padding-bottom:70px;
+}
+html:not([data-tema="oscuro"]) .performance-summary.pv::before{ content:''; position:absolute; inset:auto 0 0 0; top:auto; right:0; width:auto; height:96px; border-radius:0; background:var(--lx-colinas) bottom/100% 100% no-repeat; pointer-events:none; z-index:0; }
+html:not([data-tema="oscuro"]) .performance-summary.pv::after{ content:''; position:absolute; inset:0 0 auto 0; bottom:auto; left:0; width:auto; height:3px; border-radius:0; background:linear-gradient(90deg,var(--lx-g1),var(--lx-g2) 55%,var(--lx-oro)); }
+html:not([data-tema="oscuro"]) .pv-cab{ border-bottom:1px solid var(--lx-bd); }
+html:not([data-tema="oscuro"]) .pv-cab h2{ color:var(--lx-g0); }
+html:not([data-tema="oscuro"]) .pv-vivo{ color:var(--lx-vino); background:var(--lx-blush); box-shadow:inset 0 0 0 1px rgba(169,29,58,.25); border-radius:999px; }
+html:not([data-tema="oscuro"]) .pv-vivo i{ background:var(--lx-vino); animation-name:lx-latido; }
+@keyframes lx-latido{ 0%{ box-shadow:0 0 0 0 rgba(169,29,58,.45) } 70%,100%{ box-shadow:0 0 0 10px rgba(169,29,58,0) } }
+html:not([data-tema="oscuro"]) .pv-bloques{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .pv-pista{ fill:var(--lx-sage); stroke:var(--lx-sage2); }
+html:not([data-tema="oscuro"]) .pv-arco{ filter:none; }
+html:not([data-tema="oscuro"]) .pv-marca{ stroke:var(--lx-mut); opacity:.55; }
+html:not([data-tema="oscuro"]) .pv-anillo .cara-turno{ filter:drop-shadow(0 6px 10px rgba(15,61,34,.28)); }
+html:not([data-tema="oscuro"]) .pv-pct{ background:var(--lx-sage); box-shadow:inset 0 0 0 1px var(--lx-sage2); border-radius:999px; }
+html:not([data-tema="oscuro"]) .pv-texto{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .summary-stat-numero{ color:var(--lx-g0); font-weight:300; text-shadow:none; letter-spacing:-.05em; }
+html:not([data-tema="oscuro"]) .performance-summary.pv .summary-stat-de, html:not([data-tema="oscuro"]) .performance-summary.pv .summary-stat-unidad{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .summary-stat-meta{ color:var(--lx-g1); }
+html:not([data-tema="oscuro"]) .pv-carril{ background:var(--lx-sage2); box-shadow:none; border-radius:999px; height:12px; }
+html:not([data-tema="oscuro"]) .pv-relleno{ border-radius:999px; -webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px); mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px); }
+html:not([data-tema="oscuro"]) .pv-relleno::after{ display:none; }
+html:not([data-tema="oscuro"]) .pv-hito{ background:var(--lx-mut); opacity:.5; } .pv-hito em{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .pv-faltan{ color:var(--lx-g0); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .summary-nota{ color:var(--lx-mut); } .performance-summary.pv .summary-nota a{ color:var(--lx-g1); font-weight:700; }
+html:not([data-tema="oscuro"]) .performance-summary.pv .rv-fila{ background:#fff; color:var(--lx-g0); box-shadow:inset 0 0 0 1px var(--lx-bd); border-radius:10px; transition:box-shadow .2s, transform .2s, background .2s; }
+html:not([data-tema="oscuro"]) .performance-summary.pv .rv-fila:hover{ background:var(--lx-sand); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .rv-fila.on{ background:var(--lx-sage); box-shadow:inset 0 0 0 1px var(--lx-g2), inset 3px 0 0 var(--lx-oro); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .rv-ic{ color:var(--lx-g1); --ic-acento:var(--lx-oro); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .rv-et{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .performance-summary.pv .rv-escena{ background:#fff; border-radius:12px; box-shadow:0 0 0 1px var(--lx-bd), 0 16px 28px -20px rgba(15,61,34,.4); border-top:3px solid var(--lx-oro); }
+
+/* ── Cargas por hora (Turno vivo) ── */
+html:not([data-tema="oscuro"]) .tv{ color:var(--lx-g0); border-radius:18px; background:linear-gradient(180deg,#fff,#FBFDFB 60%,var(--lx-sage)); box-shadow:0 0 0 1px var(--lx-bd), 0 22px 44px -28px rgba(15,61,34,.35); }
+html:not([data-tema="oscuro"]) .tv::before{ background:var(--lx-colinas) bottom/100% 90px no-repeat; opacity:1; inset:auto 0 0 0; height:90px; }
+html:not([data-tema="oscuro"]) .tv-cab h2, html:not([data-tema="oscuro"]) .tv-tallos b, html:not([data-tema="oscuro"]) .tv-foco-n, html:not([data-tema="oscuro"]) .tv-t, html:not([data-tema="oscuro"]) .tv-d dd, html:not([data-tema="oscuro"]) .tv-foco-fila span, html:not([data-tema="oscuro"]) .tv-de strong{ color:var(--lx-g0); }
+html:not([data-tema="oscuro"]) .tv-tallos b, html:not([data-tema="oscuro"]) .tv-foco-n{ font-weight:300; }
+html:not([data-tema="oscuro"]) .tv-vivo{ color:var(--lx-vino); background:var(--lx-blush); box-shadow:inset 0 0 0 1px rgba(169,29,58,.25); border-radius:999px; }
+html:not([data-tema="oscuro"]) .tv-meta-cab, html:not([data-tema="oscuro"]) .tv-de small, html:not([data-tema="oscuro"]) .tv-frase, html:not([data-tema="oscuro"]) .tv-d dt, html:not([data-tema="oscuro"]) .tv-d small, html:not([data-tema="oscuro"]) .tv-foco-fila em, html:not([data-tema="oscuro"]) .tv-nota, html:not([data-tema="oscuro"]) .tv-hito em{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .tv-tallos span, html:not([data-tema="oscuro"]) .tv-foco-et, html:not([data-tema="oscuro"]) .tv-fin em{ color:var(--lx-g1); }
+html:not([data-tema="oscuro"]) .tv-nota a{ color:var(--lx-g1); font-weight:700; }
+html:not([data-tema="oscuro"]) .tv-pista{ background:var(--lx-sage2); box-shadow:none; }
+html:not([data-tema="oscuro"]) .tv-hito{ background:var(--lx-mut); opacity:.5; } .tv-fin{ background:var(--lx-oro); opacity:1; }
+html:not([data-tema="oscuro"]) .tv-llena::after{ display:none; }
+html:not([data-tema="oscuro"]) .tv-datos{ background:var(--lx-bd); border-radius:12px; } .tv-d{ background:#fff; } .tv-d-clave{ background:var(--lx-sand); }
+html:not([data-tema="oscuro"]) .tv-ficha{ background:#fff; color:var(--lx-g0); box-shadow:inset 0 0 0 1px var(--lx-bd); border-radius:10px; }
+html:not([data-tema="oscuro"]) .tv-ficha:hover{ background:var(--lx-sand); }
+html:not([data-tema="oscuro"]) .tv-ficha.on{ background:var(--lx-sage); box-shadow:inset 0 0 0 1px var(--lx-g2), inset 3px 0 0 var(--lx-oro); }
+html:not([data-tema="oscuro"]) .tv-bar{ background:var(--lx-sage2); }
+html:not([data-tema="oscuro"]) .tv-foco{ background:#fff; box-shadow:inset 0 0 0 1px var(--lx-bd); border-radius:14px; }
+html:not([data-tema="oscuro"]) .tv-foco-n small, html:not([data-tema="oscuro"]) .tv-foco-n span{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .tv-foco-fila .up{ color:var(--lx-g1); } .tv-foco-fila .down{ color:var(--lx-vino); }
+
+/* ── Tarjetas de indicadores: blancas, borde fino, cifra grande y delgada, icono en pastilla pastel ── */
+html:not([data-tema="oscuro"]) .cards .card{ background:#fff; border:1px solid var(--lx-bd); border-radius:16px; box-shadow:0 1px 0 #fff inset, 0 14px 30px -24px rgba(15,61,34,.4); transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s; }
+html:not([data-tema="oscuro"]) .cards .card:hover{ transform:translateY(-2px); box-shadow:0 18px 34px -22px rgba(15,61,34,.45); }
+html:not([data-tema="oscuro"]) .cards .card .icon{ background:var(--lx-sage); color:var(--lx-g1); border-radius:12px; }
+html:not([data-tema="oscuro"]) .cards .card.acento-oro .icon{ background:var(--lx-sand); color:#7A5A12; }
+html:not([data-tema="oscuro"]) .cards .card.acento-azul .icon{ background:var(--lx-stone); color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .cards .card span{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .cards .card h2{ color:var(--lx-g0); font-weight:300; letter-spacing:-.04em; }
+html:not([data-tema="oscuro"]) .cards .card small{ color:var(--lx-mut); }
+html:not([data-tema="oscuro"]) .tc-medidor{ position:relative; height:8px; margin:8px 0 4px; border-radius:999px; background:var(--lx-sage2); overflow:visible; }
+html:not([data-tema="oscuro"]) .tc-medidor > i{ display:block; height:100%; width:calc(var(--p) * 1%); max-width:100%; border-radius:999px; background:linear-gradient(90deg,var(--lx-g1),var(--lx-g2)); -webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px); mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px); transition:width 1s cubic-bezier(.22,1,.36,1); }
+html:not([data-tema="oscuro"]) .tc-medidor > b{ position:absolute; top:-3px; width:2px; height:14px; background:var(--lx-oro); border-radius:1px; transform:translateX(-1px); }
+html:not([data-tema="oscuro"]) .tc-nota{ display:block; font-size:11.5px; color:var(--lx-mut); }
+
+/* ── Títulos de sección ── */
+html:not([data-tema="oscuro"]) .dashboard-section-title{ display:flex; align-items:center; gap:10px; }
+html:not([data-tema="oscuro"]) .dashboard-section-title i{ display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; border-radius:10px; background:var(--lx-sage); color:var(--lx-g1); font-size:14px; }
+
+/* ── Tablas: encabezado pastel bien diferenciado, filas que reaccionan ── */
+html:not([data-tema="oscuro"]) table:not(.cls-tabla):not(.tablero-export-tabla):not(.ay-tabla):not(.cls-mini) thead th{ background:var(--lx-sage) !important; color:var(--lx-g0); border-bottom:2px solid var(--lx-g1) !important; font-weight:600; }
+html:not([data-tema="oscuro"]) table:not(.cls-tabla):not(.tablero-export-tabla):not(.ay-tabla) tbody tr{ transition:background .15s; }
+html:not([data-tema="oscuro"]) table:not(.cls-tabla):not(.tablero-export-tabla):not(.ay-tabla) tbody tr:hover td{ background:var(--lx-sand); }
+html:not([data-tema="oscuro"]) .card-block, html:not([data-tema="oscuro"]) .tabla-card, html:not([data-tema="oscuro"]) .panel{ border-radius:16px; }
+
+@media (max-width:640px){ .performance-summary.pv{ padding-bottom:64px; } }
+@media (prefers-reduced-motion:reduce){ .cards .card, .tc-medidor > i{ transition:none; } .pv-vivo i{ animation:none; } }

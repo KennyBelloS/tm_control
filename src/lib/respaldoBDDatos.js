@@ -5,7 +5,7 @@
 import { supabase } from './supabaseClient';
 import { TABLAS } from './respaldoGlobal';
 import { leerTodo, vaciarDatosOperativos } from './respaldoGlobalDatos';
-import { armarBackup, validarBackup, fragmentos, tablasRestaurables, archivoBackup, rutaAutomatico, retenerUltimos, TABLAS_CON_FECHA } from './respaldoBD';
+import { armarBackup, validarBackup, fragmentos, tablasRestaurables, archivoBackup, rutaAutomatico, rutaManual, retenerUltimos, TABLAS_CON_FECHA } from './respaldoBD';
 
 const BUCKET = 'respaldos';
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -80,27 +80,45 @@ export async function restaurarBackup(objeto, { modo = 'combinar', alAvanzar = (
   return resumen;
 }
 
-// ---------------- Copias automáticas (Storage) ----------------
+// ---------------- Copias guardadas en la nube (Storage): automáticas (carpeta auto) y manuales (carpeta manual) ----------------
 export async function subirBackupAutomatico(blob, archivo) {
   const { error } = await supabase.storage.from(BUCKET).upload(rutaAutomatico(archivo), blob, { upsert: true, contentType: 'application/gzip' });
   if (error) throw error;
 }
-export async function listarBackupsAutomaticos() {
-  const { data, error } = await supabase.storage.from(BUCKET).list('auto', { limit: 100, sortBy: { column: 'name', order: 'desc' } });
-  if (error) return { ok: false, mensaje: error.message || 'No se pudo leer el almacenamiento.', copias: [] };
-  return { ok: true, copias: (data || []).filter(x => /\.tmbackup$/.test(x.name)).map(x => ({ nombre: x.name, bytes: x.metadata?.size ?? null, fecha: x.updated_at || x.created_at || null })).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))) };
+export async function subirBackupManual(blob, archivo) {
+  const { error } = await supabase.storage.from(BUCKET).upload(rutaManual(archivo), blob, { upsert: true, contentType: 'application/gzip' });
+  if (error) throw error;
 }
-export async function descargarBackupAutomatico(nombre) {
-  const { data, error } = await supabase.storage.from(BUCKET).download(`auto/${nombre}`);
+const listarCarpeta = async carpeta => {
+  const { data, error } = await supabase.storage.from(BUCKET).list(carpeta, { limit: 100, sortBy: { column: 'name', order: 'desc' } });
+  if (error) return { ok: false, mensaje: error.message || 'No se pudo leer el almacenamiento.', copias: [] };
+  return { ok: true, copias: (data || []).filter(x => /\.tmbackup$/.test(x.name)).map(x => ({ nombre: x.name, carpeta, bytes: x.metadata?.size ?? null, fecha: x.updated_at || x.created_at || null })) };
+};
+export async function listarBackupsAutomaticos() { return listarCarpeta('auto'); }
+/** Todas las copias guardadas (automáticas y manuales), la más reciente primero. */
+export async function listarBackupsGuardados() {
+  const [a, m] = await Promise.all([listarCarpeta('auto'), listarCarpeta('manual')]);
+  if (!a.ok && !m.ok) return { ok: false, mensaje: a.mensaje, copias: [] };
+  return { ok: true, copias: [...a.copias, ...m.copias].sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
+}
+export async function descargarBackupAutomatico(nombre, carpeta = 'auto') {
+  const { data, error } = await supabase.storage.from(BUCKET).download(`${carpeta}/${nombre}`);
   if (error) throw error;
   return data;
 }
-export async function borrarBackupsAutomaticos(nombres) {
+export async function borrarBackupsAutomaticos(nombres, carpeta = 'auto') {
   if (!nombres.length) return;
-  const { error } = await supabase.storage.from(BUCKET).remove(nombres.map(n => `auto/${n}`));
+  const { error } = await supabase.storage.from(BUCKET).remove(nombres.map(n => `${carpeta}/${n}`));
   if (error) throw error;
 }
-/** La copia mensual: crea, sube, registra y deja solo las últimas 12. */
+/** Copia manual guardada en la nube: crea, sube, registra y la deja en la lista (no se borra sola). → { blob, nombre, total, bytes } para poder descargarla también. */
+export async function crearBackupManualNube({ alAvanzar } = {}) {
+  const r = await crearBackupBD({ origen: 'manual', alAvanzar });
+  await subirBackupManual(r.blob, r.nombre);
+  await registrarEvento('backup_manual', { nombre: r.nombre.replace(/\.tmbackup$/, ''), filas: r.total, bytes: r.bytes, ruta: rutaManual(r.nombre), en_nube: true, desde: r.objeto.rango?.primero, hasta: r.objeto.rango?.ultimo });
+  return { blob: r.blob, nombre: r.nombre, total: r.total, bytes: r.bytes };
+}
+/** La copia automática (cada 15 días): crea, sube, registra y deja solo las últimas 12 automáticas. */
 export async function ejecutarBackupMensual({ hoy, alAvanzar } = {}) {
   const r = await crearBackupBD({ origen: 'mensual', alAvanzar });
   await subirBackupAutomatico(r.blob, r.nombre);

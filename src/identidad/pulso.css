@@ -1,0 +1,34 @@
+/* Pulso del turno: columnas sobre un plano en perspectiva + panel contextual */
+.pulso{ border-radius:22px; padding:18px 20px 12px; background:linear-gradient(165deg, rgba(255,255,255,.92), rgba(245,244,239,.75)); box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 26px 46px -26px rgba(15,61,34,.4), 0 0 0 1px rgba(15,61,34,.07); }
+.pulso-cab{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.pulso-eye{ font:11px/1 var(--f-mono,'DM Mono',monospace); letter-spacing:.2em; text-transform:uppercase; color:#C9932B; }
+.pulso h2{ font-family:var(--f-display,'Newsreader',serif); font-weight:300; font-size:28px; letter-spacing:-.02em; margin:4px 0 0; color:#0F3D22; }
+.pulso-seg{ display:inline-flex; padding:3px; border-radius:14px; background:#EDEBE2; box-shadow:inset 0 2px 5px rgba(15,61,34,.16); }
+.pulso-seg button{ min-height:36px; padding:0 16px; border:none; background:transparent; border-radius:11px; font:inherit; font-size:13px; font-weight:600; color:#3F5F4B; cursor:pointer; transition:background .2s, box-shadow .2s, color .2s; }
+.pulso-seg .activo{ background:#fff; color:#0F3D22; box-shadow:0 3px 8px rgba(15,61,34,.2); }
+.pulso-cuerpo{ display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:22px; margin-top:12px; align-items:stretch; }
+.pulso-escena{ perspective:1100px; min-height:250px; }
+.pulso-plano{ position:relative; height:250px; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:clamp(4px,1vw,12px); align-items:end; padding:10px 14px 4px; border-radius:16px;
+  background:linear-gradient(180deg, rgba(15,61,34,.02), rgba(15,61,34,.1)); box-shadow:inset 0 2px 6px rgba(15,61,34,.12); transform:rotateX(14deg) rotateY(-4deg); transform-origin:50% 100%; transform-style:preserve-3d; }
+.pulso-plano::before{ content:""; position:absolute; inset:0; border-radius:16px; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(15,61,34,.08) 0 1px, transparent 1px 25%); }
+.pulso-col{ position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border:none; background:transparent; padding:0 0 22px; cursor:pointer; min-width:0; }
+.pulso-col i{ display:block; width:100%; max-width:46px; border-radius:8px 8px 3px 3px; transition:height .9s cubic-bezier(.2,.8,.2,1), transform .25s, box-shadow .25s, filter .25s; transform-origin:50% 100%;
+  box-shadow:6px 0 0 -1px rgba(0,0,0,.14), 0 8px 14px -6px rgba(15,61,34,.5); }
+.pulso-col.ok i{ background:linear-gradient(180deg,#2F9E4F,#166534); } .pulso-col.medio i{ background:linear-gradient(180deg,#E3B24F,#C9932B); } .pulso-col.bajo i{ background:linear-gradient(180deg,#D4506A,#A91D3A); }
+.pulso-col b{ position:absolute; bottom:2px; font:500 11px var(--f-mono,'DM Mono',monospace); color:#3F5F4B; }
+.pulso-col:hover i, .pulso-col.sel i{ transform:translateZ(26px) scaleX(1.1); filter:brightness(1.1); box-shadow:10px 0 0 -1px rgba(0,0,0,.16), 0 18px 24px -8px rgba(15,61,34,.6); }
+.pulso-col.sel b{ color:#0F3D22; font-weight:700; }
+.pulso-col:focus-visible{ outline:2px solid #2F9E4F; outline-offset:2px; border-radius:8px; }
+.pulso-meta{ position:absolute; left:0; right:0; height:0; border-top:2px dashed #C9932B; z-index:2; pointer-events:none; } .pulso-meta span{ position:absolute; right:6px; top:-20px; font:600 11px var(--f-mono,'DM Mono',monospace); color:#8a6410; background:rgba(255,255,255,.85); padding:1px 6px; border-radius:6px; }
+.pulso-panel{ display:flex; flex-direction:column; gap:4px; padding:16px; border-radius:18px; background:linear-gradient(155deg,#2F9E4F -40%,#166534 40%,#0F3D22 130%); color:#fff; box-shadow:0 8px 0 -1px rgba(15,61,34,.3), 0 26px 36px -20px rgba(15,61,34,.6); }
+.pulso-hora{ font:12px var(--f-mono,'DM Mono',monospace); letter-spacing:.18em; color:rgba(255,255,255,.75); }
+.pulso-num{ font-family:var(--f-display,'Newsreader',serif); font-weight:300; font-size:54px; line-height:1; letter-spacing:-.04em; }
+.pulso-uni{ font-size:12.5px; color:rgba(255,255,255,.8); }
+.pulso-var{ margin-top:6px; font-size:13px; font-weight:600; padding:4px 10px; border-radius:20px; align-self:flex-start; background:rgba(255,255,255,.14); } .pulso-var.baja{ background:rgba(169,29,58,.55); }
+.pulso-panel dl{ margin:10px 0 0; display:grid; gap:6px; } .pulso-panel dl div{ display:flex; justify-content:space-between; gap:8px; font-size:13px; border-top:1px solid rgba(255,255,255,.16); padding-top:6px; } .pulso-panel dt{ color:rgba(255,255,255,.75); } .pulso-panel dd{ margin:0; font-weight:600; } .pulso-panel dd small{ font-weight:400; opacity:.8; }
+.pulso-aviso{ margin:10px 0 0; font-size:12px; line-height:1.45; color:rgba(255,255,255,.85); } .pulso-aviso.bajo{ background:rgba(169,29,58,.5); padding:8px 10px; border-radius:10px; color:#fff; }
+.pulso-leyenda{ display:flex; gap:16px; margin-top:8px; font-size:12px; color:#3F5F4B; } .pulso-leyenda i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; } .pulso-leyenda .ok{ background:#2F9E4F; } .pulso-leyenda .medio{ background:#C9932B; } .pulso-leyenda .bajo{ background:#A91D3A; }
+@media (max-width:760px){ .pulso{ padding:14px 12px 10px; } .pulso-cuerpo{ grid-template-columns:1fr; } .pulso-plano{ height:210px; transform:none; } .pulso-escena{ min-height:210px; } .pulso-panel{ flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:6px 12px; } .pulso-num{ font-size:42px; } .pulso-panel dl, .pulso-aviso{ flex-basis:100%; } }
+html[data-tema="oscuro"] .pulso{ background:linear-gradient(165deg, rgba(34,48,40,.85), rgba(22,31,26,.75)); box-shadow:0 26px 46px -26px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+html[data-tema="oscuro"] .pulso h2{ color:#F5F4EF; } html[data-tema="oscuro"] .pulso-seg{ background:#141c18; } html[data-tema="oscuro"] .pulso-seg .activo{ background:#22302a; color:#F5F4EF; } html[data-tema="oscuro"] .pulso-seg button, html[data-tema="oscuro"] .pulso-col b, html[data-tema="oscuro"] .pulso-leyenda{ color:#b8c9bd; }
+@media (prefers-reduced-motion:reduce){ .pulso-col i{ transition:none; } .pulso-plano{ transform:none; } }

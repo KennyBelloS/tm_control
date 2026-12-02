@@ -1,4 +1,5 @@
 import Chart from 'react-apexcharts';
+import { animacionGrafico } from '../../lib/vidaGraficos';
 
 /** Barras: total de tallos de todo el personal, por bloque de hora (Turno Actual). */
 export default function ProduccionPorHoraChart({ bloques = [], height = 300 }) {
@@ -16,7 +17,7 @@ export default function ProduccionPorHoraChart({ bloques = [], height = 300 }) {
       height={height}
       series={[{ name: 'Tallos', data: tallos }]}
       options={{
-        chart: { toolbar: { show: false }, fontFamily: 'inherit' },
+        chart: { animations: animacionGrafico, toolbar: { show: false }, fontFamily: 'inherit' },
         colors: [({ value }) => (value >= max * 0.75 ? '#166534' : value >= max * 0.4 ? '#2F9E4F' : '#D97706')],
         plotOptions: { bar: { borderRadius: 6, columnWidth: categorias.length <= 4 ? '35%' : '55%', distributed: true } },
         legend: { show: false },

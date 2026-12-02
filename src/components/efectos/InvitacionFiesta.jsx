@@ -21,7 +21,7 @@ export default function InvitacionFiesta() {
   const cerrar = () => { try { localStorage.setItem(oferta.clave, '1'); } catch { /* sin almacenamiento */ } setOferta(null); };
   return (
     <aside className="efx-invitacion" role="dialog" aria-label="Invitación festiva">
-      <span className="efx-inv-emoji" aria-hidden="true">{oferta.f.emoji}</span>
+      <span className="efx-inv-emoji emoji-real" aria-hidden="true">{oferta.f.emoji}</span>
       <div><strong>Es temporada de {oferta.f.nombre}</strong><p>¿Quieres darle un aire festivo a la aplicación? Puedes apagarlo cuando quieras.</p></div>
       <div className="efx-inv-botones">
         <button className="btn-primary" onClick={() => { cambiar({ activo: true, modo: 'auto' }); cerrar(); setTimeout(celebrar, 300); }}>Activar</button>

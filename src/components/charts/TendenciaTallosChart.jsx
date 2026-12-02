@@ -1,4 +1,5 @@
 import Chart from 'react-apexcharts';
+import { animacionGrafico } from '../../lib/vidaGraficos';
 import { EstadoVacio } from '../Estados';
 
 export default function TendenciaTallosChart({ categorias = [], valores = [], height = 320 }) {
@@ -16,7 +17,7 @@ export default function TendenciaTallosChart({ categorias = [], valores = [], he
       height={height}
       series={[{ name: 'Tallos', data: valores }]}
       options={{
-        chart: { toolbar: { show: false }, fontFamily: 'inherit', zoom: { enabled: false }, dropShadow: { enabled: true, top: 4, left: 0, blur: 6, opacity: 0.12, color: '#166534' } },
+        chart: { animations: animacionGrafico, toolbar: { show: false }, fontFamily: 'inherit', zoom: { enabled: false }, dropShadow: { enabled: true, top: 4, left: 0, blur: 6, opacity: 0.12, color: '#166534' } },
         colors: ['#166534'],
         fill: {
           type: 'gradient',

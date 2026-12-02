@@ -10,11 +10,20 @@ export function EstadoVacio({ icono = 'fa-inbox', titulo = 'Sin datos', texto, a
     : <button className="btn-primary" onClick={accion.onClick}>{accion.texto}</button>);
   return (
     <div className={`estado-vacio ${compacto ? 'estado-vacio-compacto' : ''}`} role="status">
-      <span className="estado-vacio-icono"><i className={`fa-solid ${icono}`}></i></span>
-      <strong>{titulo}</strong>
-      {texto && <p>{texto}</p>}
-      {children && <div className="estado-vacio-extra">{children}</div>}
-      {boton}
+      {compacto
+        ? <span className="estado-vacio-icono"><i className={`fa-solid ${icono}`}></i></span>
+        : <svg className="estado-vacio-vineta" viewBox="0 0 168 104" aria-hidden="true">
+            <circle className="ev-sol" cx="132" cy="24" r="11" />
+            {[0, 1, 2, 3, 4].map(i => <path key={i} className="ev-surco" d={`M${-6 + i * 4} ${104 - i * 4} Q${60 + i * 8} ${58 + i * 5} ${176} ${50 + i * 9}`} style={{ animationDelay: `${i * 90}ms` }} />)}
+            <g className="ev-brote"><path d="M70 74 C70 62 71 54 72 48" /><path d="M72 56 C64 56 60 50 60 44 C67 44 72 49 72 56Z" /><path d="M72 52 C79 50 84 44 84 38 C77 38 72 44 72 52Z" /></g>
+            <g className="ev-sello"><circle cx="42" cy="34" r="14" /><foreignObject x="30" y="22" width="24" height="24"><div className="ev-icono"><i className={`fa-solid ${icono}`}></i></div></foreignObject></g>
+          </svg>}
+      <div className="estado-vacio-texto">
+        <strong>{titulo}</strong>
+        {texto && <p>{texto}</p>}
+        {children && <div className="estado-vacio-extra">{children}</div>}
+        {boton}
+      </div>
     </div>
   );
 }

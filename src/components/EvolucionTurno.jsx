@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getHorasTurno } from '../lib/db';
 import { evaluarTodos, fusionarHoras, resumenGrupo } from '../lib/evolucionHoras';
 import Nuevo from './Nuevo';
+import { mesaVisible } from '../lib/mesa';
 
 const fmt = n => Math.round(n).toLocaleString('es-CO');
 const TEND = { baja: { t: 'Va bajando', i: 'fa-arrow-trend-down', c: 'baja' }, sube: { t: 'Va mejorando', i: 'fa-arrow-trend-up', c: 'sube' }, estable: { t: 'Estable', i: 'fa-equals', c: 'estable' }, pocas: { t: 'Pocas horas', i: 'fa-hourglass-half', c: 'pocas' } };
@@ -20,7 +21,7 @@ function Barras({ horas, meta }) {
 
 /**
  * Evolución por hora del Turno Actual: a cada persona se le evalúa cómo mejoró o empeoró hora por hora.
- * Las horas quedan guardadas (aunque un reporte nuevo reemplace al anterior) y se borran solas a las 6 a. m. del día siguiente.
+ * Las horas quedan guardadas (aunque un reporte nuevo reemplace al anterior) y se borran solas a las 10 a. m. del día siguiente.
  */
 export default function EvolucionTurno({ filas, metaHora = 470 }) {
   const [guardadas, setGuardadas] = useState([]), [q, setQ] = useState(''), [filtro, setFiltro] = useState('todas'), [abiertas, setAbiertas] = useState(() => new Set()), [limite, setLimite] = useState(12);
@@ -46,7 +47,7 @@ export default function EvolucionTurno({ filas, metaHora = 470 }) {
       <header className="ev-cab">
         <button className="ev-titulo" onClick={alternarSeccion} aria-expanded={!plegada}><h2><i className="fa-solid fa-chart-line"></i> Evolución por hora <Nuevo id="evolucion-horas" /></h2><i className="fa-solid fa-chevron-down ev-sec-flecha"></i></button>
         {!plegada && <input className="vb-input ev-buscar" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nombre o mesa…" aria-label="Buscar persona" />}
-        {!plegada && <p>Cómo ha mejorado o empeorado cada persona hora por hora. Las horas se guardan y el Turno Actual se reinicia solo a las 6:00 a. m.</p>}
+        {!plegada && <p>Cómo ha mejorado o empeorado cada persona hora por hora. Las horas se guardan y el Turno Actual se reinicia solo a las 10:00 a. m.</p>}
       </header>
       {!plegada && <>
       <Acciones pos="arriba" />
@@ -59,7 +60,7 @@ export default function EvolucionTurno({ filas, metaHora = 470 }) {
           return (
             <li key={x.id} className={`ev-item ev-${t.c} ${abierto ? 'abierto' : ''}`}>
               <button className="ev-fila" onClick={() => alternarUna(x.id)} aria-expanded={abierto}>
-                <span className="ev-nombre"><b>{x.nombre}</b><small>{x.mesa != null ? `Mesa ${x.mesa} · ` : ''}{x.horas.length} {x.horas.length === 1 ? 'hora' : 'horas'} · {fmt(x.promedio)} t/h</small></span>
+                <span className="ev-nombre"><b>{x.nombre}</b><small>{mesaVisible(x.mesa) !== null ? `Mesa ${x.mesa} · ` : ''}{x.horas.length} {x.horas.length === 1 ? 'hora' : 'horas'} · {fmt(x.promedio)} t/h</small></span>
                 <Barras horas={x.horas} meta={metaHora} />
                 <span className={`ev-chip ev-chip-${t.c}`}><i className={`fa-solid ${t.i}`}></i> {t.t}</span>
                 <i className="fa-solid fa-chevron-down ev-flecha"></i>

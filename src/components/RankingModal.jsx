@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { calcularPorcentajeMeta, clasificarEstado } from '../lib/calculos';
-const MEDALLAS = ['🥇', '🥈', '🥉'];
+import { medallaDe } from '../identidad/Marcas';
 const GRUPOS = [{
   css: 'success',
   titulo: 'Cumple la meta',
@@ -73,7 +73,7 @@ export default function RankingModal({
               const ancho = Math.max(6, Math.round(p.promedioRend / maxRend * 100));
               return <div key={p.colaborador_id} className="ranking-modal-fila">
                       <div className="ranking-modal-puesto">
-                        {puestoGlobal <= 3 ? MEDALLAS[puestoGlobal - 1] : `#${puestoGlobal}`}
+                        {puestoGlobal <= 3 ? medallaDe(puestoGlobal - 1, 24) : `#${puestoGlobal}`}
                       </div>
                       <div className="ranking-modal-avatar">{iniciales(p.colaborador)}</div>
                       <div className="ranking-modal-info">

@@ -7,9 +7,9 @@
 /* ---------- 1) TOKENS ---------- */
 :root{
   /* Paleta: verde marca (más profundo y menos "verde bandera"), oro cálido de acento, neutros cálidos */
-  --primary:#176B3A; --primary-dark:#0E3B22; --primary-light:#34A35A; --primary-soft:#E7F3EB; --primary-ink:#0B2E1A;
-  --gold:#C8962E; --gold-soft:#FBF1D9;
-  --background:#F3F2EC; --panel:#FFFFFF;
+  --primary:#166534; --primary-dark:#0F3D22; --primary-light:#2F9E4F; --primary-soft:#E7F3EB; --primary-ink:#0B2E1A;
+  --gold:#C9932B; --gold-soft:#FBF1D9;
+  --background:#F5F4EF; --panel:#FFFFFF;
   --superficie-2:#FAF9F5; --superficie-3:#F0EFE8;
   --text:#18201C; --text-soft:#3A4540; --gray:#69746E;
   --border:#E4E2D9; --borde-fuerte:#CFCCBF;
@@ -117,11 +117,6 @@ table tbody tr:hover > td:first-child{ box-shadow:inset 3px 0 0 var(--primary-li
 .card h2 .numero-animado, .numero-animado{ font:inherit !important; letter-spacing:inherit !important; text-transform:none !important; color:inherit !important; }
 .card small{ font-size:var(--t-sm); color:var(--gray); }
 .card .icon{ border-radius:14px; box-shadow:var(--elev-2), inset 0 1px 0 rgba(255,255,255,.25); }
-
-/* Menú lateral */
-.sidebar nav li a{ border-radius:12px; transition:background-color var(--mov-2) var(--ease-suave), transform var(--mov-2) var(--ease-resorte); }
-.sidebar nav li a:hover{ transform:translateX(2px); }
-.sidebar nav li a.nav-active{ box-shadow:inset 3px 0 0 var(--gold), 0 6px 14px -10px rgba(0,0,0,.6); }
 
 /* ---------- 5) MICRO-INTERACCIONES ---------- */
 .card{ transition:transform var(--mov-3) var(--ease-resorte), box-shadow var(--mov-3) var(--ease-salida); }

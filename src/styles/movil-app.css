@@ -14,8 +14,6 @@ button, a, summary, label, select{ touch-action:manipulation; }
 
 /* La barra superior ocupa también el área de la barra de estado */
 .topbar{ padding-top:calc(var(--sa-top) + 10px); padding-left:max(22px,var(--sa-left)); padding-right:max(22px,var(--sa-right)); }
-.sidebar .logo{ padding-top:calc(var(--sa-top) + clamp(10px,2.3vh,22px)); }
-.sidebar nav{ padding-bottom:calc(12px + var(--sa-bottom)); }
 .main{ padding-bottom:var(--sa-bottom); }
 .volver-arriba{ bottom:calc(22px + var(--sa-bottom)); right:max(22px,var(--sa-right)); }
 .toasts{ bottom:calc(22px + var(--sa-bottom)); left:max(22px,var(--sa-left)); }
@@ -60,3 +58,10 @@ button, a, summary, label, select{ touch-action:manipulation; }
 @keyframes login-entra{ from{ opacity:0; transform:translateY(24px) scale(.96); } to{ opacity:1; transform:none; } }
 @media (max-width:480px){ .login-card{ margin-top:46px; } }
 @media (prefers-reduced-motion:reduce){ .login-card{ animation:none; } }
+
+/* v1.15.0: ningún campo se sale del ancho en el celular (selector de archivo y fechas) */
+@media (max-width:640px){
+  .step-panel input[type=file], .form-row, .form-row label, .form-row input{ max-width:100%; min-width:0; box-sizing:border-box; }
+  .form-row input[type=date]{ width:100%; }
+  .table-panel .form-row{ grid-template-columns:minmax(0,1fr) !important; padding-inline:14px !important; }
+}

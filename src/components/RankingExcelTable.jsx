@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { calcularPorcentajeMeta, clasificarEstado } from '../lib/calculos';
 import RankingModal from './RankingModal';
 import { EstadoVacio } from './Estados';
-const MEDALLAS = ['🥇', '🥈', '🥉'];
+import { medallaDe } from '../identidad/Marcas';
 const COLOR_ESTADO = {
   success: {
     color: '#166534',
@@ -58,7 +58,7 @@ export default function RankingExcelTable({
           const marcaMeta = Math.min(100, (metaHora / escala) * 100);
           return (
             <div key={p.colaborador_id} className={`rk-fila ranking-row-anim ${i === 0 ? 'rk-primero' : ''} ${p.pocoTiempo ? 'ranking-fila-poco-tiempo' : ''}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-              <span className="rk-puesto">{i < 3 ? MEDALLAS[i] : `#${i + 1}`}</span>
+              <span className="rk-puesto">{i < 3 ? medallaDe(i, 22) : `#${i + 1}`}</span>
               <span className="rk-persona">
                 <span className="ranking-avatar" style={i === 0 ? { boxShadow: '0 0 0 3px #fff, 0 0 0 5px var(--gold)' } : undefined}>{iniciales(p.colaborador)}</span>
                 <span className="rk-nombre">

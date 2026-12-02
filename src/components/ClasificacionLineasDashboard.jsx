@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getComparacionClasificacion, getUltimaFechaClasificacion, limpiarClasificacionAntigua, etiquetaHora, formatoFecha, nombreLineaClasificacion, LINEA_SUPPORT, minutosAHora, fechaLocalISO } from '../lib/clasificacion';
 import { getContextoLineas } from '../lib/lineas';
 import { useRealtimeRefresco } from '../lib/useRealtimeRefresco';
+import { Corona } from '../identidad/Marcas';
 
 const ClasificacionChart = lazy(() => import('./ClasificacionChart'));
 const fmt = n => (n ?? 0).toLocaleString('es-CO');
@@ -125,7 +126,7 @@ export default function ClasificacionLineasDashboard() {
 
       {lider && (
         <div className="clsd-lider">
-          <span className="clsd-lider-corona" aria-hidden="true">👑</span>
+          <span className="clsd-lider-corona" aria-hidden="true"><Corona size={30} /></span>
           <div className="clsd-lider-info">
             <small>Línea líder en clasificación</small>
             <h3>{infoLider.nombre || nombreLineaClasificacion(lider.linea)}</h3>
@@ -161,7 +162,7 @@ export default function ClasificacionLineasDashboard() {
             return (
               <div key={l.linea} className={`clsd-rank-fila ${l === lider ? 'clsd-rank-lider' : ''}`}>
                 <div className="clsd-rank-top">
-                  <span className="clsd-rank-puesto">{l === lider ? '👑' : i + 1}</span>
+                  <span className="clsd-rank-puesto">{l === lider ? <Corona size={16} /> : i + 1}</span>
                   <span className="clsd-rank-nombre">{info.nombre || nombreLineaClasificacion(l.linea)}{info.formadora && <small>{info.formadora}</small>}</span>
                   <strong>{fmt(l.totalHoy)}</strong>
                 </div>
@@ -183,7 +184,7 @@ export default function ClasificacionLineasDashboard() {
           const uc = l.ultimaCompleta;
           return (
             <Link to="/clasificacion" key={l.linea} className={`clsd-card clsd-card-${l.estado} ${l === lider ? 'clsd-card-lider' : ''}`}>
-              {l === lider && <span className="clsd-cinta-lider">👑 Líder</span>}
+              {l === lider && <span className="clsd-cinta-lider"><Corona size={13} /> Líder</span>}
               <div className="clsd-linea-cab">
                 <span className="clsd-card-titulo">{info.nombre || nombreLineaClasificacion(l.linea)}</span>
                 {info.formadora && <span className="clsd-formadora"><i className="fa-solid fa-chalkboard-user"></i> {info.formadora}</span>}

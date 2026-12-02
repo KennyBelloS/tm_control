@@ -1,7 +1,7 @@
 /* GENERADO por scripts/generar-tema-oscuro.mjs — no editar a mano (los ajustes van en tema-oscuro.css) */
 
 /* ---- src/index.css ---- */
-html[data-tema="oscuro"] .sidebar .logo img{ background:#161616; }
+html[data-tema="oscuro"] .rail-logo{ background:#161616; }
 html[data-tema="oscuro"] .btn-secondary:hover{ color:#A7E3BE; background:#1b2118; }
 html[data-tema="oscuro"] .btn-danger-outline{ background:#261316; border:1px solid #4b2b31; }
 html[data-tema="oscuro"] .summary-anillo-pct{ background:#161616; }

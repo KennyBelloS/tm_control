@@ -1,5 +1,6 @@
 import { conTarea } from '../lib/actualizacionApp';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import MapaRendimiento from '../components/MapaRendimiento';
 import PageHeader from '../components/PageHeader';
 import { getConfig, getHistorico, getActual, insertarHistorico, reemplazarActual, borrarTablaHistorico, borrarTablaActual, actualizarRegistroHistorico, eliminarRegistroHistorico, actualizarRegistroActual, eliminarRegistroActual, eliminarPersonaDeActual, getMetaTotalPeriodo, getUltimaFechaHistorico, getRangoHorarioHistorico, getResumenHistoricoCompleto, getDescansosDiariosRango } from '../lib/db';
 import { useRealtimeRefresco } from '../lib/useRealtimeRefresco';
@@ -14,6 +15,8 @@ import { fechaLocalISO } from '../lib/clasificacionCalculos';
 import { coincideFila } from '../lib/personasUtil';
 import { validarArchivoExcel } from '../lib/seguridad';
 import { EstadoVacio } from '../components/Estados';
+import { mesaTexto } from '../lib/mesa';
+import CambiarPersonaHistorico from '../components/CambiarPersonaHistorico';
 function hoyISO() {
   return fechaLocalISO();
 }
@@ -148,12 +151,13 @@ export default function Rendimientos() {
         });
       } else {
         const {
-          insertados
+          insertados,
+          horasGuardadas
         } = await conTarea(() => reemplazarActual(registrosFinales));
         avisarCarga([{ evento: 'turno', fecha: fechaCarga, hora: maxHora(registrosFinales) }]);
         setMensaje({
           tipo: 'ok',
-          texto: `Se reemplazó automáticamente la carga anterior: ${insertados} registros nuevos guardados para ${fechaCarga}.`
+          texto: `Se reemplazó automáticamente la carga anterior: ${insertados} registros nuevos guardados para ${fechaCarga}.${horasGuardadas === false ? ' ATENCIÓN: las horas del día NO se están guardando hora a hora porque falta correr el SQL del turno en Supabase (ver «Hoy, hora a hora» en el Tablero de una persona).' : ' Las horas del día quedaron guardadas (se reinician a las 10:00 a. m. del día siguiente).'}`
         });
       }
       await cargarTodo();
@@ -395,14 +399,17 @@ export default function Rendimientos() {
         </section>
 
         <TablaHistorico avisoVacio={fFecha === hoyISO() && !busqueda && ultimaFechaConDatos && ultimaFechaConDatos !== fFecha
-          ? <>Hoy todavía no hay Histórico cargado. El último día con datos es el <strong>{ultimaFechaConDatos.split('-').reverse().join('/')}</strong>.<br /><button className="btn-secondary" style={{ marginTop: 10 }} onClick={() => setFFecha(ultimaFechaConDatos)}>Ver ese día</button></>
+          ? <>Hoy todavía no hay Histórico cargado. El último día con datos es el <strong>{ultimaFechaConDatos.split('-').reverse().join('/')}</strong>.<br /><button type="button" className="ev-accion" onClick={() => setFFecha(ultimaFechaConDatos)}><i className="fa-solid fa-calendar-days" aria-hidden="true"></i> Ver el último día cargado</button></>
           : null} filas={historicoFiltrado} cfg={cfg} onEliminarTabla={() => eliminarTabla('historico')} onGuardarFila={async (id, cambios) => {
         await actualizarRegistroHistorico(id, cambios);
         await cargarTodo();
       }} onEliminarFila={async id => {
         await eliminarRegistroHistorico(id);
         await cargarTodo();
-      }} procesando={procesando} promedioGeneral={kpis.rendimientoPromedio} soloLectura={!puedeModificar} onEditandoCambio={setEditandoHistorico} />
+      }} procesando={procesando} promedioGeneral={kpis.rendimientoPromedio} soloLectura={!puedeModificar} onEditandoCambio={setEditandoHistorico} onPersonaCambiada={async (r, dest) => {
+        await cargarTodo();
+        setMensaje({ tipo: 'ok', texto: `Listo: ${r.movidos + r.unidos} registro(s) pasaron a ${dest.nombre}${r.unidos ? ` (${r.unidos} se sumaron a un registro que ya tenía)` : ''}.` });
+      }} />
 
         <div id="turno-actual" style={{
         display: 'flex',
@@ -417,6 +424,9 @@ export default function Rendimientos() {
             <div className="card acento-oro"><div className="icon"><i className="fa-solid fa-gauge-high"></i></div>
               <div><span>Rendimiento Promedio</span><h2>{promedioActual}</h2><small>tallos/hora real</small></div></div>
           </section>
+
+
+          <MapaRendimiento filas={actualFiltrado} metaHora={Number(cfg?.metaHora) || 470} fecha={fFechaActual} />
 
 
           <TablaActual filas={actualFiltrado} cfg={cfg} onEliminarTabla={() => eliminarTabla('actual')} onGuardarFila={async (id, cambios) => {
@@ -463,9 +473,11 @@ function TablaHistorico({
   procesando,
   promedioGeneral,
   soloLectura,
-  onEditandoCambio
+  onEditandoCambio,
+  onPersonaCambiada
 }) {
   const metaHora = cfg?.metaHora || 470;
+  const [cambiando, setCambiando] = useState(null);
   const [editandoId, setEditandoId] = useState(null);
   const editandoIdRef = useRef(null);
   const [borrador, setBorrador] = useState({});
@@ -546,7 +558,8 @@ function TablaHistorico({
             const estado = clasificarEstado(porcentaje);
             return <tr key={r.id}>
                   <td>{r.colaborador_id}</td>
-                  <td>{r.colaborador}</td>
+                  <td>{editando ? <button type="button" className="cph-chip" title="Cambiar a quién pertenece este registro" onClick={() => setCambiando(r)}>
+                      <span>{r.colaborador}</span><i className="fa-solid fa-user-pen" aria-hidden="true"></i><em>Cambiar persona</em></button> : r.colaborador}</td>
                   {editando ? <>
                       <td><input type="date" value={borrador.fecha} onChange={e => setBorrador(b => ({
                     ...b,
@@ -599,6 +612,7 @@ function TablaHistorico({
                           <button className="icon-btn-cancel" title="Cancelar" onClick={() => { setEditandoId(null); onEditandoCambio?.(false); }}><i className="fa-solid fa-xmark"></i></button>
                         </> : <>
                           <button title="Editar tiempo trabajado" onClick={() => iniciarEdicion(r)}><i className="fa-solid fa-pen"></i></button>
+                          <button title="Cambiar persona (si cogió otro código y aparece como otra persona)" aria-label="Cambiar persona" onClick={() => setCambiando(r)}><i className="fa-solid fa-user-pen"></i></button>
                           <button title="Eliminar" onClick={() => {
                     if (confirm(`¿Eliminar el total de ${r.colaborador} del ${r.fecha}?`)) onEliminarFila(r.id);
                   }}>
@@ -611,6 +625,7 @@ function TablaHistorico({
           </tbody>
         </table>
       </div>
+      {cambiando && <CambiarPersonaHistorico registro={cambiando} onCerrar={() => setCambiando(null)} onHecho={(r, dest) => { setCambiando(null); setEditandoId(null); onEditandoCambio?.(false); onPersonaCambiada?.(r, dest); }} />}
     </section>;
 }
 function TablaActual({
@@ -685,7 +700,7 @@ function TablaActual({
                     ...b,
                     fecha: e.target.value
                   }))} /></td>
-                      <td>{r.mesa ?? '—'}</td>
+                      <td>{mesaTexto(r.mesa)}</td>
                       <td>
                         <div className="edit-row-form">
                           <input type="time" value={borrador.hora_inicio} onChange={e => setBorrador(b => ({
@@ -700,7 +715,7 @@ function TablaActual({
                       </td>
                     </> : <>
                       <td>{r.fecha}</td>
-                      <td>{r.mesa ?? '—'}</td>
+                      <td>{mesaTexto(r.mesa)}</td>
                       <td>{r.hora_inicio}–{r.hora_fin}</td>
                     </>}
                   <td>{r.tiempo_trabajado_min ? `${minutosAHoras(r.tiempo_trabajado_min)} h (${r.tiempo_trabajado_min} min)` : '—'}</td>

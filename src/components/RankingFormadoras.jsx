@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getRankingFormadoras, getDetalleRendimientoTurnoActual } from '../lib/lineas';
 import { etiquetaCortaLinea } from '../lib/clasificacionCalculos';
+import { medallaDe, Corona } from '../identidad/Marcas';
 
 const fmt = n => (n ?? 0).toLocaleString('es-CO');
-const MEDALLAS = ['🥇', '🥈', '🥉'];
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 
 /** Ranking de formadoras del período elegido: rendimiento de su gente (contra la meta) y lo que movió su línea (contra la líder). */
@@ -52,10 +52,10 @@ export default function RankingFormadoras({ fuente, desde, hasta, metaHora = 470
           return (
             <div key={g.id} className={`fl2-card ${i === 0 ? 'fl2-card-lider' : ''}`} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
               <div className="fl2-cab fl2-fija">
-                <span className="fl2-puesto">{i < 3 ? MEDALLAS[i] : `#${i + 1}`}</span>
+                <span className="fl2-puesto">{i < 3 ? medallaDe(i, 26) : `#${i + 1}`}</span>
                 <span className={`fl2-avatar ${cumple ? 'fl2-avatar-ok' : 'fl2-avatar-mal'}`}>{iniciales(g.nombre)}</span>
                 <span className="fl2-titulo">
-                  <strong>{g.nombre}{esLiderClasif && <i className="fl2-corona-mini" title="Lidera la clasificación"> 👑</i>}</strong>
+                  <strong>{g.nombre}{esLiderClasif && <i className="fl2-corona-mini" title="Lidera la clasificación"><Corona size={14} /></i>}</strong>
                   <small>{g.operarios} personas{g.dias ? ` · ${g.dias} día(s)` : ''}{g.lineas.length ? ` · ${g.lineas.map(etiquetaCortaLinea).join(' + ')}` : ''}</small>
                 </span>
                 <span className="fl2-barras">

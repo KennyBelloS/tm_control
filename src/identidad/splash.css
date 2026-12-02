@@ -1,0 +1,64 @@
+/* Presentación (v1.43.4): solo el logo sobre el verde de la app (#22883F → #166534 → #0F3D22). Insignia: verde #3FAC49 y rojo #D71920 de la marca.
+   Todo se mueve con transform y opacity (sin filtros, blur, sombras animadas ni clip-path). Sin rayos, agua, chispas, título ni barra. */
+.splash{ position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 38%, var(--sp-a) 0%, var(--sp-b) 38%, var(--sp-c) 100%); contain:strict;
+  --sp-a:#22883F; --sp-b:#166534; --sp-c:#0F3D22; --sp-oro:#C9932B; }
+/* en una festividad la carga se viste de sus colores (los define fiestas.generated.css); sin festividad, el verde de siempre */
+html[data-fiesta] .splash{ --sp-a:color-mix(in srgb,var(--primary-light) 30%,var(--primary)); --sp-b:var(--primary); --sp-c:var(--primary-dark); --sp-oro:var(--gold); }
+.splash.sale{ animation:sp-sale .5s ease forwards; pointer-events:none; }
+@keyframes sp-sale{ to{ opacity:0 } }
+.sp-oculto{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.sp-centro{ position:relative; width:190px; height:190px; z-index:1; display:grid; place-items:center; }
+.sp-logo-wrap{ position:relative; width:178px; height:178px; }
+.a-disco{ position:absolute; inset:.6%; border-radius:50%; background:#fff; box-shadow:0 22px 50px rgba(0,0,0,.38), 0 0 0 6px rgba(255,255,255,.2); opacity:0; transform:scale(.5); will-change:transform,opacity; }
+.a-capa{ position:absolute; inset:0; width:100%; height:100%; opacity:0; will-change:transform,opacity; }
+.a-aro{ transform:rotate(-140deg) scale(.82); } .a-arbol{ transform:scaleY(0); transform-origin:50% 73%; }
+.a-lobulos{ transform:scale(0); transform-origin:50% 37%; } .a-flor{ transform:scale(0); transform-origin:50% 30%; }
+.sp-centro.listo .a-disco{ animation:a-disco .5s cubic-bezier(.2,1.25,.4,1) forwards; }
+.sp-centro.listo .a-aro{ animation:a-aro .7s .2s cubic-bezier(.3,.9,.25,1) forwards; }
+.sp-centro.listo .a-arbol{ animation:a-arbol .6s .55s cubic-bezier(.2,1.25,.35,1) forwards; }
+.sp-centro.listo .a-lobulos{ animation:a-pop .45s .95s cubic-bezier(.2,1.5,.4,1) forwards; }
+.sp-centro.listo .a-flor{ animation:a-pop .45s 1.25s cubic-bezier(.2,1.7,.4,1) forwards; }
+@keyframes a-disco{ to{ opacity:1; transform:scale(1) } }
+@keyframes a-aro{ to{ opacity:1; transform:rotate(0) scale(1) } }
+@keyframes a-arbol{ to{ opacity:1; transform:scaleY(1) } }
+@keyframes a-pop{ to{ opacity:1; transform:scale(1) } }
+.sp-logo{ position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; }
+.sp-centro.listo .sp-logo{ animation:sp-entra .25s 1.75s ease forwards; }
+@keyframes sp-entra{ from{ opacity:0 } to{ opacity:1 } }
+.splash.sale .sp-logo{ opacity:1 !important; animation:none !important; }
+/* Latido (más vivo): el logo late fuerte dos veces por ciclo; salen ondas de color, un halo que respira, destellos que orbitan y un brillo que lo recorre.
+   Todo con transform y opacity. */
+.sp-halo{ position:absolute; left:50%; top:50%; width:330px; height:330px; margin:-165px 0 0 -165px; border-radius:50%; opacity:0; pointer-events:none; will-change:transform,opacity;
+  background:radial-gradient(circle, color-mix(in srgb,var(--sp-oro) 55%,transparent), color-mix(in srgb,var(--sp-oro) 0%,transparent) 66%); }
+.sp-centro.listo .sp-halo{ animation:sp-halo 1.2s 1.7s ease-in-out infinite; }
+@keyframes sp-halo{ 0%,56%,100%{ opacity:.35; transform:scale(.82) } 12%{ opacity:1; transform:scale(1.12) } 36%{ opacity:.75; transform:scale(1) } }
+.sp-onda{ position:absolute; left:50%; top:50%; width:178px; height:178px; margin:-89px 0 0 -89px; border-radius:50%; border:3px solid var(--sp-oro); opacity:0; pointer-events:none; will-change:transform,opacity; }
+.sp-centro.listo .sp-onda{ animation:sp-onda 1.2s 1.8s ease-out infinite; } .sp-centro.listo .sp-onda-2{ animation-delay:2.0s; border-color:rgba(255,255,255,.8); } .sp-centro.listo .sp-onda-3{ animation-delay:2.2s; }
+@keyframes sp-onda{ 0%{ opacity:.9; transform:scale(1) } 100%{ opacity:0; transform:scale(2.3) } }
+.sp-centro.listo .sp-logo-wrap{ animation:sp-latido 1.2s 1.8s cubic-bezier(.3,0,.3,1) infinite; will-change:transform; }
+@keyframes sp-latido{ 0%,52%,100%{ transform:scale(1) rotate(0) } 12%{ transform:scale(1.15) rotate(-3deg) } 24%{ transform:scale(.97) rotate(0) } 36%{ transform:scale(1.09) rotate(2deg) } }
+.sp-orbita{ position:absolute; inset:-8px; opacity:0; pointer-events:none; will-change:transform,opacity; }
+.sp-centro.listo .sp-orbita{ animation:sp-orbita-entra .5s 1.9s ease forwards, sp-gira 6s 1.9s linear infinite; }
+.sp-orbita b{ position:absolute; left:50%; top:50%; width:0; height:0; transform:rotate(var(--a)) translateY(-104px); }
+.sp-orbita i{ position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; font-style:normal; display:block; background:radial-gradient(circle, #fff 20%, var(--sp-oro) 60%, transparent 72%); }
+.sp-orbita i.emoji-real{ left:-11px; top:-11px; width:22px; height:22px; background:none; font-size:19px; line-height:22px; text-align:center; }
+.sp-centro.listo .sp-orbita i{ animation:sp-contra 6s 1.9s linear infinite; }
+@keyframes sp-orbita-entra{ to{ opacity:1 } } @keyframes sp-gira{ to{ transform:rotate(360deg) } } @keyframes sp-contra{ to{ transform:rotate(-360deg) } }
+.sp-brillo{ position:absolute; inset:.6%; border-radius:50%; overflow:hidden; pointer-events:none; z-index:3; }
+.sp-brillo i{ position:absolute; top:-10%; bottom:-10%; left:0; width:45%; background:linear-gradient(105deg, transparent, rgba(255,255,255,.85), transparent); transform:translateX(-130%) skewX(-12deg); opacity:0; }
+.sp-centro.listo .sp-brillo i{ animation:sp-barrido 2.4s 2s ease-in-out infinite; }
+@keyframes sp-barrido{ 0%{ opacity:0; transform:translateX(-130%) skewX(-12deg) } 8%{ opacity:1 } 40%{ opacity:1; transform:translateX(260%) skewX(-12deg) } 41%,100%{ opacity:0; transform:translateX(260%) skewX(-12deg) } }
+.splash.sale .sp-logo-wrap, .splash.sale .sp-onda, .splash.sale .sp-orbita, .splash.sale .sp-halo{ animation:none !important; }
+#root > .login-pantalla, #root > .layout, #root > .app-layout{ animation:none; }
+@media (max-width:480px){ .sp-centro{ width:160px; height:160px } .sp-logo-wrap{ width:150px; height:150px } .sp-orbita b{ transform:rotate(var(--a)) translateY(-88px) } .sp-halo{ width:280px; height:280px; margin:-140px 0 0 -140px } .sp-onda{ width:150px; height:150px; margin:-75px 0 0 -75px } }
+@media (prefers-reduced-motion:reduce){
+  .splash.sale{ display:none } .sp-onda, .sp-orbita, .sp-halo, .sp-brillo{ display:none } .sp-centro.listo .sp-logo-wrap{ animation:none } .a-disco, .a-capa{ opacity:1; transform:none; animation:none !important } .sp-logo{ opacity:1; animation:none !important }
+}
+/* Mientras la presentación está al frente, la app que ya está montada detrás no se pinta ni anima (así la carga corre a todo cuadro).
+   Al empezar a salir se reanuda todo y las entradas de la app se ven por primera vez. El atributo lo pone SplashScreen. */
+html[data-splash] #root > :not(.splash){ visibility:hidden; }
+html[data-splash] #root > :not(.splash) *, html[data-splash] #root > :not(.splash) *::before, html[data-splash] #root > :not(.splash) *::after{ animation-play-state:paused !important; }
+/* la barra de desplazamiento de la página no se ve mientras dura la carga (en Firefox quedaba una línea clara en el borde derecho); el ancho se conserva, así nada se corre al terminar */
+html[data-splash]{ scrollbar-color:transparent transparent; }
+html[data-splash]::-webkit-scrollbar, html[data-splash]::-webkit-scrollbar-thumb, html[data-splash]::-webkit-scrollbar-track{ background:transparent; }

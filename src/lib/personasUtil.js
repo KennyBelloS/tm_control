@@ -42,3 +42,141 @@ export function codigoMasCorto(codigos) {
   if (!lista.length) return null;
   return lista.reduce((mejor, c) => (c.length < mejor.length ? c : mejor));
 }
+
+/**
+ * PERSONAS SIN CÓDIGO (indirectas, clasificadoras…): no traen Emp.Cod, así que no tienen boncheo propio, pero se necesitan en el catálogo
+ * para asignarles bonchadores o ponerlas en una línea. Como el catálogo exige un número de identificación, se les da uno FIJO calculado a
+ * partir del nombre (siempre el mismo al volver a subir el archivo), en un rango alto que nunca se cruza con un Emp.Cod real.
+ */
+export const ID_SIN_CODIGO_BASE = 900000000;
+const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export function idSinCodigo(nombre) {
+  let h = 2166136261;                                            // FNV-1a de 32 bits sobre el nombre normalizado
+  for (const c of sinTildes(nombre)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return ID_SIN_CODIGO_BASE + (h % 99999999);
+}
+export const esSinCodigo = p => Number(p?.id) >= ID_SIN_CODIGO_BASE && !p?.codigo_empleado;
+
+/* ---------- Inactivas: se deducen del listado de activas que se sube; se guardan 7 meses ---------- */
+export const MESES_RETENCION_INACTIVAS = 7;
+const hoyLocalISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** Suma meses a una fecha ISO (si el día no existe en el mes destino, queda el último día de ese mes). */
+export function sumarMeses(iso, n) {
+  const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1)); const ultimo = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, ultimo)); return t.toISOString().slice(0, 10);
+}
+const fichaNombre = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+/** Parecido entre dos nombres (0 a 1), sin importar el orden de las palabras ni las tildes. */
+export function parecidoNombres(a, b) {
+  const A = new Set(fichaNombre(a)), B = new Set(fichaNombre(b)); if (!A.size || !B.size) return 0;
+  let c = 0; for (const x of A) if (B.has(x)) c++;
+  return c / (A.size + B.size - c);
+}
+/**
+ * Compara el listado de ACTIVAS recién subido con el catálogo.
+ *  - inactivar: activas del catálogo que NO aparecen en el listado.
+ *  - reactivar: inactivas del catálogo que SÍ aparecen.
+ *  - nuevas: aparecen en el listado y no existen.
+ *  - otroNombre: mismo código pero un nombre muy distinto (puede ser otra persona con el código reasignado).
+ * omitirSinCodigo: el PDF no trae a las personas sin código; no se inactivan por no verlas.
+ */
+export function planInactivacion(lista, actuales, { omitirSinCodigo = false } = {}) {
+  const enLista = new Map(lista.map(p => [p.id, p])), cat = new Map(actuales.map(p => [p.id, p]));
+  const inactivar = actuales.filter(p => p.activo && !enLista.has(p.id) && !(omitirSinCodigo && esSinCodigo(p)));
+  const reactivar = actuales.filter(p => !p.activo && enLista.has(p.id));
+  const nuevas = lista.filter(p => !cat.has(p.id));
+  const otroNombre = lista.filter(p => cat.has(p.id) && p.nombre && parecidoNombres(p.nombre, cat.get(p.id).nombre) < 0.34).map(p => ({ id: p.id, antes: cat.get(p.id).nombre, ahora: p.nombre }));
+  const activasAntes = actuales.filter(p => p.activo).length;
+  return { inactivar, reactivar, nuevas, otroNombre, activasAntes, proporcion: activasAntes ? inactivar.length / activasAntes : 0 };
+}
+/**
+ * Estado de una persona INACTIVA frente al plazo de 7 meses.
+ * tipo: 'conservar' (alguien canceló la eliminación) · 'vencida' (pasó el plazo: se pide confirmar) · 'plazo' (faltan días) · 'sin-fecha' (aún no se sabe desde cuándo)
+ */
+export function estadoRetencion(p, hoy = hoyLocalISO()) {
+  if (p.activo) return null;
+  if (p.no_eliminar) return { tipo: 'conservar' };
+  if (!p.inactivo_desde) return { tipo: 'sin-fecha' };
+  const limite = sumarMeses(p.inactivo_desde, MESES_RETENCION_INACTIVAS);
+  const dias = Math.round((new Date(`${limite}T12:00:00Z`) - new Date(`${hoy}T12:00:00Z`)) / 86400000);
+  return dias <= 0 ? { tipo: 'vencida', limite, dias } : { tipo: 'plazo', limite, dias };
+}
+
+/* ---------- Nómina («ACTIVOS TM»): quién figura RETIRADO ---------- */
+/**
+ * Una misma persona puede tener VARIAS filas en la nómina (un contrato anterior RETIRADO y el actual ACTIVO, con el mismo ID).
+ * Antes se quedaba con la última fila que apareciera, y si la vieja estaba más abajo la persona salía RETIRADA aunque estuviera activa.
+ * Ahora: si CUALQUIER fila de ese ID está ACTIVO, la persona está ACTIVA (y se toma el área de esa fila); si no, TRASLADO; si no, la última.
+ * → [{ id, nombre, estado, puesto, area, filas }]
+ */
+export function consolidarNomina(filas) {
+  const porId = new Map();
+  for (const f of filas) { const l = porId.get(f.id); if (l) l.push(f); else porId.set(f.id, [f]); }
+  const out = [];
+  for (const [id, l] of porId) {
+    const elegida = l.find(f => f.estado === 'ACTIVO') || l.find(f => f.estado === 'TRASLADO') || l[l.length - 1];
+    out.push({ ...elegida, id, filas: l.length });
+  }
+  return out;
+}
+/** De la nómina solo cuentan las personas de estas áreas (columna AREA). Las demás (administración, cultivo, MIPE…) no se tocan. */
+export const AREAS_NOMINA = ['MANUFACTURA', 'EMPAQUE'];
+export const esAreaNomina = area => AREAS_NOMINA.includes(String(area || '').toUpperCase().trim());
+const ESTADO_RETIRADO = /^(RETIRAD|INACTIV|TERMINAD|LIQUIDAD)/;
+export const nominaRetirado = estado => ESTADO_RETIRADO.test(String(estado || ''));
+const clavePorNombre = n => fichaNombre(n).sort().join(' ');
+/**
+ * Cruza el catálogo con la nómina por Emp.Cod (= ID de nómina) y revisa que de verdad sean las mismas personas (el nombre debe parecerse).
+ * Si los códigos no coinciden con los de la nómina (menos de la mitad de los nombres se parecen), NO se usa nada de ella.
+ * Las personas sin código se buscan por nombre exacto (sin importar el orden de las palabras).
+ */
+export function cruzarNomina(filasCrudas, actuales) {
+  const filas = consolidarNomina(filasCrudas);                                // una fila por persona: si alguna de sus filas dice ACTIVO, está activa
+  const porId = new Map(filas.map(f => [f.id, f])), porNombre = new Map();
+  for (const f of filas) { const k = clavePorNombre(f.nombre); if (!porNombre.has(k)) porNombre.set(k, f); }
+  const encontradas = [];                                                     // { p, fila, porNombre }
+  for (const p of actuales) {
+    if (esSinCodigo(p)) { const f = porNombre.get(clavePorNombre(p.nombre)); if (f) encontradas.push({ p, fila: f, porNombre: true }); continue; }
+    const f = porId.get(p.id); if (f) encontradas.push({ p, fila: f, porNombre: false });
+  }
+  const porCodigo = encontradas.filter(e => !e.porNombre);
+  const iguales = porCodigo.filter(e => parecidoNombres(e.p.nombre, e.fila.nombre) >= 0.5).length;
+  const coincidencia = porCodigo.length ? iguales / porCodigo.length : 0;
+  const usable = porCodigo.length >= 5 && coincidencia >= 0.5;
+  const buenas = encontradas.filter(e => e.porNombre || parecidoNombres(e.p.nombre, e.fila.nombre) >= 0.5);
+  const estadoDe = new Map(buenas.map(e => [e.p.id, e.fila.estado]));
+  const areaDe = new Map(buenas.map(e => [e.p.id, e.fila.area]));
+  // Solo manufactura y empaque: a nadie de otra área lo inactiva ni lo reactiva la nómina.
+  const retirar = usable ? buenas.filter(e => e.p.activo && nominaRetirado(e.fila.estado) && esAreaNomina(e.fila.area)) : [];
+  const reactivar = usable ? buenas.filter(e => !e.p.activo && e.fila.estado === 'ACTIVO' && esAreaNomina(e.fila.area)).map(e => e.p) : [];
+  const fueraDeArea = buenas.filter(e => !esAreaNomina(e.fila.area)).length;
+  const enCatalogo = new Set(buenas.map(e => e.fila.id));
+  const activasArea = filas.filter(f => f.estado === 'ACTIVO' && esAreaNomina(f.area));
+  const faltanEnCatalogo = activasArea.filter(f => !enCatalogo.has(f.id)).map(f => ({ id: f.id, nombre: f.nombre, area: f.area }));
+  const repetidas = filasCrudas.length - filas.length;
+  return { usable, evaluadas: porCodigo.length, iguales, coincidencia, retirar, reactivar, estadoDe, areaDe, fueraDeArea, activasArea: activasArea.length, faltanEnCatalogo, repetidas, porNombreHalladas: encontradas.filter(e => e.porNombre).length };
+}
+/**
+ * Plan completo con una o dos fuentes: el listado de ACTIVAS de Boncheo (quien no aparece se inactiva) y la nómina (quien figura RETIRADO se inactiva).
+ * Si alguien está en el listado de Boncheo pero RETIRADO en nómina, manda la nómina: no se reactiva y, si estaba activo, se inactiva.
+ * razon: 'listado' | 'retirado' | 'ambos'. nota: lo que conviene saber al revisar (p. ej. «sigue ACTIVO en nómina»).
+ */
+export function planCompleto({ listas = [], nomina = null, actuales, omitirSinCodigo = false }) {
+  const union = new Map(); for (const l of listas) for (const p of l) union.set(p.id, p);
+  const base = listas.length ? planInactivacion([...union.values()], actuales, { omitirSinCodigo }) : { inactivar: [], reactivar: [], nuevas: [], otroNombre: [], activasAntes: actuales.filter(p => p.activo).length };
+  const cruce = nomina ? cruzarNomina(nomina.filas, actuales) : null;
+  const retiradasIds = new Set((cruce?.retirar || []).map(e => e.p.id));
+  const inact = new Map(base.inactivar.map(p => {
+    const est = cruce?.estadoDe.get(p.id);
+    return [p.id, { ...p, razon: retiradasIds.has(p.id) ? 'ambos' : 'listado', nota: est && !nominaRetirado(est) ? `sigue ${est} en nómina` : '' }];
+  }));
+  for (const e of cruce?.retirar || []) if (!inact.has(e.p.id)) inact.set(e.p.id, { ...e.p, razon: 'retirado', nota: union.has(e.p.id) ? 'aparece en el listado de Boncheo pero figura RETIRADO en nómina' : '' });
+  const reactivarMap = new Map(base.reactivar.filter(p => !(cruce && nominaRetirado(cruce.estadoDe.get(p.id)))).map(p => [p.id, { ...p, razon: 'listado' }]));
+  for (const p of cruce?.reactivar || []) if (!reactivarMap.has(p.id) && !inact.has(p.id)) reactivarMap.set(p.id, { ...p, razon: 'nomina' });
+  const reactivar = [...reactivarMap.values()];
+  const inactivar = [...inact.values()];
+  return { inactivar, reactivar, nuevas: base.nuevas, otroNombre: base.otroNombre, activasAntes: base.activasAntes, proporcion: base.activasAntes ? inactivar.length / base.activasAntes : 0,
+    nomina: cruce && { usable: cruce.usable, evaluadas: cruce.evaluadas, iguales: cruce.iguales, coincidencia: cruce.coincidencia, retiradas: cruce.retirar.length, porNombre: cruce.porNombreHalladas, total: nomina.total, estados: nomina.estados, activosNomina: nomina.estados?.ACTIVO ?? null,
+      activasArea: cruce.activasArea, fueraDeArea: cruce.fueraDeArea, faltanEnCatalogo: cruce.faltanEnCatalogo, repetidas: cruce.repetidas, estadoDe: cruce.estadoDe, areaDe: cruce.areaDe } };
+}

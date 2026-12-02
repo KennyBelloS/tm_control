@@ -7,7 +7,6 @@ import { ultimoEventoDe, fechaMasAntigua } from './respaldoBDDatos';
 import { estadoSemestral } from './respaldoBD';
 import { leerAjustesEfectos } from './efectos';
 import { fiestaDelDia } from './fiestas';
-import { novedadesPendientes } from './novedades';
 
 /** Junta los hechos que cada rol necesita (cada fuente que falle se omite: la campana siempre funciona con lo que haya). */
 export async function reunirHechos({ rol, puedeEditar, hoy, hora }) {
@@ -26,5 +25,5 @@ export async function reunirHechos({ rol, puedeEditar, hoy, hora }) {
   // Invitación festiva: solo si el ambiente festivo está apagado y todavía no se ofreció esta festividad este año
   let fiesta = null;
   try { const f = !leerAjustesEfectos().activo && fiestaDelDia(hoy); if (f) { const clave = `tm_fiesta_inv_${f.id}_${hoy.slice(0, 4)}`; if (!localStorage.getItem(clave)) fiesta = { id: f.id, nombre: f.nombre, emoji: f.emoji, clave }; } } catch { /* sin almacenamiento */ }
-  return { hoy, hora, rol, puedeEditar, eventosApp, bajoRendimiento: bajoRendimiento || [], almacenamiento, devoluciones, respaldo, clasificadores, fiesta, historico, novedades: novedadesPendientes() };
+  return { hoy, hora, rol, puedeEditar, eventosApp, bajoRendimiento: bajoRendimiento || [], almacenamiento, devoluciones, respaldo, clasificadores, fiesta, historico, novedades: null };
 }

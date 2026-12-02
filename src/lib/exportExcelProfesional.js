@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs/dist/exceljs.min.js';
 import { calcularPorcentajeMeta, clasificarEstado } from './calculos';
+import { mesaTexto } from './mesa';
 const VERDE_MARCA = 'FF166534';
 const VERDE_CLARO = 'FFDCFCE7';
 const VERDE_OSCURO_TXT = 'FF0F3D22';
@@ -302,7 +303,7 @@ export async function exportarExcelProfesional({
     for (const r of filas) {
       const pct = calcularPorcentajeMeta(r.rendimiento, metaHora);
       const estado = clasificarEstado(pct);
-      const row = ws.addRow([r.mesa ?? '—', r.colaborador, r.fecha, `${r.hora_inicio}–${r.hora_fin}`, `${r.tiempo_real_horas} h`, r.total_tallos, r.rendimiento, `${pct.toFixed(2)}%`, estado.label]);
+      const row = ws.addRow([mesaTexto(r.mesa), r.colaborador, r.fecha, `${r.hora_inicio}–${r.hora_fin}`, `${r.tiempo_real_horas} h`, r.total_tallos, r.rendimiento, `${pct.toFixed(2)}%`, estado.label]);
       row.getCell(9).fill = {
         type: 'pattern',
         pattern: 'solid',
@@ -430,7 +431,7 @@ export async function exportarRespaldoCompletoExcel({
   for (const r of actual) {
     const pct = calcularPorcentajeMeta(r.rendimiento, metaHora);
     const estado = clasificarEstado(pct);
-    const row = wsAct.addRow([r.mesa ?? '—', r.colaborador, r.fecha, `${r.hora_inicio}–${r.hora_fin}`, r.tiempo_real_horas, r.total_tallos, r.rendimiento, estado.label]);
+    const row = wsAct.addRow([mesaTexto(r.mesa), r.colaborador, r.fecha, `${r.hora_inicio}–${r.hora_fin}`, r.tiempo_real_horas, r.total_tallos, r.rendimiento, estado.label]);
     row.getCell(8).fill = {
       type: 'pattern',
       pattern: 'solid',

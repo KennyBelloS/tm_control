@@ -8,6 +8,7 @@ import { textoHora } from './horario.js';
 export const EVENTOS = [
   { id: 'turno', nombre: 'Turno hora a hora cargado', descripcion: 'Cuando se sube el rendimiento del Turno Actual', icono: 'fa-bolt', ruta: '/rendimientos' },
   { id: 'clasificacion', nombre: 'Clasificación cargada', descripcion: 'Cuando se sube la clasificación del día', icono: 'fa-boxes-stacked', ruta: '/clasificacion' },
+  { id: 'devoluciones', nombre: 'Devoluciones cargadas', descripcion: 'Cuando se sube el Excel de devoluciones', icono: 'fa-rotate-left', ruta: '/devoluciones' },
   { id: 'historico', nombre: 'Histórico cargado', descripcion: 'Cuando se carga el histórico de un día', icono: 'fa-calendar-days', ruta: '/rendimientos' },
   { id: 'resumen_semanal', nombre: 'Resumen semanal listo', descripcion: 'Cuando ya está el último día laboral de la semana', icono: 'fa-file-lines', ruta: '/resumenes' },
   { id: 'resumen_mensual', nombre: 'Resumen mensual listo', descripcion: 'Cuando ya está el último día laboral del mes', icono: 'fa-file-lines', ruta: '/resumenes' }
@@ -64,6 +65,7 @@ export function armarAviso(evento, { fecha, hora } = {}) {
   let titulo, cuerpo, clave;
   if (evento === 'turno') { titulo = 'Turno actual cargado'; cuerpo = h ? `Ya está el rendimiento hora a hora hasta las ${textoHora(h)}.` : 'Ya está el rendimiento hora a hora.'; clave = `turno:${f || ''}:${h || ''}`; }
   else if (evento === 'clasificacion') { titulo = 'Clasificación cargada'; cuerpo = f ? `Ya está la clasificación del ${fechaCorta(f)}${h ? ` hasta las ${textoHora(h)}` : ''}.` : 'Ya está la clasificación.'; clave = `clasificacion:${f || ''}:${h || ''}`; }
+  else if (evento === 'devoluciones') { titulo = 'Devoluciones cargadas'; cuerpo = f ? `Ya están las devoluciones hasta el ${fechaCorta(f)}.` : 'Ya están las devoluciones.'; clave = `devoluciones:${f || ''}`; }
   else if (evento === 'historico') { titulo = 'Histórico cargado'; cuerpo = f ? `Ya está el histórico del ${fechaCorta(f)}.` : 'Ya está el histórico.'; clave = `historico:${f || ''}`; }
   else if (evento === 'resumen_semanal') { const l = f ? lunesDe(f) : null; titulo = 'Resumen semanal listo'; cuerpo = f ? `La semana del ${dia(l)} al ${dia(f)} de ${mesDe(f)} ya tiene todos sus datos.` : 'La semana ya tiene todos sus datos.'; clave = `resumen_semanal:${l || ''}`; }
   else { titulo = 'Resumen mensual listo'; cuerpo = f ? `${mesDe(f)[0].toUpperCase()}${mesDe(f).slice(1)} de ${f.slice(0, 4)} ya tiene todos sus datos.` : 'El mes ya tiene todos sus datos.'; clave = `resumen_mensual:${f ? f.slice(0, 7) : ''}`; }

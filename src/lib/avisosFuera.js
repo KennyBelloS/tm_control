@@ -7,8 +7,10 @@ import { hayConexion } from './conexion';
 
 export const esFestivoISO = iso => !!nombreFestivo(iso);
 
+const recientes = new Map();                     // evita avisar dos veces lo mismo (doble clic, reintento) en pocos segundos; el servidor además lo impide con la clave única
 export async function notificarEvento(evento, { fecha, hora } = {}) {
   try {
+    const k = `${evento}|${fecha || ''}|${hora || ''}`, t = Date.now(); if (t - (recientes.get(k) || 0) < 30000) return false; recientes.set(k, t);
     if (!hayConexion()) return false;
     const { data } = await supabase.auth.getSession(); const token = data?.session?.access_token; if (!token) return false;
     const r = await fetch('/api/notificar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ evento, fecha, hora }) });

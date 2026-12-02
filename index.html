@@ -29,10 +29,11 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="TMControl" />
 
+    <style>html:has(.pre-arranque){background:var(--pre-b,#166534)}.pre-arranque{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 38%,var(--pre-a,#22883F) 0%,var(--pre-b,#166534) 38%,var(--pre-c,#0F3D22) 100%)}</style>
     <title>Torremolinos · TMControl</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="pre-arranque" aria-hidden="true"></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,31 @@
+/* Inicio de sesión: conserva EXACTAMENTE su estilo original (composición, colores, tipografía del sistema).
+   La nueva identidad no entra aquí; este archivo solo neutraliza lo global que lo tocaba. */
+.login-pantalla, .login-pantalla *{ font-family:'Inter Variable','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif !important; }
+.login-pantalla .login-card h1{ font-size:21px; font-weight:800; letter-spacing:.04em !important; color:var(--primary-dark); font-variation-settings:normal; }
+.login-pantalla .login-subtitulo{ letter-spacing:.08em !important; }
+.login-pantalla .login-card label{ font-size:11.5px; font-weight:700; letter-spacing:normal !important; text-transform:none; }
+.login-pantalla .login-card input:not([type=checkbox]):not([type=radio]):not([type=range]){ background:var(--panel) !important; border:none !important; }
+.login-pantalla .login-card input{ min-height:48px; border:none !important; border-radius:14px !important; background:var(--panel); color:var(--text); box-shadow:var(--borde-fino), inset 0 1px 2px rgba(20,28,24,.05); padding:0 12px; font-size:13px; }
+.login-pantalla .login-card input:not([type=checkbox]):not([type=radio]):not([type=range]):focus{ border:none !important; }
+.login-pantalla .login-card input:focus{ box-shadow:0 0 0 1.5px var(--primary-light), var(--anillo) !important; background:var(--panel); }
+.login-pantalla .login-card .btn-primary{ min-height:50px; font-size:15px; border-radius:14px; font-weight:700; letter-spacing:-.005em; color:#fff; background:linear-gradient(180deg, var(--primary-light) -30%, var(--primary) 45%, var(--primary-dark) 140%); box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(14,59,34,.4), 0 6px 14px -6px color-mix(in srgb, var(--primary) 55%, transparent); }
+.login-pantalla .login-card .btn-primary:hover:not(:disabled){ background:linear-gradient(180deg, var(--primary-light) -30%, var(--primary) 45%, var(--primary-dark) 140%); transform:translateY(-1.5px); filter:brightness(1.07); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 4px rgba(14,59,34,.4), 0 14px 22px -8px color-mix(in srgb, var(--primary) 65%, transparent); }
+.login-pantalla .login-card .btn-primary:active:not(:disabled){ transform:translateY(0) scale(.975); filter:brightness(.97); }
+/* Fondo animado (mismos verdes del degradado) */
+.login-pantalla > canvas.login-fondo{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+/* Entrada del formulario y estado de carga del botón (solo movimiento, mismos colores) */
+.login-pantalla .login-card .btn-primary{ position:relative; overflow:hidden; }
+.login-pantalla .login-card .btn-primary:disabled::after{ content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%); transform:translateX(-100%); animation:login-brillo 1.1s ease-in-out infinite; }
+@keyframes login-brillo{ to{ transform:translateX(100%); } }
+.login-pantalla .login-card > *{ animation:login-sube .6s cubic-bezier(.22,1,.36,1) both; }
+.login-pantalla .login-card > :nth-child(2){ animation-delay:.05s } .login-pantalla .login-card > :nth-child(3){ animation-delay:.1s } .login-pantalla .login-card > :nth-child(4){ animation-delay:.14s }
+.login-pantalla .login-card > :nth-child(5){ animation-delay:.18s } .login-pantalla .login-card > :nth-child(6){ animation-delay:.22s } .login-pantalla .login-card > :nth-child(7){ animation-delay:.26s } .login-pantalla .login-card > :nth-child(8){ animation-delay:.3s }
+@keyframes login-sube{ from{ opacity:0; transform:translateY(10px); filter:blur(4px); } to{ opacity:1; transform:none; filter:none; } }
+@media (prefers-reduced-motion:reduce){ .login-pantalla .login-card > *{ animation:none; } .login-pantalla .login-card .btn-primary:disabled::after{ animation:none; } }
+
+.login-pantalla{ font-size:13px; letter-spacing:normal; }
+.login-pantalla > :not(.login-card){ font-size:11.5px; }
+
+/* Escena de la colina (árbol, pasto y persona con cámara) pegada al borde inferior, detrás de la tarjeta */
+.login-pantalla > canvas.login-colina{ position:absolute; left:0; right:0; bottom:0; width:100%; height:clamp(300px, 46vh, 520px); z-index:0; pointer-events:none; }
+@media (max-width:720px){ .login-pantalla > canvas.login-colina{ height:clamp(240px, 36vh, 360px); } }

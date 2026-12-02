@@ -35,11 +35,24 @@ export function fiestaVigente(a = leerAjustesEfectos(), hoy = fechaLocalISO()) {
   return a.modo === 'manual' ? fiestaPorId(a.tema) : fiestaDelDia(hoy);
 }
 
+/** Recuerda los colores de la festividad para que, al recargar, la pantalla de arranque (index.html + /tema-inicial.js) ya salga de ese color
+    y no pase unos segundos en verde. Solo se guarda si el CSS ya los resolvió; sin festividad se borra. */
+function guardarColoresPrearranque(f, a) {
+  try {
+    if (!f) { localStorage.removeItem('tm_fiesta_pre'); return; }
+    const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+    const luz = v('--primary-light'), base = v('--primary'), osc = v('--primary-dark');
+    if (!luz || !base || !osc) return;
+    localStorage.setItem('tm_fiesta_pre', JSON.stringify({ id: f.id, a: `color-mix(in srgb, ${luz} 30%, ${base})`, b: base, c: osc, dia: a.modo === 'manual' ? '*' : fechaLocalISO() }));
+  } catch { /* sin almacenamiento */ }
+}
+
 /** Pone en <html> los atributos que usa el CSS (data-fiesta, data-efectos) y el adorno del logo. */
 export function aplicarAjustesEfectos() {
   const a = leerAjustesEfectos(), f = fiestaVigente(a), h = document.documentElement;
   if (f) { h.dataset.fiesta = f.id; h.style.setProperty('--fiesta-emoji', `"${f.emoji}"`); } else { delete h.dataset.fiesta; h.style.removeProperty('--fiesta-emoji'); }
   h.dataset.efectos = a.efectos;
+  guardarColoresPrearranque(f, a);
   window.dispatchEvent(new CustomEvent('tm-efectos', { detail: { ...a, fiesta: f } }));
   return a;
 }

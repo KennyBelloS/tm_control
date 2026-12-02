@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import PageHeader from '../components/PageHeader';
 const SimulacroAdmin = lazy(() => import('../components/SimulacroAdmin'));
+import ParametrosCurva from '../components/ParametrosCurva';
 import { getConfig, setConfig, getHistorico, getActual, borrarTablaHistorico, borrarTablaActual, getMetaDia, setMetaDia, getDescansosDia, setDescansosDia, quitarDescansosDia } from '../lib/db';
 import { supabaseConfigurado } from '../lib/supabaseClient';
 import { useSesion } from '../lib/useSesion';
@@ -362,6 +363,16 @@ export default function Configuracion() {
             </button>
             {guardado && <span className="alert ok"><i className="fa-solid fa-check"></i> Configuración guardada</span>}
           </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <h2><i className="fa-solid fa-chart-line" style={{ color: 'var(--primary)', marginRight: 8 }}></i>Curva de aprendizaje — rendimiento mínimo por día</h2>
+              <p>Dos tablas: <b>bonchador</b> (Boncheo) y <b>clasificador</b> (Clasificación). Por cada día de experiencia (del 3 al 10), el % mínimo de calidad y los tallos mínimos esperados, que son fijos; el % de rendimiento se calcula solo frente a la meta por hora de cada proceso. Todo se puede cambiar y aplica para todos.</p>
+            </div>
+          </div>
+          <ParametrosCurva metaGeneral={cfg.metaHora} />
         </section>
 
         <section className="panel">

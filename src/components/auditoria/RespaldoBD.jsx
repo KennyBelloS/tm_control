@@ -4,7 +4,7 @@ import { iniciarTarea } from '../../lib/actualizacionApp';
 import { avisar } from '../../lib/avisos';
 import { generarFrase, motivosQueFaltan, TABLAS } from '../../lib/respaldoGlobal';
 import { formatoTamano } from '../../lib/respaldoBD';
-import { crearBackupBD, descargarBlob, leerArchivoBackup, restaurarBackup, registrarEvento, ultimoEventoDe, listarBackupsAutomaticos, descargarBackupAutomatico, borrarBackupsAutomaticos } from '../../lib/respaldoBDDatos';
+import { crearBackupBD, descargarBlob, leerArchivoBackup, restaurarBackup, registrarEvento, ultimoEventoDe, listarBackupsGuardados, descargarBackupAutomatico, borrarBackupsAutomaticos, crearBackupManualNube } from '../../lib/respaldoBDDatos';
 
 const fmt = n => Number(n).toLocaleString('es-CO');
 const fFecha = f => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
@@ -88,37 +88,44 @@ export default function RespaldoBD() {
   const [trabajandoAuto, setTrabajandoAuto] = useState('');
   const entrada = useRef(null);
   const cargar = useCallback(async () => {
-    const [a, u] = await Promise.all([listarBackupsAutomaticos(), ultimoEventoDe(['backup_manual', 'backup_mensual'])]);
+    const [a, u] = await Promise.all([listarBackupsGuardados(), ultimoEventoDe(['backup_manual', 'backup_mensual'])]);
     setAuto({ ...a, cargando: false }); setUltimo(u);
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
   const ultimaAuto = useMemo(() => auto.copias[0] || null, [auto]);
 
+  /** Copia manual: se genera, se guarda en la nube (y aparece en la lista de abajo) y además se descarga al equipo. */
   async function exportar() {
     setExportando(true);
     const liberar = iniciarTarea();
     try {
-      const r = await crearBackupBD({ origen: 'manual' });
+      let r, enNube = true;
+      try { r = await crearBackupManualNube(); }
+      catch (e) {
+        r = await crearBackupBD({ origen: 'manual' }); enNube = false;
+        await registrarEvento('backup_manual', { filas: r.total, bytes: r.bytes }).catch(() => {});
+        avisar(`La copia se descargó, pero no se pudo guardar en la nube: ${e.message || 'error del almacenamiento'}.`, 'error', { tematico: true, titulo: 'La copia no floreció en la nube' });
+      }
       descargarBlob(r.blob, r.nombre);
-      await registrarEvento('backup_manual', { filas: r.total, bytes: r.bytes }).catch(() => {});
-      avisar(`Copia descargada: ${fmt(r.total)} filas · ${formatoTamano(r.bytes)}.`); cargar();
-    } catch (e) { avisar(e.message || 'No se pudo generar la copia.', 'error'); } finally { liberar(); setExportando(false); }
+      if (enNube) avisar(`Copia generada: ${fmt(r.total)} filas · ${formatoTamano(r.bytes)}. Quedó en la lista y se descargó.`);
+      cargar();
+    } catch (e) { avisar(e.message || 'No se pudo generar la copia.', 'error', { tematico: true, titulo: 'La copia no floreció' }); } finally { liberar(); setExportando(false); }
   }
   async function elegirArchivo(ev) {
     const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return;
     const r = await leerArchivoBackup(f); setImp({ nombre: f.name, ...r });
   }
-  async function restaurarAuto(nombre) {
+  async function restaurarAuto(nombre, carpeta) {
     setTrabajandoAuto(nombre);
-    try { const blob = await descargarBackupAutomatico(nombre); const r = await leerArchivoBackup(blob); setImp({ nombre, ...r }); } catch (e) { avisar(e.message || 'No se pudo leer la copia.', 'error'); } finally { setTrabajandoAuto(''); }
+    try { const blob = await descargarBackupAutomatico(nombre, carpeta); const r = await leerArchivoBackup(blob); setImp({ nombre, ...r }); } catch (e) { avisar(e.message || 'No se pudo leer la copia.', 'error'); } finally { setTrabajandoAuto(''); }
   }
-  async function bajarAuto(nombre) {
+  async function bajarAuto(nombre, carpeta) {
     setTrabajandoAuto(nombre);
-    try { descargarBlob(await descargarBackupAutomatico(nombre), `torremolinos_BD_auto_${nombre}`); } catch (e) { avisar(e.message || 'No se pudo descargar.', 'error'); } finally { setTrabajandoAuto(''); }
+    try { descargarBlob(await descargarBackupAutomatico(nombre, carpeta), `torremolinos_BD_${carpeta === 'manual' ? 'manual' : 'auto'}_${nombre}`); } catch (e) { avisar(e.message || 'No se pudo descargar.', 'error'); } finally { setTrabajandoAuto(''); }
   }
-  async function borrarAuto(nombre) {
-    if (!window.confirm(`¿Eliminar la copia automática ${nombre}?`)) return;
-    try { await borrarBackupsAutomaticos([nombre]); await cargar(); avisar('Copia eliminada.'); } catch (e) { avisar(e.message || 'No se pudo eliminar.', 'error'); }
+  async function borrarAuto(nombre, carpeta) {
+    if (!window.confirm(`¿Eliminar la copia ${nombre}?`)) return;
+    try { await borrarBackupsAutomaticos([nombre], carpeta); await cargar(); avisar('Copia eliminada.'); } catch (e) { avisar(e.message || 'No se pudo eliminar.', 'error'); }
   }
 
   return (
@@ -128,26 +135,26 @@ export default function RespaldoBD() {
         <p>Una copia completa de la base en un archivo <b>.tmbackup</b> que se puede <b>importar de nuevo aquí</b> (a diferencia del Excel, que es solo para leer). Cada tabla lleva una huella de verificación: si el archivo se daña o se modifica, no se restaura.</p>
       </div></div>
       <div className="rbd-acciones">
-        <button className="btn-primary" onClick={exportar} disabled={exportando}><i className={`fa-solid ${exportando ? 'fa-spinner fa-spin' : 'fa-download'}`}></i> {exportando ? 'Generando la copia…' : 'Exportar copia ahora'}</button>
+        <button className="btn-primary" onClick={exportar} disabled={exportando}><i className={`fa-solid ${exportando ? 'fa-spinner fa-spin' : 'fa-download'}`}></i> {exportando ? 'Generando la copia…' : 'Generar copia ahora'}</button>
         <button className="btn-secondary" onClick={() => entrada.current?.click()}><i className="fa-solid fa-file-import"></i> Importar copia…</button>
         <input ref={entrada} type="file" accept=".tmbackup,application/gzip,application/json" hidden onChange={elegirArchivo} aria-label="Elegir archivo de copia" />
         {ultimo && <small className="rbd-ultimo"><i className="fa-solid fa-clock-rotate-left"></i> Última copia ({ultimo.accion === 'backup_mensual' ? 'automática' : 'manual'}): {fFecha(ultimo.fecha)}{ultimo.usuario_nombre ? ` · ${ultimo.usuario_nombre}` : ''}</small>}
       </div>
 
       <div className="rbd-auto">
-        <h3><i className="fa-solid fa-calendar-check"></i> Copia automática mensual</h3>
-        <p>Cada mes, <b>la primera vez que un administrador abre la app</b>, se genera sola una copia y se guarda en un almacenamiento privado (no ocupa espacio de la base de datos). Se conservan las últimas 12.</p>
+        <h3><i className="fa-solid fa-calendar-check"></i> Copias guardadas · automática cada 15 días</h3>
+        <p>Cada <b>15 días</b> se genera sola una copia en silencio (no avisa a nadie) y se guarda en un almacenamiento privado que no ocupa espacio de la base de datos; se conservan las últimas 12 automáticas. Las que generas tú con <b>«Generar copia ahora»</b> también quedan aquí y no se borran solas.</p>
         {auto.cargando ? <p className="rbd-nada">Revisando…</p>
           : !auto.ok ? <div className="alert-inline"><i className="fa-solid fa-triangle-exclamation"></i> No se pudo leer el almacenamiento de copias: {auto.mensaje}. Ejecuta la <b>sección 30</b> del archivo <code>migracion_autenticacion.sql</code> en Supabase.</div>
-          : auto.copias.length === 0 ? <p className="rbd-nada">Todavía no hay copias automáticas. Se creará la primera apenas un administrador abra la app este mes.</p>
+          : auto.copias.length === 0 ? <p className="rbd-nada">Todavía no hay copias guardadas. La primera automática se crea sola en cuanto un administrador abra la app, o genera una ahora.</p>
           : (
             <ul className="rbd-lista">
               {auto.copias.map(c => (
-                <li key={c.nombre}><span><b>{c.nombre.replace('.tmbackup', '')}</b>{ultimaAuto?.nombre === c.nombre && <em>más reciente</em>}</span><small>{c.bytes ? formatoTamano(c.bytes) : ''}</small>
+                <li key={`${c.carpeta}/${c.nombre}`}><span><b>{c.nombre.replace('.tmbackup', '')}</b><em className={c.carpeta === 'manual' ? 'rbd-tipo manual' : 'rbd-tipo'}>{c.carpeta === 'manual' ? 'manual' : 'automática'}</em>{ultimaAuto && ultimaAuto.nombre === c.nombre && ultimaAuto.carpeta === c.carpeta && <em>más reciente</em>}</span><small>{c.bytes ? formatoTamano(c.bytes) : ''}</small>
                   <span className="rbd-botones">
-                    <button className="btn-secondary" onClick={() => bajarAuto(c.nombre)} disabled={trabajandoAuto === c.nombre} title="Descargar"><i className="fa-solid fa-download"></i></button>
-                    <button className="btn-secondary" onClick={() => restaurarAuto(c.nombre)} disabled={trabajandoAuto === c.nombre} title="Restaurar esta copia"><i className={`fa-solid ${trabajandoAuto === c.nombre ? 'fa-spinner fa-spin' : 'fa-rotate-left'}`}></i></button>
-                    <button className="btn-secondary" onClick={() => borrarAuto(c.nombre)} title="Eliminar"><i className="fa-solid fa-trash"></i></button>
+                    <button className="btn-secondary" onClick={() => bajarAuto(c.nombre, c.carpeta)} disabled={trabajandoAuto === c.nombre} title="Descargar"><i className="fa-solid fa-download"></i></button>
+                    <button className="btn-secondary" onClick={() => restaurarAuto(c.nombre, c.carpeta)} disabled={trabajandoAuto === c.nombre} title="Restaurar esta copia"><i className={`fa-solid ${trabajandoAuto === c.nombre ? 'fa-spinner fa-spin' : 'fa-rotate-left'}`}></i></button>
+                    <button className="btn-secondary" onClick={() => borrarAuto(c.nombre, c.carpeta)} title="Eliminar"><i className="fa-solid fa-trash"></i></button>
                   </span></li>
               ))}
             </ul>

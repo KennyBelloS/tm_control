@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buscarPersonas } from '../../lib/buscarColaborador';
+import { mesaVisible } from '../../lib/mesa';
 
 const CLAVE = 'tm_colab_recientes';
 export const leerRecientes = () => { try { const v = JSON.parse(localStorage.getItem(CLAVE)); return Array.isArray(v) ? v.slice(0, 6) : []; } catch { return []; } };
@@ -41,7 +42,7 @@ export default function SelectorColab({ personas, elegido, onElegir, enfocar = f
           {resultados.length === 0 && <p className="colab-sin">{texto.trim() ? `No encontré a nadie con “${texto}”.` : 'Escribe un código o un nombre.'}</p>}
           {resultados.map((p, i) => (
             <button key={p.id} role="option" aria-selected={i === activo} className={i === activo ? 'activo' : ''} onMouseEnter={() => setActivo(i)} onClick={() => elegir(p)}>
-              <span className="dev-codigo">{p.codigo ?? p.mesa ?? '—'}</span><strong>{p.nombre}</strong>{p.esClasificador && <em className="colab-tag-clasif">Clasificador</em>}{p.rol && <em>{p.rol}</em>}
+              <span className="dev-codigo">{p.codigo ?? mesaVisible(p.mesa) ?? '—'}</span><strong>{p.nombre}</strong>{p.esClasificador && <em className="colab-tag-clasif">Clasificador</em>}{p.rol && <em>{p.rol}</em>}
             </button>
           ))}
         </div>

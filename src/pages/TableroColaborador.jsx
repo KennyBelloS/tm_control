@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import { EstadoVacio, BloqueCargando } from '../components/Estados';
@@ -19,12 +19,19 @@ import HoyQuienBaja from '../components/HoyQuienBaja';
 import { fechaLocalISO } from '../lib/clasificacionCalculos';
 import { avisar } from '../lib/avisos';
 import { celebrarUnaVez } from '../lib/confeti';
+import { mesaVisible } from '../lib/mesa';
+import { puedeEditar } from '../lib/roles';
+import { useSesion } from '../lib/useSesion';
+const CredencialQR = lazy(() => import('../components/colaborador/CredencialQR'));
+const CurvaAprendizaje = lazy(() => import('../components/colaborador/CurvaAprendizaje'));
 
 const leer = (clave, defecto) => { try { const v = JSON.parse(localStorage.getItem(clave)); return v ?? defecto; } catch { return defecto; } };
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 
 export default function TableroColaborador() {
   const [params, setParams] = useSearchParams();
+  const { sesion } = useSesion();
+  const [qrAbierto, setQrAbierto] = useState(false), [qrModo, setQrModo] = useState('persona');
   const [personas, setPersonas] = useState([]);
   const [ref, setRef] = useState('');
   const [tipo, setTipo] = useState(() => (leer('tm_colab_tipo', 'mes') in TIPOS_PERIODO ? leer('tm_colab_tipo', 'mes') : 'mes'));
@@ -40,6 +47,7 @@ export default function TableroColaborador() {
   const [sugeridos, setSugeridos] = useState([]);
 
   const idParam = Number(params.get('id')) || null;
+  const vista = params.get('vista') === 'curva' ? 'curva' : 'tablero';
   const persona = useMemo(() => (idParam ? personas.find(p => p.id === idParam) || null : null), [personas, idParam]);
 
   // lista de personas y fecha de referencia (el último día con datos de boncheo)
@@ -78,7 +86,8 @@ export default function TableroColaborador() {
   }, [persona, ref, tipo]);
   useEffect(() => { setT(null); cargar(); }, [cargar]);
 
-  const elegir = p => { guardarReciente(p); setParams({ id: String(p.id) }, { replace: false }); };
+  const elegir = p => { guardarReciente(p); setParams(vista === 'curva' ? { id: String(p.id), vista: 'curva' } : { id: String(p.id) }, { replace: false }); };
+  const cambiarVista = v => { const n = {}; if (idParam) n.id = String(idParam); if (v === 'curva') n.vista = 'curva'; setParams(n, { replace: false }); };
   const dia = t?.dias.find(d => d.fecha === diaSel) || null;
   const razonesLista = t ? Object.entries(t.resumen.razones).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ etq: t.devolucion.razonesNombre[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()), valores: [v] })) : [];
   const recientes = leerRecientes();
@@ -86,6 +95,8 @@ export default function TableroColaborador() {
   return (
     <>
       <PageHeader title="Tablero Integrado del Colaborador" subtitle="TIC · productividad, calidad y presentismo de una persona, juntas en un solo lugar">
+        {puedeEditar(sesion) && <button type="button" className="btn-secondary" onClick={() => { setQrModo('persona'); setQrAbierto(true); }}><i className="fa-solid fa-qrcode"></i> Credencial QR</button>}
+        {puedeEditar(sesion) && <button type="button" className="btn-secondary" onClick={() => { setQrModo('puesto'); setQrAbierto(true); }}><i className="fa-solid fa-users"></i> QR general</button>}
         {persona && t?.devolucion.enModulo && <Link className="btn-secondary" to={`/devoluciones?buscar=${encodeURIComponent(t.devolucion.codigoDev ?? persona.nombre)}`}><i className="fa-solid fa-rotate-left"></i> Sus devoluciones</Link>}
       </PageHeader>
       <div className="page colab-pagina">
@@ -97,6 +108,12 @@ export default function TableroColaborador() {
           </div>
           <div className="tic-claves" aria-hidden="true"><span>Rendimiento</span><span>Devoluciones</span><span>Presentismo</span><span>Equipo</span></div>
         </section>
+        <nav className="tic-vistas" role="tablist" aria-label="Submódulos del TIC">
+          <button type="button" role="tab" aria-selected={vista === 'tablero'} className={vista === 'tablero' ? 'activo' : ''} onClick={() => cambiarVista('tablero')}><i className="fa-solid fa-id-card-clip"></i> Tablero</button>
+          <button type="button" role="tab" aria-selected={vista === 'curva'} className={vista === 'curva' ? 'activo' : ''} onClick={() => cambiarVista('curva')}><i className="fa-solid fa-chart-line"></i> Curva de aprendizaje</button>
+        </nav>
+        {vista === 'curva' && <Suspense fallback={<BloqueCargando alto={320} etiqueta="Abriendo la curva…" />}><CurvaAprendizaje personas={personas} persona={persona} onElegir={elegir} sesion={sesion} /></Suspense>}
+        {vista === 'tablero' && <>
         <div className="colab-barra">
           <SelectorColab personas={personas} elegido={persona} onElegir={elegir} enfocar={!idParam} />
           <div className="fuente-toggle" role="tablist" aria-label="Período">
@@ -130,7 +147,7 @@ export default function TableroColaborador() {
                 <div className="colab-id-info">
                   <h2>{persona.nombre}</h2>
                   <div className="colab-chips">
-                    <span className="dev-codigo codigo-copiable" title="Clic para copiar el código" data-copiar={persona.codigo ?? persona.mesa ?? ''}>Código {persona.codigo ?? persona.mesa ?? '—'}</span>
+                    <span className="dev-codigo codigo-copiable" title="Clic para copiar el código" data-copiar={persona.codigo ?? mesaVisible(persona.mesa) ?? ''}>Código {persona.codigo ?? mesaVisible(persona.mesa) ?? '—'}</span>
                     {persona.rol && <span className="colab-chip"><i className="fa-solid fa-user-tag"></i> {persona.rol}</span>}
                     {t.clasificador && <span className="colab-chip colab-chip-clasif" title="Cada día toma la asistencia, el rendimiento y las devoluciones del bonchador que tiene asignado"><i className="fa-solid fa-people-arrows"></i> Clasificador · {t.clasificador.dias} día{t.clasificador.dias === 1 ? '' : 's'} con {t.clasificador.bonchadores.length} bonchador{t.clasificador.bonchadores.length === 1 ? '' : 'es'}</span>}
                     {t.asignacion ? <Link className="colab-chip colab-chip-enlace" to="/lineas" title={`Asignación del ${t.asignacion.fecha.slice(8)}/${t.asignacion.fecha.slice(5, 7)}`}><i className="fa-solid fa-people-group"></i> {t.asignacion.formadora}{t.asignacion.linea ? ` · ${t.asignacion.linea}` : ''}</Link> : <span className="colab-chip colab-chip-gris">Sin formadora asignada</span>}
@@ -167,7 +184,9 @@ export default function TableroColaborador() {
             </div>
           </div>
         )}
+        </>}
       </div>
+      {qrAbierto && <Suspense fallback={null}><CredencialQR personas={personas} inicial={persona} modoInicial={qrModo} tablero={t && persona && t.persona?.id === persona.id ? t : null} onCerrar={() => setQrAbierto(false)} /></Suspense>}
     </>
   );
 }

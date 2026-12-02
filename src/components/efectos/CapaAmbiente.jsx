@@ -25,7 +25,7 @@ export default function CapaAmbiente() {
     const sprites = new Map();
     const emojis = fiesta?.particulas || null;
     const sube = fiesta?.id === 'san_valentin' || fiesta?.id === 'ano_nuevo';        // corazones y chispas suben; lo demás cae
-    const colorConfeti = fiesta?.confeti || ['#34A35A', '#C9932B', '#A91D3A', '#FFFFFF'];
+    const colorConfeti = fiesta?.confeti || ['#2F9E4F', '#C9932B', '#A91D3A', '#FFFFFF'];
 
     const sprite = e => {
       if (sprites.has(e)) return sprites.get(e);
@@ -38,7 +38,7 @@ export default function CapaAmbiente() {
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const objetivo = () => Math.round(clamp((W * H) / (alto ? 52000 : 115000), alto ? 14 : 7, alto ? 40 : 15)) * (W < 700 ? 0.6 : 1);
+    const objetivo = () => Math.round(clamp((W * H) / (alto ? 62000 : 130000), alto ? 10 : 6, alto ? 26 : 11)) * (W < 700 ? 0.6 : 1);
     const nueva = inicial => {
       const z = rand(0.45, 1.25);
       return {
@@ -80,11 +80,13 @@ export default function CapaAmbiente() {
     const cuadro = t => {
       if (!vivo) return;
       raf = requestAnimationFrame(cuadro);
+      if (ultimo && t - ultimo < 30) return;                      // ~30 cuadros por segundo: se ve igual de suave y cuesta la mitad
+      if (document.documentElement.dataset.entrando) { ultimo = 0; return; }   // mientras entra la pantalla, todo el cuadro es para la entrada
       const dt = Math.min(0.05, (t - (ultimo || t)) / 1000); ultimo = t;
       if (document.hidden) return;
       // si el equipo va justo, se reducen las partículas (una sola vez por tramo)
       frames++; acum += dt;
-      if (frames >= 90) { if (acum / frames > 0.026 && parts.length > 6 && lentos < 3) { parts.length = Math.round(parts.length * 0.65); lentos++; } frames = 0; acum = 0; }
+      if (frames >= 90) { if (acum / frames > 0.045 && parts.length > 6 && lentos < 3) { parts.length = Math.round(parts.length * 0.65); lentos++; } frames = 0; acum = 0; }
       ctx.clearRect(0, 0, W, H);
       for (const p of parts) {
         p.fase += dt * (0.7 + p.z * 0.5); p.giro += p.vg * dt;
@@ -128,10 +130,11 @@ export default function CapaAmbiente() {
     const alMover = e => { tx = e.clientX; ty = e.clientY; el.style.opacity = '1'; };
     const alSalir = () => { el.style.opacity = '0'; };
     let previo = 0;
-    const bucle = t => { if (!vivo) return; const dt = Math.min(0.12, (t - (previo || t)) / 1000); previo = t; const k = 1 - Math.exp(-dt / 0.09); x += (tx - x) * k; y += (ty - y) * k; el.style.transform = `translate3d(${x - 190}px, ${y - 190}px, 0)`; raf = requestAnimationFrame(bucle); };
-    raf = requestAnimationFrame(bucle);
+    const bucle = t => { if (!vivo) return; const dt = Math.min(0.12, (t - (previo || t)) / 1000); previo = t; const k = 1 - Math.exp(-dt / 0.09); x += (tx - x) * k; y += (ty - y) * k; el.style.transform = `translate3d(${x - 190}px, ${y - 190}px, 0)`; if (Math.abs(tx - x) < .4 && Math.abs(ty - y) < .4) { raf = 0; previo = 0; return; } raf = requestAnimationFrame(bucle); };
+    const despertar = () => { if (!raf) raf = requestAnimationFrame(bucle); };
+    window.addEventListener('pointermove', despertar, { passive: true });
     window.addEventListener('pointermove', alMover, { passive: true }); document.addEventListener('pointerleave', alSalir);
-    return () => { vivo = false; cancelAnimationFrame(raf); window.removeEventListener('pointermove', alMover); document.removeEventListener('pointerleave', alSalir); };
+    return () => { vivo = false; cancelAnimationFrame(raf); window.removeEventListener('pointermove', alMover); window.removeEventListener('pointermove', despertar); document.removeEventListener('pointerleave', alSalir); };
   }, [nivel]);
 
   if (nivel === 'apagado') return null;

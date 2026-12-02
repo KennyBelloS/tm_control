@@ -4,5 +4,5 @@ import { useEfectos, abrirPanelEfectos } from '../../lib/efectos';
 export default function FiestaChip() {
   const { fiesta } = useEfectos();
   if (!fiesta) return null;
-  return <button className="fiesta-chip" onClick={abrirPanelEfectos} title="Efectos y festividades"><span>{fiesta.emoji}</span><b>{fiesta.saludo}</b></button>;
+  return <button className="fiesta-chip" onClick={abrirPanelEfectos} title="Efectos y festividades"><span className="emoji-real" role="img" aria-label={fiesta.nombre}>{fiesta.emoji}</span><b>{fiesta.saludo}</b></button>;
 }

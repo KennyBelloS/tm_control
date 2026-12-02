@@ -18,15 +18,16 @@ export default function NotificationBell() {
   const n = useNotificaciones();
   const [abierto, setAbierto] = useState(false);
   const [menuSilencio, setMenuSilencio] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);                              // «¿Eliminar todas?»: pide confirmación antes de borrar
   const ref = useRef(null);
   const [abiertos, setAbiertos] = useState(() => new Set());                     // avisos abiertos (completos) ahora mismo
   const ir = useNavigate();
   const { cambiar } = useEfectos();
   useEffect(() => {
-    const fuera = e => { if (ref.current && !ref.current.contains(e.target)) { setAbierto(false); setMenuSilencio(false); setAbiertos(new Set()); n.soltar(); } };
+    const fuera = e => { if (ref.current && !ref.current.contains(e.target)) { setAbierto(false); setMenuSilencio(false); setConfirmar(false); setAbiertos(new Set()); n.soltar(); } };
     document.addEventListener('mousedown', fuera); return () => document.removeEventListener('mousedown', fuera);
   }, []);
-  const abrirCerrar = () => { setAbierto(o => !o); setMenuSilencio(false); if (!abierto) n.marcarVistas(); else { setAbiertos(new Set()); n.soltar(); } };
+  const abrirCerrar = () => { setConfirmar(false); setAbierto(o => !o); setMenuSilencio(false); if (!abierto) n.marcarVistas(); else { setAbiertos(new Set()); n.soltar(); } };
   const alternar = x => { setAbiertos(a => { const c = new Set(a); if (c.has(x.id)) c.delete(x.id); else { c.add(x.id); n.leer(x); } return c; }); };
   const accion = x => {
     if (x.accion.tipo === 'activar_fiesta') {                                  // la invitación festiva: se activa desde aquí y no se vuelve a ofrecer este año
@@ -61,6 +62,14 @@ export default function NotificationBell() {
               </div>
             </div>
           </div>
+          <div className="nt-barra">
+            <button type="button" className="nt-bt" onClick={() => n.leerTodas()} disabled={n.lista.length === 0 || n.filtro === 'leidas'}><i className="fa-solid fa-check"></i> Marcar todas como leídas</button>
+            <button type="button" className="nt-bt nt-bt-peligro" onClick={() => setConfirmar(true)} disabled={n.totalN === 0}><i className="fa-solid fa-trash-can"></i> Eliminar todas</button>
+          </div>
+          {confirmar && <div className="nt-confirma" role="alertdialog" aria-labelledby="nt-conf-t" aria-describedby="nt-conf-d">
+            <div><b id="nt-conf-t">¿Eliminar las {n.totalN} notificaciones?</b><p id="nt-conf-d">Se quitan de la campana, leídas o no. Esto no se puede deshacer; si pasa algo nuevo, volverás a recibir su aviso.</p></div>
+            <div className="nt-confirma-bt"><button type="button" className="nt-bt" autoFocus onClick={() => setConfirmar(false)}>Cancelar</button><button type="button" className="nt-bt nt-bt-peligro-lleno" onClick={() => { n.eliminarTodas(); setConfirmar(false); }}>Sí, eliminar todas</button></div>
+          </div>}
           {n.noMolestarHasta && <div className="nt-silencio-aviso"><i className="fa-solid fa-moon"></i> No molestar activo hasta las {hora(n.noMolestarHasta)} <button onClick={() => n.noMolestar(null)}>Quitar</button></div>}
           <div className="nt-filtros" role="tablist">{FILTROS.map(([k, t]) => <button key={k} role="tab" aria-selected={n.filtro === k} className={n.filtro === k ? 'activo' : ''} onClick={() => n.cambiarFiltro(k)}>{t}</button>)}</div>
           <div className="nt-lista">

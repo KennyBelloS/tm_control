@@ -32,7 +32,7 @@ export function sanearCeldaExcel(valor) {
 
 export const LIMITE_ARCHIVO_MB = 8;
 export const LIMITE_FILAS = 20000;
-const EXTENSIONES_EXCEL = ['.xls', '.xlsx'];
+const EXTENSIONES_EXCEL = ['.xls', '.xlsx', '.xlsm'];
 
 /**
  * Valida un archivo ANTES de leerlo: que exista, que no sea enorme, que la extensión sea de Excel y que su contenido
@@ -42,7 +42,7 @@ const EXTENSIONES_EXCEL = ['.xls', '.xlsx'];
 export async function validarArchivoExcel(file, { maxMB = LIMITE_ARCHIVO_MB } = {}) {
   if (!file) throw new Error('No se eligió ningún archivo.');
   const nombre = String(file.name || '').toLowerCase();
-  if (!EXTENSIONES_EXCEL.some(e => nombre.endsWith(e))) throw new Error('El archivo debe ser un Excel (.xls o .xlsx).');
+  if (!EXTENSIONES_EXCEL.some(e => nombre.endsWith(e))) throw new Error('El archivo debe ser un Excel (.xls, .xlsx o .xlsm).');
   if (file.size === 0) throw new Error('El archivo está vacío.');
   if (file.size > maxMB * 1024 * 1024) throw new Error(`El archivo pesa demasiado (máximo ${maxMB} MB).`);
   const cabeza = new Uint8Array(await file.slice(0, 8).arrayBuffer());

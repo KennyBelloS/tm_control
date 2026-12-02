@@ -9,5 +9,6 @@ for (const f of FIESTAS) {
   // tema oscuro: acentos más claros para que se lean sobre fondo oscuro
   css += `html[data-tema="oscuro"][data-fiesta="${f.id}"]{ --primary:color-mix(in srgb, ${c.primary} 78%, #fff); --primary-light:color-mix(in srgb, ${c['primary-light']} 88%, #fff); --primary-soft:color-mix(in srgb, ${c.primary} 18%, #0B120E); --fiesta-brillo:${c['primary-light']}; }\n`;
 }
+css += '\n/* Festividad activa: los 4 verdes de marca siguen la paleta de la fiesta (solo mientras esté activa) */\nhtml[data-fiesta]{ --m-profundo:var(--primary-dark); --m-verde:var(--primary); --m-vivo:var(--primary-light); --m-comp:var(--accent); }\n';
 fs.writeFileSync(new URL('../styles/fiestas.generated.css', import.meta.url), css);
 console.log('fiestas.generated.css:', FIESTAS.length, 'paletas');

@@ -1,0 +1,35 @@
+/* Cambiar persona de un registro del Histórico (v1.43.4). Solo colores de la paleta. */
+.cph-fondo{ position:fixed; inset:0; z-index:1400; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(15,61,34,.45); }
+.cph-panel{ width:min(520px,100%); max-height:calc(100dvh - 32px); overflow:auto; display:flex; flex-direction:column; gap:12px; padding:20px; border-radius:18px; background:#fff; box-shadow:0 24px 60px -20px rgba(15,61,34,.5); }
+.cph-panel header{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.cph-panel h3{ margin:0 0 4px; font-size:18px; color:var(--primary-dark,#0F3D22); } .cph-panel h3 i{ color:var(--gold,#C9932B); margin-right:8px; }
+.cph-panel p{ margin:0; font-size:13px; color:var(--text-soft,#4b5563); line-height:1.45; }
+.cph-x{ width:34px; height:34px; border-radius:10px; background:var(--papel,#F5F4EF); flex:none; }
+.cph-buscar{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border,#d9d7cc); font-size:16px; }
+.cph-lista{ list-style:none; margin:0; padding:0; max-height:220px; overflow:auto; border:1px solid var(--border,#d9d7cc); border-radius:12px; }
+.cph-lista li + li{ border-top:1px solid var(--border,#ecebe4); }
+.cph-lista button{ width:100%; display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:10px 12px; text-align:left; background:transparent; font-size:14px; }
+.cph-lista button small{ color:var(--gray,#6b7280); font-size:12px; white-space:nowrap; }
+.cph-lista button:hover{ background:var(--papel,#F5F4EF); }
+.cph-lista button.sel{ background:color-mix(in srgb,var(--primary,#166534) 12%,#fff); box-shadow:inset 3px 0 0 var(--primary,#166534); font-weight:700; }
+.cph-vacio{ padding:14px; text-align:center; color:var(--gray,#6b7280); font-size:13px; }
+.cph-opciones, .cph-opciones label{ font-family:var(--f-body,inherit); }
+.cph-opciones{ border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:13.5px; }
+.cph-opciones label{ display:flex; align-items:center; gap:8px; cursor:pointer; } .cph-unir{ color:var(--text-soft,#4b5563); font-size:12.5px !important; }
+.cph-error{ padding:10px 12px; border-radius:10px; background:color-mix(in srgb,var(--vino,#A91D3A) 10%,#fff); color:var(--vino,#A91D3A) !important; font-weight:600; }
+.cph-panel footer{ display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+@media (max-width:520px){ .cph-fondo{ align-items:flex-end; padding:0; } .cph-panel{ border-radius:18px 18px 0 0; } }
+
+/* En la fila en edición, el nombre se vuelve un botón para cambiar la persona */
+.cph-chip{ display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:6px 10px; border:1.5px dashed var(--primary); border-radius:10px; background:var(--primary-soft,#ecf6ee); color:inherit; font:inherit; cursor:pointer; text-align:left; }
+.cph-chip span{ overflow:hidden; text-overflow:ellipsis; }
+.cph-chip i{ color:var(--primary); }
+.cph-chip em{ font-style:normal; font-size:.72rem; font-weight:700; color:var(--primary); white-space:nowrap; }
+.cph-chip:hover,.cph-chip:focus-visible{ background:var(--primary); color:#fff; } .cph-chip:hover i,.cph-chip:hover em,.cph-chip:focus-visible i,.cph-chip:focus-visible em{ color:#fff; }
+/* el nombre siempre se ve completo: el botón crece hacia abajo y la etiqueta «Cambiar persona» va debajo */
+.cph-chip{ display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; row-gap:2px; width:100%; min-width:150px; }
+.cph-chip span{ grid-column:1; overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; font-weight:600; }
+.cph-chip i{ grid-column:2; grid-row:1 / span 2; }
+.cph-chip em{ grid-column:1; }
+.cph-chip{ height:auto !important; min-height:0 !important; line-height:1.25; padding:7px 10px; align-items:start; }
+.cph-chip i{ align-self:center; }

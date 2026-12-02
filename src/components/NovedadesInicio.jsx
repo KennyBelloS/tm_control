@@ -17,7 +17,7 @@ const limpio = t => String(t || '').replace(/\*\*|`|\*/g, '');
 /** Las novedades de la versión, a la vista en el inicio: un carrusel animado que cambia solo (o con las flechas). A los 2 días de la versión se retira sola. */
 export default function NovedadesInicio() {
   const pendiente = !!novedadesPendientes(), items = ULTIMA?.items || [];
-  const [abierta, setAbierta] = useState(() => { try { const v = localStorage.getItem(CLAVE); return v === null ? true : v === '1'; } catch { return true; } });
+  const [abierta, setAbierta] = useState(() => { try { const v = localStorage.getItem(CLAVE); return v === null ? false : v === '1'; } catch { return false; } });
   const [i, setI] = useState(0), [pausa, setPausa] = useState(false), [quitada, setQuitada] = useState(() => novedadesQuitadas() === ULTIMA?.version);
   useEffect(() => { const f = () => setQuitada(novedadesQuitadas() === ULTIMA?.version); window.addEventListener('tm-nvi-cambio', f); return () => window.removeEventListener('tm-nvi-cambio', f); }, []);
   const quitar = () => { try { localStorage.setItem(QUITADA, ULTIMA.version); } catch { /* sin almacenamiento */ } setQuitada(true); avisar('Novedades quitadas del inicio. Las vuelves a ver en Cómo se usa → Novedades.'); };

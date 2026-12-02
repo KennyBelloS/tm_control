@@ -47,7 +47,7 @@ export default function TopCausas({ datos, razones, periodos, diaSinCargar, modo
         </div>
       </header>
       {sinDato ? <p className="dev-vacio-mini">Ese día todavía no tiene devoluciones cargadas.</p>
-        : causas.length === 0 ? <p className="dev-vacio-mini">Sin devoluciones en este período 🎉</p>
+        : causas.length === 0 ? <p className="dev-vacio-mini">Sin devoluciones en este período</p>
         : (
           <div className="dev-topcausas-lista">
             {causas.map(c => (

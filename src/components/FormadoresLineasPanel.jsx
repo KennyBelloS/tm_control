@@ -8,12 +8,12 @@ import { FiltroDevoluciones } from './devoluciones/PiezasDevLineas';
 import { periodos as periodosDev, devolucionesPorFormadora } from '../lib/devolucionesCalculos';
 import { fechaLocalISO } from '../lib/clasificacionCalculos';
 import { EstadoVacio } from './Estados';
+import { medallaDe, Corona, Medalla } from '../identidad/Marcas';
 
 const fmt = n => (n ?? 0).toLocaleString('es-CO');
 const flecha = n => (n > 0 ? `▲ +${fmt(n)}` : n < 0 ? `▼ −${fmt(Math.abs(n))}` : '＝ igual');
 const nombresLineas = nums => nums.map(etiquetaCortaLinea).join(' + ');
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
-const MEDALLAS = ['🥇', '🥈', '🥉'];
 
 /**
  * Rendimiento por formadora o por línea, en dos fuentes (hora a hora = Turno Actual, por día = Histórico).
@@ -143,7 +143,7 @@ export default function FormadoresLineasPanel({ metaHora = 470 }) {
 
       {lider ? (
         <div className="fl2-lider">
-          <span className="fl2-lider-corona" aria-hidden="true">👑</span>
+          <span className="fl2-lider-corona" aria-hidden="true"><Corona size={30} /></span>
           <div className="fl2-lider-texto">
             <small>Lidera la clasificación</small>
             <strong>{lider.nombre}</strong>
@@ -153,7 +153,7 @@ export default function FormadoresLineasPanel({ metaHora = 470 }) {
           {topRend && <div className="fl2-lider-dato fl2-lider-rend"><b>{topRend.nombre}</b><span>mejor rendimiento de boncheo ({topRend.rendPromedio.toLocaleString('es-CO', { minimumFractionDigits: 1 })}/h)</span></div>}
         </div>
       ) : grupos.length > 0 && (
-        <div className="fl2-lider fl2-lider-sinclasif"><span className="fl2-lider-corona" aria-hidden="true">🏅</span>
+        <div className="fl2-lider fl2-lider-sinclasif"><span className="fl2-lider-corona" aria-hidden="true"><Medalla n={1} size={30} /></span>
           <div className="fl2-lider-texto"><small>Mejor rendimiento de boncheo</small><strong>{topRend.nombre}</strong></div>
           <div className="fl2-lider-dato"><b>{topRend.rendPromedio.toLocaleString('es-CO', { minimumFractionDigits: 1 })}</b><span>tallos/hora</span></div>
         </div>
@@ -171,10 +171,10 @@ export default function FormadoresLineasPanel({ metaHora = 470 }) {
           return (
             <div key={g.id} className={`fl2-card ${esLider ? 'fl2-card-lider' : ''} ${abiertoAhora ? 'fl2-abierta' : ''}`} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
               <button className="fl2-cab" onClick={() => setAbierto(abiertoAhora ? null : claveAbierto(g))}>
-                <span className="fl2-puesto">{i < 3 && orden === 'clasif' && g.clasif?.disponible ? MEDALLAS[i] : `#${i + 1}`}</span>
+                <span className="fl2-puesto">{i < 3 && orden === 'clasif' && g.clasif?.disponible ? medallaDe(i, 26) : `#${i + 1}`}</span>
                 <span className={`fl2-avatar ${cumple ? 'fl2-avatar-ok' : 'fl2-avatar-mal'}`}>{iniciales(g.nombre)}</span>
                 <span className="fl2-titulo">
-                  <strong>{g.nombre}{esLider && <i className="fl2-corona-mini" title="Lidera la clasificación"> 👑</i>}</strong>
+                  <strong>{g.nombre}{esLider && <i className="fl2-corona-mini" title="Lidera la clasificación"><Corona size={14} /></i>}</strong>
                   <small>{g.operarios.length} colaboradores{g.clasif?.disponible ? ` · ${nombresLineas(g.clasif.lineas)}` : ''}</small>
                 </span>
                 <span className="fl2-barras">

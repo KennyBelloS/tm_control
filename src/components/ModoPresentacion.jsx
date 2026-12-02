@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './presentacion.css';
-import logo from '../assets/logo-icon.png';
+import logo from '../assets/logo-tm.svg';
 import Top3Podium from './Top3Podium';
 import CarruselLista from './CarruselLista';
 import AnilloProgreso from './AnilloProgreso';
@@ -22,7 +22,7 @@ import { etiquetaHora, nombreLineaClasificacion, etiquetaCortaLinea, LINEA_SUPPO
 import { getComparacionClasificacion } from '../lib/clasificacion';
 import { getContextoLineas } from '../lib/lineas';
 import { useRealtimeRefresco } from '../lib/useRealtimeRefresco';
-import { entrarPantallaCompleta, salirPantallaCompleta, enPantallaCompleta } from '../lib/pantallaCompleta';
+import { entrarPantallaCompleta, salirPantallaCompleta, enPantallaCompleta, bloquearHorizontal, liberarOrientacion } from '../lib/pantallaCompleta';
 
 // Cuánto dura cada vista: el hora a hora y los históricos 10 minutos; todo lo demás 5.
 const MINUTOS_POR_VISTA = { podio: 5, hora: 10, lineas: 5, formadoras: 5, 'hist-dia': 10, 'hist-semana': 10, 'hist-mes': 10, 'dev-dia': 5, 'dev-semana': 5, 'dev-mes': 5 };
@@ -376,20 +376,20 @@ function SlideFormadoras({ datos, metaHora, porPagina }) {
 }
 
 /* ---------- Escala el lienzo para llenar la pantalla, sin importar su tamaño ni el zoom del navegador ---------- */
-function useEscalaLienzo(tamano) {
+function useEscalaLienzo(tamano, girada = false) {
   const ancho = LIENZO_ANCHO / tamano, alto = LIENZO_ALTO / tamano;
   const [m, setM] = useState({ escala: 1, x: 0, y: 0, vertical: false });
   useLayoutEffect(() => {
     const calcular = () => {
-      const w = window.innerWidth, h = window.innerHeight;
+      const w = girada ? window.innerHeight : window.innerWidth, h = girada ? window.innerWidth : window.innerHeight;   // girada: la vista se gira 90°, así que los lados se intercambian
       const escala = Math.min(w / ancho, h / alto);
-      setM({ escala, x: (w - ancho * escala) / 2, y: (h - alto * escala) / 2, vertical: w / h < 0.9 });
+      setM({ escala, x: (w - ancho * escala) / 2, y: (h - alto * escala) / 2, vertical: !girada && w / h < 0.9 });
     };
     calcular();
     window.addEventListener('resize', calcular);
     document.addEventListener('fullscreenchange', calcular);
     return () => { window.removeEventListener('resize', calcular); document.removeEventListener('fullscreenchange', calcular); };
-  }, [ancho, alto]);
+  }, [ancho, alto, girada]);
   return { ...m, ancho, alto };
 }
 
@@ -464,10 +464,12 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
   const [formadorasDatos, setFormadorasDatos] = useState(null);
   const [clasif, setClasif] = useState(null);
   const [completa, setCompleta] = useState(enPantallaCompleta());
+  const [horizontal, setHorizontal] = useState(false);   // bloqueo real de orientación (Android)
+  const [girada, setGirada] = useState(false);           // respaldo: gira la vista 90° si el equipo no deja bloquear (iPhone)
   const rankingConPromedio = useMemo(() => ranking.map(p => ({ ...p, promedioRend: p.promedioRend ?? p.rendimiento })), [ranking]);
   const [tamano, setTamano] = useState(leerTamano);
   const [avisoTamano, setAvisoTamano] = useState(false);
-  const lienzo = useEscalaLienzo(tamano);
+  const lienzo = useEscalaLienzo(tamano, girada);
   function cambiarTamano(delta) {
     setTamano(actual => {
       const i = PASOS_TAMANO.indexOf(actual);
@@ -491,7 +493,13 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
     return () => window.removeEventListener('keydown', tecla);
   }, []);
 
-  useEffect(() => { entrarPantallaCompleta(); }, []);
+  useEffect(() => { entrarPantallaCompleta(); return () => { liberarOrientacion(); }; }, []);
+  // En celulares en vertical, al presentar se intenta poner horizontal solo; si no se puede, queda el botón para girar la vista.
+  useEffect(() => {
+    if (typeof matchMedia !== 'function' || !matchMedia('(pointer:coarse)').matches || !matchMedia('(orientation:portrait)').matches) return;
+    const t = setTimeout(async () => { if (await bloquearHorizontal() === 'bloqueada') setHorizontal(true); }, 350);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {                                       // está en pantalla: se recuerda (para retomarla tras una recarga) y NADA la reinicia
     marcarPresentacion(true); const t = setInterval(latido, 30000);
     return () => { clearInterval(t); presentacionSinPantalla(); };
@@ -616,10 +624,15 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
   }, [slides.length, fiesta]);                                  // eslint-disable-line react-hooks/exhaustive-deps
 
   const fondoOscuro = estilo === 'oscuro' && slideActual.id === 'podio';
+  async function alternarHorizontal() {
+    if (horizontal || girada) { liberarOrientacion(); setHorizontal(false); setGirada(false); return; }
+    entrarPantallaCompleta();
+    if (await bloquearHorizontal() === 'bloqueada') setHorizontal(true); else setGirada(true);
+  }
   function alternarPantallaCompleta() { if (enPantallaCompleta()) salirPantallaCompleta(); else entrarPantallaCompleta(); }
 
   return (
-    <div className={`presentacion-overlay ${fondoOscuro ? 'presentacion-tema-oscuro' : ''}`}>
+    <div className={`presentacion-overlay ${fondoOscuro ? 'presentacion-tema-oscuro' : ''}${girada ? ' pres-girada' : ''}`}>
       <div className="pres-lienzo" style={{ width: lienzo.ancho, height: lienzo.alto, '--pres-alto': `${lienzo.alto}px`, transform: `translate(${lienzo.x}px, ${lienzo.y}px) scale(${lienzo.escala})` }}>
         <header className="presentacion-marca">
           <div className="presentacion-marca-id">
@@ -647,6 +660,9 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
             </button>
             <button className="presentacion-pausa" onClick={alternarPantallaCompleta} title={completa ? 'Salir de pantalla completa' : 'Pantalla completa'}>
               <i className={`fa-solid ${completa ? 'fa-down-left-and-up-right-to-center' : 'fa-up-right-and-down-left-from-center'}`}></i>
+            </button>
+            <button className={`presentacion-pausa pres-horizontal${horizontal || girada ? ' activo' : ''}`} onClick={alternarHorizontal} aria-pressed={horizontal || girada} title={horizontal || girada ? 'Volver a vertical' : 'Poner la presentación en horizontal'}>
+              <i className="fa-solid fa-mobile-screen-button" style={{ transform: horizontal || girada ? 'rotate(90deg)' : 'none' }}></i>
             </button>
             <button className="presentacion-cerrar" onClick={onCerrar} title="Salir">
               <i className="fa-solid fa-compress"></i><span> Salir</span>

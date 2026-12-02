@@ -1090,11 +1090,11 @@ revoke all on function puede_editar() from public, anon;
 grant execute on function puede_editar() to authenticated;
 
 -- ---------------------------------------------------------------------
--- 34) TURNO ACTUAL: las horas se guardan y todo se reinicia solo a las 6 a. m.
+-- 34) TURNO ACTUAL: las horas se guardan y todo se reinicia solo a las 10 a. m.
 --     · turno_actual_horas conserva cada bloque horario de cada persona del día, aunque un reporte nuevo reemplace al anterior
 --       (de ahí sale la evaluación "cómo mejoró o empeoró hora por hora").
 --     · limpiar_turno_actual() borra SOLO lo del Turno Actual (rendimiento_actual y turno_actual_horas) de días anteriores.
---       El "día del turno" cambia a las 6:00 a. m. (hora de Colombia). No toca el Histórico.
+--       El "día del turno" cambia a las 10:00 a. m. (hora de Colombia). No toca el Histórico.
 -- ---------------------------------------------------------------------
 create table if not exists turno_actual_horas (
   fecha                 date    not null,
@@ -1119,7 +1119,7 @@ create policy "actualizar_turno_horas" on turno_actual_horas for update using (p
 create policy "borrar_turno_horas" on turno_actual_horas for delete using (puede_editar());
 
 create or replace function turno_fecha() returns date language sql stable
-as $$ select ((now() at time zone 'America/Bogota') - interval '6 hours')::date $$;
+as $$ select ((now() at time zone 'America/Bogota') - interval '10 hours')::date $$;
 
 create or replace function limpiar_turno_actual() returns integer language plpgsql security definer set search_path = public, pg_temp
 as $$
@@ -1450,3 +1450,80 @@ $$;
 revoke all on function push_dispositivos() from public, anon;
 grant execute on function push_dispositivos() to authenticated;
 
+
+-- =====================================================================
+-- 35. CURVA DE APRENDIZAJE (TIC): puntos de rendimiento puestos a mano. Ver también supabase/migracion_curva_aprendizaje.sql
+-- =====================================================================
+create table if not exists curva_manual (
+  id          bigint generated always as identity primary key,
+  persona_id  integer references personas(id) on delete set null,   -- vacío si la persona no está en el catálogo
+  nombre      text    not null,
+  fecha       date    not null,
+  hora        time,                                                   -- vacío = punto del día; con hora = punto de esa hora
+  tallos      integer check (tallos is null or tallos >= 0),
+  horas       numeric(5,2) check (horas is null or horas > 0),
+  rend        numeric(8,2) not null check (rend >= 0),                -- tallos por hora
+  nota        text,
+  creado_por  uuid default auth.uid(),
+  creado_en   timestamptz not null default now()
+);
+create index if not exists idx_curva_manual_persona on curva_manual (persona_id, fecha);
+create index if not exists idx_curva_manual_nombre  on curva_manual (lower(nombre), fecha);
+alter table curva_manual enable row level security;
+do $$ declare pol record; begin
+  for pol in select policyname from pg_policies where schemaname = 'public' and tablename = 'curva_manual' loop
+    execute format('drop policy %I on public.curva_manual', pol.policyname);
+  end loop;
+end $$;
+create policy "leer_curva_manual"       on curva_manual for select to authenticated using (true);
+create policy "insertar_curva_manual"   on curva_manual for insert to authenticated with check (puede_editar());
+create policy "actualizar_curva_manual" on curva_manual for update to authenticated using (puede_editar()) with check (puede_editar());
+create policy "borrar_curva_manual"     on curva_manual for delete to authenticated using (puede_editar());
+revoke all on curva_manual from anon;
+NOTIFY pgrst, 'reload schema';
+
+-- =====================================================================
+-- 36) PERSONAS INACTIVAS (v1.32)
+-- MIGRACIÓN: PERSONAS INACTIVAS · plazo de 7 meses y «no eliminar»
+-- =====================================================================
+-- Corre esto UNA vez en el SQL Editor de Supabase. No borra ni cambia a nadie.
+--   inactivo_desde : desde qué día está inactiva la persona (arranca el plazo de 7 meses).
+--   no_eliminar    : true = alguien canceló la eliminación; la persona se conserva aunque pase el plazo.
+-- La app NUNCA borra sola: al pasar los 7 meses avisa y pide confirmación.
+-- =====================================================================
+alter table personas add column if not exists inactivo_desde date;
+alter table personas add column if not exists no_eliminar boolean not null default false;
+-- Las que ya estaban inactivas empiezan a contar desde hoy (no se sabe desde cuándo lo estaban).
+update personas set inactivo_desde = current_date where activo = false and inactivo_desde is null;
+create index if not exists idx_personas_inactivas on personas (inactivo_desde) where activo = false;
+NOTIFY pgrst, 'reload schema';
+
+-- =====================================================================
+-- 37) CURVA DE APRENDIZAJE · LO ESPERADO POR PERSONA (v1.34)
+-- MIGRACIÓN: CURVA DE APRENDIZAJE · lo que se ESPERA de cada persona (aparte de la meta general)
+-- =====================================================================
+-- Corre esto UNA vez en el SQL Editor de Supabase. No borra ni modifica ningún dato existente.
+-- Guarda, por persona, cuántos tallos por hora se espera que tenga y (opcional) para qué fecha.
+-- Todos los usuarios con sesión LEEN; solo quien puede editar guarda o quita.
+-- =====================================================================
+create table if not exists curva_esperado (
+  clave          text primary key,                                    -- 'p:<Emp.Cod>' (catálogo) o 'n:<nombre en minúsculas>' (escrita a mano)
+  persona_id     integer references personas(id) on delete cascade,
+  nombre         text    not null,
+  esperado       numeric(8,2) not null check (esperado > 0 and esperado <= 5000),   -- tallos por hora
+  fecha_objetivo date,
+  actualizado_por uuid default auth.uid(),
+  actualizado_en  timestamptz not null default now()
+);
+alter table curva_esperado enable row level security;
+do $$ declare pol record; begin
+  for pol in select policyname from pg_policies where schemaname = 'public' and tablename = 'curva_esperado' loop
+    execute format('drop policy %I on public.curva_esperado', pol.policyname);
+  end loop;
+end $$;
+create policy "leer_curva_esperado"       on curva_esperado for select to authenticated using (true);
+create policy "insertar_curva_esperado"   on curva_esperado for insert to authenticated with check (puede_editar());
+create policy "actualizar_curva_esperado" on curva_esperado for update to authenticated using (puede_editar()) with check (puede_editar());
+create policy "borrar_curva_esperado"     on curva_esperado for delete to authenticated using (puede_editar());
+revoke all on curva_esperado from anon;
+NOTIFY pgrst, 'reload schema';

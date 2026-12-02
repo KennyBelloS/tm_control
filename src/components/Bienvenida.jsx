@@ -5,7 +5,8 @@ import { MODULOS, puedeVer, puedeEditar, ROL_LABEL } from '../lib/roles';
 import { armarPasos } from '../lib/recorrido';
 import { armarLecciones } from '../lib/aprende';
 import { nombreFestivo } from '../lib/festivosColombia';
-import logoUrl from '../assets/logo-icon.png';
+import logoUrl from '../assets/logo-tm.svg';
+import { Franja } from '../identidad/Marcas';
 
 export const CLAVE_BIENVENIDA = 'tm_bienvenida_pendiente';
 const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -34,7 +35,7 @@ export default function Bienvenida() {
   }, [ver]);
   if (!ver) return null;
   const rol = sesion?.rol, h = new Date().getHours();
-  const franja = h < 12 ? { t: 'Buenos días', e: '☀️' } : h < 19 ? { t: 'Buenas tardes', e: '🌤️' } : { t: 'Buenas noches', e: '🌙' };
+  const franja = h < 12 ? { t: 'Buenos días', e: <Franja h={9} size={22} /> } : h < 19 ? { t: 'Buenas tardes', e: <Franja h={14} size={22} /> } : { t: 'Buenas noches', e: <Franja h={21} size={22} /> };
   const nombre = String(sesion?.nombre || '').trim().split(/\s+/)[0];
   const fecha = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
   const festivo = nombreFestivo(hoyISO());

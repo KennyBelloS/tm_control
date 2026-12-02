@@ -48,22 +48,15 @@ html[data-tema="oscuro"] .tic-claves span{ color:var(--primary-light); }
 @media (max-width:760px){ .tic-banner{ padding:12px 14px; gap:12px; } .tic-sigla{ width:48px; height:48px; font-size:19px; border-radius:14px; } .tic-banner .tic-claves{ display:none; } }
 @media (prefers-reduced-motion:reduce){ .tic-sigla{ animation:none; } }
 
-/* ---------- Menú: sigla TIC ---------- */
-.nav-sub{ margin-left:6px; font-size:11px; font-weight:500; opacity:.62; letter-spacing:0; }
-html[data-menu="mini"] .nav-sub{ display:none; }
-
 /* ---------- Adornos festivos ---------- */
-.fiesta-chip{ display:inline-flex; align-items:center; gap:7px; padding:5px 13px 5px 10px; border-radius:20px; font-size:12px; color:var(--primary-dark); background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 30%, #fff), color-mix(in srgb, var(--primary-light) 22%, #fff)); box-shadow:var(--elev-1), 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); animation:chip-brilla 3.2s ease-in-out infinite; }
+.fiesta-chip{ display:inline-flex; align-items:center; gap:7px; padding:5px 13px 5px 10px; border-radius:20px; font-size:12px; color:var(--primary-dark); background:linear-gradient(135deg, color-mix(in srgb, var(--fiesta-4,var(--gold)) 30%, #fff), color-mix(in srgb, var(--fiesta-2,var(--primary-light)) 22%, #fff)); box-shadow:var(--elev-1), 0 0 0 1px color-mix(in srgb, var(--fiesta-4,var(--gold)) 45%, transparent); animation:chip-brilla 3.2s ease-in-out infinite; }
 .fiesta-chip span{ font-size:15px; } .fiesta-chip b{ font-weight:800; white-space:nowrap; } .fiesta-chip:hover{ transform:translateY(-1px); }
 @keyframes chip-brilla{ 0%, 100%{ box-shadow:var(--elev-1), 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); } 50%{ box-shadow:var(--elev-2), 0 0 0 3px color-mix(in srgb, var(--gold) 38%, transparent); } }
-html[data-tema="oscuro"] .fiesta-chip{ color:#fff; background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 28%, #101713), color-mix(in srgb, var(--primary) 40%, #101713)); }
+html[data-tema="oscuro"] .fiesta-chip{ color:#fff; background:linear-gradient(135deg, color-mix(in srgb, var(--fiesta-4,var(--gold)) 28%, #101713), color-mix(in srgb, var(--fiesta-1,var(--primary)) 40%, #101713)); }
 @media (max-width:1349px){ .fiesta-chip b{ display:none; } .fiesta-chip{ padding:5px 9px; } } @media (max-width:640px){ .fiesta-chip{ display:none; } }
-html[data-fiesta] .sidebar .logo{ position:relative; }
-html[data-fiesta] .sidebar .logo::after{ content:var(--fiesta-emoji); position:absolute; left:48px; top:6px; font-size:21px; line-height:1; transform:rotate(16deg); filter:drop-shadow(0 2px 4px rgba(0,0,0,.45)); animation:logo-bambolea 3.4s ease-in-out infinite; pointer-events:none; }
-html[data-menu="mini"][data-fiesta] .sidebar .logo::after{ left:calc(50% + 6px); top:10px; }
 @keyframes logo-bambolea{ 0%, 100%{ transform:rotate(12deg) translateY(0); } 50%{ transform:rotate(22deg) translateY(-2px); } }
-html[data-fiesta] .topbar{ border-image:linear-gradient(90deg, var(--primary-light), var(--gold), var(--accent), var(--primary-light)) 1; border-image-slice:1; }
-@media (prefers-reduced-motion:reduce){ .fiesta-chip, html[data-fiesta] .sidebar .logo::after{ animation:none; } }
+html[data-fiesta] .topbar{ border-image:linear-gradient(90deg, var(--fiesta-2), var(--fiesta-4), var(--fiesta-3), var(--fiesta-2)) 1; border-image-slice:1; }
+@media (prefers-reduced-motion:reduce){ .fiesta-chip { animation:none; } }
 
 /* ---------- Invitación festiva ---------- */
 .efx-invitacion{ position:fixed; left:22px; bottom:22px; z-index:1250; display:flex; align-items:center; gap:14px; max-width:460px; padding:14px 16px; border-radius:18px; background:var(--panel); box-shadow:var(--elev-4), 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent); animation:toast-entra .5s var(--ease-resorte); flex-wrap:wrap; }
@@ -88,3 +81,9 @@ html[data-fiesta] .topbar{ border-image:linear-gradient(90deg, var(--primary-lig
 .efx-fiesta.sel{ box-shadow:0 0 0 2px var(--f2), var(--elev-2); background:color-mix(in srgb, var(--f2) 9%, var(--panel)); } .efx-fiesta em{ position:absolute; top:8px; right:8px; padding:1px 8px; border-radius:20px; font-style:normal; font-size:9.5px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#fff; background:var(--f2); }
 .efx-panel footer{ display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; padding-top:4px; border-top:1px solid var(--border); }
 @media (prefers-reduced-motion:reduce){ .efx-emoji, .efx-inv-emoji{ animation:none; transition:none; } }
+
+/* ---------- Adorno festivo en el logo (v1.43.4): el emoji de la festividad sobre el logo; NO cambia ningún color de la empresa ---------- */
+html[data-fiesta] .rail-cab::before{ content:var(--fiesta-emoji); position:absolute; left:19px; top:4px; z-index:2; font-size:18px; line-height:1; pointer-events:none; transform:rotate(12deg);
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji",sans-serif; animation:logo-bambolea 3.2s ease-in-out infinite; will-change:transform; }
+html[data-fiesta][data-menu="mini"] .rail-cab::before{ left:calc(50% - 25px); top:10px; }
+@media (prefers-reduced-motion:reduce){ html[data-fiesta] .rail-cab::before{ animation:none; } }

@@ -9,7 +9,7 @@ const sinMovimiento = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
  * El recorrido animado: un paso por pantalla, pocas palabras y un dibujo que se mueve.
  * La barra de arriba avanza sola (un tramo por paso); se puede pausar, ir atrás/adelante, saltar a un paso, usar ← → y espacio, o deslizar en el celular.
  */
-export default function Recorrido({ pasos, onManual, onNovedades, practica = new Set() }) {
+export default function Recorrido({ pasos, onManual, practica = new Set() }) {
   const [i, setI] = useState(0);
   const [pausa, setPausa] = useState(sinMovimiento);
   const toque = useRef(null), inicio = useRef(0);
@@ -37,7 +37,7 @@ export default function Recorrido({ pasos, onManual, onNovedades, practica = new
       </div>
       <div className="rc-paso" key={p.id} aria-live="polite">
         <div className="rc-info">
-          <span className="rc-num">{p.emoji} Paso {i + 1} de {pasos.length}</span>
+          <span className="rc-num">Paso {i + 1} de {pasos.length}</span>
           <h2>{p.titulo}</h2>
           <p className="rc-sub">{p.subtitulo}</p>
           <ol className="rc-puntos">{p.puntos.map((t, k) => <li key={k} style={{ '--i': k }}><span>{k + 1}</span>{t}</li>)}</ol>
@@ -50,7 +50,6 @@ export default function Recorrido({ pasos, onManual, onNovedades, practica = new
           {ultimo && (
             <div className="rc-fin">
               <button className="btn-primary" onClick={onManual}><i className="fa-solid fa-book-open"></i> Ver el manual</button>
-              <button className="btn-secondary" onClick={onNovedades}><i className="fa-solid fa-gift"></i> Novedades</button>
               <button className="btn-secondary" onClick={() => setI(0)}><i className="fa-solid fa-rotate-left"></i> Repetir</button>
             </div>
           )}

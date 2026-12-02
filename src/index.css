@@ -33,32 +33,6 @@ button{ cursor:pointer; border:none; font-family:inherit; }
 input,select{ font-family:inherit; }
 ::selection{ background:var(--primary-light); color:#fff; }
 
-/* ===== SIDEBAR ===== */
-.sidebar{
-  width:272px; background:linear-gradient(185deg,var(--primary-dark),var(--primary) 70%); color:#fff; border-right:none;
-  display:flex; flex-direction:column; flex-shrink:0; position:fixed; top:0; left:0; height:100vh; z-index:40;
-  transform:translateX(-100%); transition:transform .3s ease; box-shadow:4px 0 24px rgba(0,0,0,.15);
-}
-.sidebar.open{ transform:translateX(0); }
-.sidebar .logo{ display:flex; align-items:center; gap:12px; padding:22px 20px; border-bottom:1px solid rgba(255,255,255,.14); }
-.sidebar .logo img{ width:42px; height:42px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 2px rgba(255,255,255,.4); flex-shrink:0; background:#fff; }
-.sidebar .logo h2{ font-size:15.5px; font-weight:800; color:#fff; letter-spacing:.04em; }
-.sidebar .logo span{ font-size:10.5px; color:rgba(255,255,255,.6); letter-spacing:.08em; }
-.sidebar-close{ margin-left:auto; background:transparent; color:rgba(255,255,255,.7); font-size:18px; display:none; }
-.sidebar nav ul{ list-style:none; display:flex; flex-direction:column; gap:2px; }
-.sidebar nav li{ position:relative; }
-.sidebar nav li a{
-  display:flex; align-items:center; gap:12px; padding:10.5px 14px 10.5px 17px; border-radius:0 10px 10px 0;
-  color:rgba(255,255,255,.75); font-size:13.5px; font-weight:500; transition:var(--transition);
-  border-left:3px solid transparent;
-}
-.sidebar nav li a i{ width:18px; text-align:center; font-size:14.5px; }
-.sidebar nav li a:hover{ background:rgba(255,255,255,.08); color:#fff; }
-.sidebar nav li a.nav-active{
-  background:rgba(255,255,255,.1); color:#fff; font-weight:700; border-left:3px solid var(--gold);
-}
-.sidebar nav .nav-group-label{ font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.4); padding:16px 17px 6px; font-weight:700; }
-
 /* ===== MAIN / TOPBAR ===== */
 .main{ flex:1; min-width:0; display:flex; flex-direction:column; width:100%; }
 .topbar{
@@ -213,8 +187,8 @@ tbody td{ padding:11px 14px; border-bottom:1px solid var(--border); white-space:
 tbody tr{ transition:background var(--transition); }
 tbody tr:nth-child(even){ background:#FBFBF8; }
 tbody tr:hover{ background:#EFF6EF; }
-tbody td button{ background:var(--background); border-radius:8px; width:30px; height:30px; margin-right:4px; color:var(--gray); transition:var(--transition); }
-tbody td button:hover{ background:var(--primary); color:#fff; transform:scale(1.06); }
+tbody td button:not(.ev-accion){ background:var(--background); border-radius:8px; width:30px; height:30px; margin-right:4px; color:var(--gray); transition:var(--transition); }
+tbody td button:not(.ev-accion):hover{ background:var(--primary); color:#fff; transform:scale(1.06); }
 
 .status{ padding:5px 12px; border-radius:20px; font-size:11px; font-weight:600; display:inline-block; }
 .status.success{ background:#E7F6E8; color:var(--success); }
@@ -378,7 +352,6 @@ tbody td button:hover{ background:var(--primary); color:#fff; transform:scale(1.
 
 /* Escritorio: sidebar siempre visible, empuja el contenido */
 @media (min-width:1024px){
-  .sidebar{ transform:translateX(0); position:sticky; box-shadow:none; }
   .menu-toggle{ display:none !important; }
   .overlay{ display:none !important; }
 }
@@ -386,7 +359,6 @@ tbody td button:hover{ background:var(--primary); color:#fff; transform:scale(1.
 /* Móvil/tablet: sidebar deslizante encima del contenido */
 @media (max-width:1023px){
   .menu-toggle{ display:flex; }
-  .sidebar-close{ display:block; }
   .page{ padding:16px; }
   .topbar{ padding:12px 14px; flex-wrap:nowrap; }
   .topbar-title-group{ flex:1; }
@@ -1150,12 +1122,6 @@ a.clsd-card:hover{ transform:translateY(-3px); box-shadow:0 14px 30px -14px colo
 .page > *:nth-child(2){ animation-delay:.05s; } .page > *:nth-child(3){ animation-delay:.1s; } .page > *:nth-child(4){ animation-delay:.15s; }
 .page > *:nth-child(5){ animation-delay:.2s; } .page > *:nth-child(n+6){ animation-delay:.25s; }
 
-/* Menú lateral: ícono que reacciona y página activa con acento dorado */
-.sidebar nav li a i{ transition:transform .2s ease, color .2s ease; }
-.sidebar nav li a:hover i{ transform:translateX(2px) scale(1.14); }
-.sidebar nav li a.nav-active{ background:linear-gradient(90deg,color-mix(in srgb, var(--gold) 24%, transparent),rgba(255,255,255,.06) 75%); }
-.sidebar nav li a.nav-active i{ color:var(--gold); }
-
 /* Tarjetas con un brillo que pasa al acercarse */
 .card{ position:relative; overflow:hidden; }
 .card::after{ content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; transform:translateX(-130%);
@@ -1398,8 +1364,8 @@ button:disabled, .btn-primary:disabled, .btn-secondary:disabled, input:disabled,
 table tbody tr{ transition:background-color .15s ease; }
 table tbody tr:hover > td{ background:#F3F8F4; }
 table tbody tr.fila-esqueleto:hover > td{ background:transparent; }
-table td button{ transition:background-color .15s ease, color .15s ease, transform .15s ease; }
-table td button:hover:not(:disabled){ background:#E6F2EA; color:var(--primary); transform:scale(1.1); }
+table td button:not(.ev-accion){ transition:background-color .15s ease, color .15s ease, transform .15s ease; }
+table td button:not(.ev-accion):hover:not(:disabled){ background:#E6F2EA; color:var(--primary); transform:scale(1.1); }
 table td button[title="Eliminar"]:hover:not(:disabled), table td button[title="Quitar"]:hover:not(:disabled), table td button[title="Desactivar"]:hover:not(:disabled){ background:#FEE2E2; color:#DC2626; }
 
 .asignacion-resultado-item{ transition:background-color .15s ease, transform .15s ease, box-shadow .15s ease; }

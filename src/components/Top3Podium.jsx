@@ -1,6 +1,6 @@
 import { calcularPorcentajeMeta, clasificarEstado } from '../lib/calculos';
+import { medallaDe } from '../identidad/Marcas';
 
-const MEDALLAS = ['🥇', '🥈', '🥉'];
 const ORDEN_PODIO = [1, 0, 2];
 
 function iniciales(nombre) {
@@ -20,7 +20,7 @@ export default function Top3Podium({ lista, metaHora }) {
         const estado = clasificarEstado(pct);
         return (
           <div key={p.colaborador_id} className={`podio-columna podio-puesto-${i + 1}`} style={{ animationDelay: `${i * 0.1}s` }}>
-            <div className="podio-medalla-flotante">{MEDALLAS[i]}</div>
+            <div className="podio-medalla-flotante">{medallaDe(i, 40)}</div>
             <div className="podio-avatar-real">{iniciales(p.colaborador)}</div>
             <div className="podio-nombre-real">{p.colaborador}</div>
             <div className="podio-rendimiento-real">{p.promedioRend}<span>tallos/h</span></div>

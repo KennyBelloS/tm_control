@@ -51,6 +51,11 @@ export function useNotificaciones() {
     marcarVista: id => guardar(e => ({ ...e, leidas: [...new Set([...(e.leidas || []), id])].slice(-200) })),
     /** Abrió el aviso completo: queda LEÍDO (no vuelve) pero sigue a la vista mientras la campana esté abierta. */
     leer: n => guardar(e => ({ ...e, hechas: { ...e.hechas, [n.clave ?? n.id]: Math.max(e.hechas?.[n.clave ?? n.id] ?? 0, RANGO[n.severidad]) }, mantener: [...new Set([...(e.mantener || []), n.id])] })),
+    /** Marca TODAS las avisos de la lista como leídas (pasan a la pestaña «Leídas»; si empeoran o llega una nueva, vuelven a avisar). */
+    leerTodas: () => guardar(e => ({ ...e, hechas: { ...e.hechas, ...Object.fromEntries(lista.map(n => [n.clave ?? n.id, Math.max(e.hechas?.[n.clave ?? n.id] ?? 0, RANGO[n.severidad])])) }, leidas: [...new Set([...(e.leidas || []), ...lista.map(n => n.id)])].slice(-200), mantener: [] })),
+    /** Elimina TODAS las notificaciones (leídas y sin leer). Quien llama debe confirmar antes. Una situación nueva (otro id) sí vuelve a avisar. */
+    eliminarTodas: () => guardar(e => ({ ...e, ocultas: { ...e.ocultas, ...Object.fromEntries(items.map(n => [n.id, '9999-12-31T00:00:00Z'])) }, mantener: [] })),
+    totalN: visibles(items, { ...estado, filtro: 'todas' }, ahora).length + visibles(items, { ...estado, filtro: 'leidas' }, ahora).length,
     soltar: () => guardar({ mantener: [] }),
     recordarManana: id => guardar(e => ({ ...e, ocultas: { ...e.ocultas, [id]: mananaTemprano(new Date()) } })),
     eliminar: id => guardar(e => ({ ...e, ocultas: { ...e.ocultas, [id]: '9999-12-31T00:00:00Z' } })),

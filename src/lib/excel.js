@@ -1,3 +1,4 @@
+import { idSinCodigo } from './personasUtil';
 import * as XLSX from 'xlsx';
 export { agregarPorPersonaDia } from './agregados';           // sigue disponible desde aquí para quien ya lo usaba
 import { minutosEntreBloque, minutosDescansoAplicable } from './calculos';
@@ -116,26 +117,37 @@ export function parsearReportePersonas(arrayBuffer) {
   if (idxEmpCod === undefined) throw new Error('No se encontró la columna "Emp.Cod". Es el código con el que el boncheo identifica a cada persona, así que es obligatorio.');
 
   const porCodigo = new Map();
-  let sinCodigo = 0;
+  let sinCodigo = 0, filasConNombre = 0, repetidas = 0;
   for (let r = filaHeader + 1; r < matriz.length; r++) {
     const fila = matriz[r] || [];
     const nombre = fila[idxNombre];
-    if (!nombre) continue;
+    if (!nombre || !String(nombre).trim()) continue;
+    filasConNombre++;
+    const nombreLimpio = limpiarTexto(String(nombre).replace(/\{\}/g, ''), 120);
     const empCod = Number(String(fila[idxEmpCod] ?? '').trim());
-    if (!Number.isInteger(empCod) || empCod <= 0) { sinCodigo++; continue; }
-    const mesa = Number(fila[idxMesa]);
-    porCodigo.set(empCod, {
-      id: empCod,                                   // el boncheo identifica a la persona por su Emp.Cod
-      nombre: limpiarTexto(String(nombre).replace(/\{\}/g, ''), 120),
-      codigo_empleado: String(empCod),
+    const rolCelda = idxRol !== undefined && fila[idxRol] ? limpiarTexto(fila[idxRol], 60) : null;
+    const mesaCelda = fila[idxMesa];
+    const mesa = Number(mesaCelda);
+    const textoMesa = typeof mesaCelda === 'string' && mesaCelda.trim() && !Number.isFinite(mesa) ? limpiarTexto(mesaCelda, 60) : null;   // «Mesa» con texto (p. ej. «Clasificador»)
+    const conCodigo = Number.isInteger(empCod) && empCod > 0;
+    // Sin Emp.Cod NO se descarta: es una persona indirecta o clasificadora que hay que poder asignar.
+    const id = conCodigo ? empCod : idSinCodigo(nombreLimpio);
+    if (!conCodigo) sinCodigo++;
+    if (porCodigo.has(id)) repetidas++;
+    porCodigo.set(id, {
+      id,                                           // el boncheo identifica a la persona por su Emp.Cod; sin él, un número fijo calculado del nombre
+      nombre: nombreLimpio,
+      codigo_empleado: conCodigo ? String(empCod) : null,
       mesa: Number.isInteger(mesa) && mesa > 0 ? mesa : null,
-      rol: idxRol !== undefined && fila[idxRol] ? limpiarTexto(fila[idxRol], 60) : null,
+      rol: rolCelda || (!conCodigo ? (textoMesa && !/^mesa\s*\d*$/i.test(textoMesa) ? textoMesa : 'Indirecto') : null),
       activo: true
     });
   }
   const personas = [...porCodigo.values()];
   if (personas.length === 0) throw new Error('No se encontraron personas válidas en el archivo.');
-  personas.sinCodigo = sinCodigo;
+  personas.sinCodigo = sinCodigo;                  // cuántas venían sin Emp.Cod (se guardaron igual)
+  personas.filasConNombre = filasConNombre;        // cuántas filas con nombre tenía el archivo
+  personas.repetidas = repetidas;                  // cuántas repetían a otra (mismo código o mismo nombre)
   return personas;
 }
 

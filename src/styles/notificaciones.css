@@ -38,3 +38,34 @@
 .nt-detalle{ margin:2px 0 10px; padding:10px 12px; border-radius:14px; background:color-mix(in srgb, var(--sev) 8%, var(--panel,#fff)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--sev) 18%, transparent); animation:nt-abre .25s var(--ease-resorte, ease-out) both; }
 .nt-detalle ul{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px; font-size:12.5px; line-height:1.45; color:var(--text); } .nt-detalle li::marker{ color:var(--sev); }
 .nt-leida{ margin-top:8px; font-size:11.5px; font-weight:800; color:#1F8A4C; display:flex; align-items:center; gap:6px; }
+
+/* ===== Rediseño: libro de avisos (identidad de la app) ===== */
+.nt-panel{ border-radius:8px; background:var(--papel, #F6F2E8); box-shadow:0 28px 60px -18px rgba(8,30,18,.55), 0 0 0 1px var(--regla, #D9D2BF); width:min(480px, calc(100vw - 20px)); }
+.nt-cab{ padding:18px 20px 12px; background:linear-gradient(180deg,#0F3D22,#14502C); color:#fff; border-bottom:2px solid #C9932B; }
+.nt-titulo-panel h3{ font-family:var(--f-display, serif); font-weight:500; font-size:21px; letter-spacing:-.01em; color:#fff; } .nt-titulo-panel small{ color:#E8D49A; font:500 11px var(--f-mono, monospace); letter-spacing:.1em; text-transform:uppercase; }
+.nt-campana{ border-radius:50%; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(232,212,154,.5); }
+.nt-icono{ background:rgba(255,255,255,.1); color:#fff; border-radius:50%; } .nt-icono.activo{ background:#C9932B; color:#1A2A20; }
+.nt-barra{ display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px 4px; }
+.nt-bt{ display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:7px 12px; border-radius:6px; border:1px solid var(--regla, #D9D2BF); background:#fff; font:600 12.5px var(--f-ui, sans-serif); color:#0F3D22; cursor:pointer; transition:background .15s, border-color .15s; }
+.nt-bt:hover:not(:disabled){ background:rgba(15,61,34,.07); border-color:#0F3D22; } .nt-bt:disabled{ opacity:.45; cursor:not-allowed; } .nt-bt:focus-visible{ outline:2px solid #C9932B; outline-offset:2px; }
+.nt-bt-peligro{ color:#A91D3A; } .nt-bt-peligro:hover:not(:disabled){ background:rgba(122,31,43,.08); border-color:#A91D3A; }
+.nt-bt-peligro-lleno{ background:#A91D3A; border-color:#A91D3A; color:#fff; } .nt-bt-peligro-lleno:hover:not(:disabled){ background:#661923; border-color:#661923; }
+.nt-confirma{ margin:8px 16px 4px; padding:12px 14px; border-radius:6px; background:#FBEFF0; box-shadow:inset 0 0 0 1px #E3B4BA, inset 4px 0 0 #A91D3A; animation:nt-abre .2s ease both; }
+.nt-confirma b{ color:#A91D3A; font-size:14px; } .nt-confirma p{ margin:4px 0 10px; font-size:12.5px; line-height:1.45; color:#51393c; } .nt-confirma-bt{ display:flex; gap:8px; flex-wrap:wrap; }
+.nt-filtros{ margin:8px 16px 12px; border-radius:6px; background:rgba(15,61,34,.07); } .nt-filtros button{ border-radius:4px; } .nt-filtros button.activo{ color:#0F3D22; box-shadow:inset 0 -2px 0 #C9932B, 0 1px 4px -2px rgba(0,0,0,.25); }
+.nt-lista{ padding:0 14px 16px; gap:10px; }
+.nt-grupo-t{ font:600 10.5px var(--f-mono, monospace); letter-spacing:.14em; color:#6b7a70; margin:8px 2px 0; } .nt-grupo-t span{ border-radius:3px; background:rgba(15,61,34,.09); }
+.nt-item{ position:relative; border-radius:6px; padding:14px 14px 12px 18px; background:#fff; box-shadow:0 1px 0 var(--regla, #D9D2BF), 0 0 0 1px var(--regla, #D9D2BF); gap:12px; }
+.nt-item::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:6px 0 0 6px; background:var(--sev); }
+.nt-item:hover{ transform:none; box-shadow:0 10px 22px -16px rgba(0,0,0,.45), 0 0 0 1px var(--sev); }
+.nt-critica{ background:#FFF7F6; } .nt-importante{ --sev:#C9932B; } .nt-info{ --sev:#2F7A4B; }
+.nt-item:not(.leida)::after{ content:''; position:absolute; top:14px; right:14px; width:8px; height:8px; border-radius:50%; background:var(--sev); }
+.nt-icono-sev{ border-radius:50%; width:38px; height:38px; box-shadow:none; }
+.nt-titulo strong{ font-family:var(--f-display, serif); font-weight:500; font-size:16.5px; letter-spacing:-.005em; } .nt-titulo em{ border-radius:3px; font-family:var(--f-mono, monospace); letter-spacing:.1em; }
+.nt-pie .nt-hora{ font-family:var(--f-mono, monospace); font-size:11px; letter-spacing:.04em; }
+.nt-accion{ border-radius:5px; box-shadow:none; padding:8px 14px; min-height:36px; } .nt-mini{ min-height:32px; border-radius:5px; }
+@media (max-width:640px){
+  .notif-panel.nt-panel{ z-index:900; border-radius:14px !important; overflow:auto; }
+  .topbar:has(.notif-panel){ z-index:900; }
+  .nt-cab{ border-radius:14px 14px 0 0; } .nt-bt{ flex:1 1 auto; justify-content:center; min-height:44px; } .nt-accion, .nt-mini{ min-height:44px; padding-inline:14px; } .nt-filtros button{ min-height:40px; }
+}
