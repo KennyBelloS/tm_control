@@ -66,6 +66,7 @@ export const FUNCIONES_NUEVAS = {
   'personas-nomina-agrega': '1.47.0',
   'clasificador-por-codigo': '1.47.1',
   'parejas-por-linea': '1.47.2',
+  'pantalla-carga-login': '1.47.3',
   'curva-clara': '1.41.2',
   'logo-y-carga': '1.41.3',
   'movimiento-movil': '1.26.0',

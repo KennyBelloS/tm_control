@@ -517,6 +517,10 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 
 ## Historial de cambios
 
+### Versión 1.47.3 — 02/12/2026 · Pantalla de carga al iniciar sesión (≈ 1 día)
+
+Al iniciar sesión vuelve a salir la pantalla de carga (el logo que se arma) durante unos segundos y luego el logo vuela a la barra lateral, igual que cuando se abre la app. Con «reducir movimiento» activado dura medio segundo. No necesita SQL.
+
 ### Versión 1.47.2 — 02/12/2026 · Parejas clasificador–bonchador como tabla por línea (≈ 1 día)
 
 En Líneas, las parejas del día se ven ahora como la tabla de bonchadores: **Clasificador, Bonchador, Formadora, Línea, Rendimiento y Devoluciones**, ordenadas por línea. El rendimiento (tallos/h del día) y las devoluciones (con el período que elijas en «Devoluciones») son los del bonchador, los mismos que toma su clasificador en el Tablero Integrado. Verde si cumple la meta por hora, rojo si no. No hace falta correr SQL.

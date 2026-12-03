@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import SplashScreen from './components/SplashScreen';
@@ -48,6 +48,19 @@ export default function App() {
     sesion
   } = useSesion();
   useEffect(() => { const t = setTimeout(() => setMinimo(true), TIEMPO_SPLASH()); return () => clearTimeout(t); }, []);
+  // Al INICIAR SESIÓN (sin recargar la página) vuelve a salir la pantalla de carga: la misma presentación, un poco más corta, y el logo vuela a la barra.
+  const habiaSesion = useRef(null), temporizadorEntrada = useRef(null);
+  useEffect(() => {
+    if (cargando) return;
+    const hay = !!sesion;
+    if (habiaSesion.current === false && hay && fuera) {
+      setFuera(false); setMinimo(false);
+      clearTimeout(temporizadorEntrada.current);
+      temporizadorEntrada.current = setTimeout(() => setMinimo(true), reducirMovimiento() ? 500 : 2600);
+    }
+    habiaSesion.current = hay;
+  }, [sesion, cargando, fuera]);
+  useEffect(() => () => clearTimeout(temporizadorEntrada.current), []);
   useEffect(() => {
     let vivo = true;
     const revisar = async () => { const r = await consultarAcceso(); if (!vivo) return; setAcceso(r === true || (r === null && marcadoNegado()) ? 'negado' : 'libre'); };
@@ -63,7 +76,7 @@ export default function App() {
   useEffect(() => { if (!saliendo) return undefined; volarLogo({ duracion: 950 }); const t = setTimeout(() => setFuera(true), TIEMPO_SALIDA()); return () => clearTimeout(t); }, [saliendo]);
   if (pathname === '/consulta') return <Suspense fallback={null}><Consulta /></Suspense>;                 // pública: puesto de consulta por nombre (QR general)
   if (pathname === '/credencial') return <Suspense fallback={null}><Credencial /></Suspense>;           // pública: la abre quien escanea el QR, sin iniciar sesión
-  const splash = fuera ? null : <SplashScreen saliendo={saliendo} duracion={TIEMPO_SPLASH()} mensaje={cargando ? 'Verificando tu sesión…' : 'Abriendo TMControl…'} />;
+  const splash = fuera ? null : <SplashScreen saliendo={saliendo} duracion={TIEMPO_SPLASH()} mensaje={cargando ? 'Verificando tu sesión…' : (sesion ? 'Entrando a TMControl…' : 'Abriendo TMControl…')} />;
   if (acceso === 'negado') return <AccesoDenegado />;                                               // ni el inicio de sesión: solo el error
   if (cargando || acceso === 'revisando') return <>{null}{splash}</>;       // misma posición que abajo: la presentación NO se vuelve a crear (antes se veía dos veces)
   const cuerpo = !sesion ? <Login /> : <Routes>
