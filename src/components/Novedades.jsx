@@ -31,6 +31,7 @@ export default function Novedades({ entradas }) {
   const itemsUltima = ultima.items.filter(ver), nuevaUltima = vigente(isoDeFecha(ultima.fecha), hoyISO());
   return (
     <div className="nv">
+      <p className="nv-aviso-act" role="note"><i className="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> <span><strong>La app se actualiza sola.</strong> Cada vez que se sube una nueva versión a GitHub, la app la detecta (revisa cada pocos minutos), muestra «Actualizando…» y se recarga con lo nuevo. Si estás guardando o cargando un Excel, espera a que termine.</span></p>
       {quitada && <button className="nv-volver" onClick={() => { restaurarNovedades(); avisar('Las novedades vuelven a mostrarse en el inicio.'); }}><i className="fa-solid fa-rotate-left"></i> Volver a mostrar las novedades en el inicio</button>}
       <section className="nv-hero">
         <div className="nv-hero-cab">

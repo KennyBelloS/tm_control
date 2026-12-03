@@ -34,7 +34,8 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 | **Tableros** | Tableros externos integrados dentro de la app (con nota de la clave) | Todos |
 | **Indirectos** | Personal indirecto: supervisión, calidad, logística, mantenimiento | Administrador, Ingeniero, Profesional, Digitador |
 | **Gerencia** | Vista ejecutiva con herramientas conectadas (ej. Costo por Tallo), protegida con clave | Administrador, Ingeniero, Profesional, Digitador |
-| **Configuración** | Metas, jornada, fin de semana del Ranking y descuentos de tiempo | Administrador y Digitador |
+| **Bonificaciones** | Bonificación de temporada (San Valentín, Día de la Madre…): datos del día, liquidación por persona, parámetros y cortes de pago. Solo existe con una temporada activa | Administrador e Ingeniero |
+| **Configuración** | Metas, jornada, fin de semana del Ranking, descuentos de tiempo y la **temporada de bonificaciones** | Administrador y Digitador |
 | **Usuarios** | Crea cuentas y asigna roles | Administrador y Digitador |
 | **Auditoría** | Espacio de la base de datos, copias de seguridad, vaciar y depuración semestral | Solo Administrador |
 | **Seguridad** | Índice de seguridad, cuentas con su último acceso, mapa de permisos y actividad reciente | Solo Administrador |
@@ -45,7 +46,7 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 
 0. **Cada vez que inicias sesión** aparece una pantalla de bienvenida que te lleva primero al recorrido. **Si es tu primera vez**, abre **Cómo se usa**: el *Recorrido* te enseña la app con dibujos que se mueven y el *Manual* te deja practicar cada módulo con simuladores.
 1. **Entra** con tu cuenta. El Administrador entra con correo; el resto con *usuario* y contraseña (los crea el Administrador en *Usuarios*).
-2. **El menú** de la izquierda (en el celular, el ícono de menú) lleva a cada módulo. Solo aparecen los que tu rol puede ver.
+2. **El menú** de la izquierda lleva a cada módulo. En el celular se usa la **barra de abajo** (Dashboard, Rendimientos, Reportes, TIC) y **Más** para el resto. Solo aparecen los que tu rol puede ver.
 3. **Buscador rápido:** pulsa `Ctrl + K` (o `⌘ + K` en Mac) y escribe el nombre de un módulo o una acción para saltar a ella.
 4. **Atajos de teclado:** pulsa `?` para ver la lista. Por ejemplo, `g` y luego una letra te lleva a una pantalla.
 5. **Tema oscuro, densidad y ambiente festivo:** en el menú de tu avatar (arriba a la derecha). La densidad *compacta* muestra más información en menos espacio; el ambiente festivo se puede apagar cuando quieras.
@@ -149,6 +150,31 @@ La ficha completa de una persona: **productividad, calidad y presentismo** junta
 2. Verás sus indicadores, el calendario del mes y el detalle de cada día.
 3. En el **presentismo**, los domingos y los **festivos de Colombia** solo cuentan si la persona fue citada ese día; un día sin ningún registro en la finca no se considera trabajado.
 4. Si fue clasificador, el día muestra "Como clasificador de…" y toma los datos de su bonchador.
+
+### Bonificaciones (temporada)
+
+Reemplaza el Excel de bonificaciones de poscosecha. **Solo aparece cuando el Administrador activa una temporada** en *Configuración → Temporada de bonificaciones*, y solo lo ven **Administrador e Ingeniero**. Mientras la temporada está activa, la app entra en **modo rendimiento** (se apagan la aurora, las partículas y el aura del cursor; las entradas de cada módulo se conservan). Al cerrarla todo vuelve a la normalidad y los datos quedan guardados.
+
+**Cómo se calcula (igual que el Excel):** cada día que la persona asiste (sin ausencia y con marcación de horas, o con rendimiento de boncheo) gana:
+- **Presentismo:** presentismo total ÷ días de la temporada (19.500 ÷ 21 = $928,57).
+- **Calidad:** lo mismo, si su calidad del día es de 70 % o más (sin dato cuenta como 100 %).
+- **Rendimiento:** según el **paquete** de su rol: bonchador y clasificador por tallos/hora (el clasificador toma el de su pareja bonchador ese día), roles de línea por el % de cumplimiento de su línea, empaque por cajas contra la meta, recepción/verdes por el rendimiento general del día.
+- **Meta global:** $2.600 por cada 25.000 tallos por encima de la meta global del día, para todos los que asistieron.
+
+**Dónde se guarda:** en una **base de datos aparte** (un segundo proyecto de Supabase, solo para Bonificaciones), para no llenar la base principal en temporada. El navegador nunca se conecta a ella: la app le pide los datos a la función del servidor `/api/bonificaciones`, que revisa tu sesión y tu rol en la base principal y recién ahí lee o escribe. Rendimientos, parejas, líneas y clasificación se siguen leyendo de la base principal.
+
+**Pestañas:**
+0. **Inicio:** por qué está activo el módulo, cómo se gana (valores de la temporada y tabla de paquetes), **¿Qué falta?** con botón Ir, la rutina diaria y de dónde sale cada dato.
+1. **Resumen:** total a pagar, pagado en cortes, pendiente, días completos, la bonificación de cada día (verde = completo, amarillo = falta algo) y lo que está **por revisar**.
+2. **Día a día:** confirma la meta y el ejecutado global (la app los sugiere), escribe la meta de cada línea (el ejecutado lo trae Clasificación), las cajas de empaque y el rendimiento general. Sube los Excel de **marcación**, **ausencias** y **calidad** (pueden traer varios días). Abajo corriges cada persona: rol o línea de ese día, asistencia, marcación, calidad y rendimiento.
+2b. **Parejas:** bonchador–clasificador de cada día (vienen de Líneas): línea, rendimiento, asistencia, calidad y cuánto gana cada uno; se cambian en la columna Pareja (otro bonchador, sin pareja o volver a la de Líneas) solo para Bonificaciones. La pareja gana lo mismo por rendimiento. Resumen por día y descarga en Excel.
+2c. **Asistencia:** por día, activos, vinieron, faltaron (por tipo y con el rol del día), sin marcación, llegaron y se fueron; subir marcación y ausencias (con plantilla) y corregir a mano. Toda la temporada: día por día, movimientos y días trabajados/ausencias por persona.
+2d. **Calidad:** subir el Excel o escribir el %; quiénes quedan bajo el mínimo por día; promedio por persona.
+2e. **Horas extras:** subir la marcación (hours) o el reporte de incidencias; horas por día y por persona (no cambian el pago).
+3. **Personas:** la base de la temporada (como la hoja BASE INICIAL): antiguo/nuevo, rol, línea, restricción y retiro. Se sube en Excel o se suma desde Personas.
+4. **Liquidación:** cuánto gana cada persona por concepto; toca una fila para ver su detalle día por día. Se descarga en Excel (liquidación + detalle diario).
+5. **Parámetros:** todos los montos, escalones, paquetes y roles son editables; también el % de calidad, la meta global, el divisor de empaque, el tope de ausencias y si se paga a retirados. Hay un botón para multiplicar todos los montos por un % (de San Valentín a Día de la Madre = 65 %).
+6. **Cortes de pago:** cada corte paga lo ganado hasta una fecha menos lo ya pagado, y guarda una foto que no cambia. Se descarga en Excel.
 
 ### Tableros e Indirectos
 
@@ -404,6 +430,8 @@ Requisitos: **Node.js 18 o superior**.
    - `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (como en `.env`).
    - `SUPABASE_SERVICE_ROLE_KEY` (solo en Vercel): la usan crear/gestionar usuarios y la copia automática.
    - `CRON_SECRET` (una clave larga inventada por ti): protege la tarea programada.
+   - `BON_SUPABASE_URL` y `BON_SUPABASE_SERVICE_ROLE_KEY` (secretas): la **base de datos aparte de Bonificaciones** (ver «Base de datos de Bonificaciones»).
+   - `VITE_URL_PUBLICA` (opcional, pública): la dirección de la app en Vercel (`https://…`). Solo se usa al generar un QR del TIC desde tu computador, para que el QR abra en el celular.
    - `VAPID_PRIVATE_KEY` (secreta) y `VAPID_SUBJECT` (`mailto:tucorreo@ejemplo.com`), más `VITE_VAPID_PUBLIC_KEY` (pública, se incrusta al compilar): son las llaves de los **avisos fuera de la app**. Se generan con `npx web-push generate-vapid-keys`.
 3. Pulsa **Deploy**. Cada `git push` republica sola.
 
@@ -417,6 +445,14 @@ Requisitos: **Node.js 18 o superior**.
 2. Si hay secciones nuevas en el SQL, ejecútalas en Supabase.
 3. `git push`. La app instalada se actualiza sola.
 
+### Base de datos de Bonificaciones (proyecto aparte)
+
+1. En **supabase.com** → *New project* (por ejemplo «tmcontrol-bonificaciones»). El plan gratis da 500 MB solo para esto.
+2. En ese proyecto: *SQL Editor → New query* → pega `supabase/bonificaciones_base_aparte.sql` → *Run*. Crea las tablas `bon_*` cerradas al público (solo entra el servidor).
+3. En ese proyecto: *Project Settings → API* → copia la **Project URL** y la llave **service_role**.
+4. En **Vercel → Settings → Environment Variables** agrega `BON_SUPABASE_URL` (la URL) y `BON_SUPABASE_SERVICE_ROLE_KEY` (la service_role) → *Redeploy*. En tu computador pon las mismas dos en `.env`.
+5. Si falta algo, Configuración y el módulo lo dicen con un mensaje claro («Falta conectar la base de datos de Bonificaciones…»). El resto de la app sigue igual.
+
 ### Comandos útiles
 
 | Comando | Para qué |
@@ -428,6 +464,7 @@ Requisitos: **Node.js 18 o superior**.
 | `npm run verificar-secretos` | Revisa que no haya llaves ni contraseñas escritas en el proyecto y que `.gitignore` proteja los `.env` |
 | `npm run verificar-arranque` | Comprueba que el arranque de la app no cargue librerías pesadas (Excel, PDF, gráficos) |
 | `npm run verificar-manual` | Comprueba que cada módulo y la versión actual estén en este manual |
+| `npm run probar-bonificaciones` | Prueba el cálculo de Bonificaciones con casos reales del Excel (escalones, asistencia, calidad, meta global, cortes) |
 | `npm run revisar-instalacion` | Busca archivos `package.json` dañados en `node_modules` |
 | `npm run diagnosticar-build` | Señala qué archivo falló si la compilación se detiene |
 
@@ -479,6 +516,48 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.47.2 — 02/12/2026 · Parejas clasificador–bonchador como tabla por línea (≈ 1 día)
+
+En Líneas, las parejas del día se ven ahora como la tabla de bonchadores: **Clasificador, Bonchador, Formadora, Línea, Rendimiento y Devoluciones**, ordenadas por línea. El rendimiento (tallos/h del día) y las devoluciones (con el período que elijas en «Devoluciones») son los del bonchador, los mismos que toma su clasificador en el Tablero Integrado. Verde si cumple la meta por hora, rojo si no. No hace falta correr SQL.
+
+### Versión 1.47.1 — 02/12/2026 · Asignar clasificador: buscar por código (≈ 1 día)
+
+En Líneas → «Asigna un clasificador a un bonchador», los buscadores de **bonchador** y de **clasificador** encuentran por **nombre**, por **código** (el corto, la mesa) o por **Emp.Cod**. Cada resultado muestra su código y su Emp.Cod para no confundir a dos personas con el mismo nombre.
+
+### Versión 1.47.0 — 02/12/2026 · Personas: catálogo completo y nómina que agrega personas (≈ 1 día)
+
+**Arreglo importante:** el catálogo de Personas se pedía de una sola vez y la base entrega como máximo 1.000 filas; con más personas (contando inactivas), las últimas por orden alfabético no llegaban: no se encontraban al **asignar clasificador** en Líneas, ni en el TIC, ni en «Cambiar persona», y al subir archivos la app creía que «no estaban». Ahora se leen todas, de a 1.000. **Nómina «ACTIVOS TM»:** las personas **ACTIVAS** (manufactura y empaque) que no están en el catálogo **se agregan** al aplicar (antes solo se avisaba), con su ID de nómina como Emp.Cod; las de otras áreas, si se marca la casilla. Quien figura ACTIVO en nómina ya no pasa a inactivo solo por no venir en el listado de Boncheo (clasificadoras, indirectas). También se acepta el **«ACTIVOS TM» corto**, el que solo trae una hoja con ID y NOMBRE (p. ej. «Hoja4»): solo agrega personas, no retira a nadie. Las personas sin Emp.Cod del listado de Boncheo se siguen guardando.
+
+### Versión 1.46.0 — 02/12/2026 · Bonificaciones: Inicio, Parejas, Asistencia, Calidad y Horas extras (≈ 3 días)
+
+Bonificaciones trae ahora todo lo de las 32 hojas del Excel (también las ocultas). **Inicio**: por qué está activo el módulo, cómo se gana la bonificación con los valores de la temporada, qué falta, la rutina diaria y de dónde sale cada dato. **Parejas** (hoja PAREJAS DIA): las parejas bonchador–clasificador de cada día vienen solas de Líneas, con línea, rendimiento, asistencia, calidad y lo que gana cada uno; se cambian solo para Bonificaciones, con resumen por día y descarga en Excel. A quien es bonchador o clasificador, el **rol del día** lo da su pareja. **Asistencia** (AUSENCIAS, EXTRAS, DIAS TRABAJADOS, ACTIVO4): activos, quién vino, quién faltó por tipo y con su rol del día, quién llegó y quién se fue cada día, presentismo a mano y en Excel, y días trabajados y ausencias por persona; quien queda **inactivo en Personas** sale solo de la temporada desde su fecha. **Calidad** (CALIDAD): por día y por persona, quiénes quedan bajo el mínimo. **Horas extras** (EXTRAS y EXTRAS 13-16): por persona y en total, desde la marcación o el reporte de incidencias. Cada carga trae su **Plantilla**. En Resumen, **Quiénes más ganan**. Requiere un SQL corto en la base de Bonificaciones (columna `pareja`).
+
+### Versión 1.45.1 — 02/12/2026 · Vistas previas como la foto (≈ 1 día)
+
+En el celular, las vistas previas de las imágenes (Ranking del turno, reportes…) vuelven a mostrarse como la tabla original, igual a la foto que se descarga: ya no se convierten en tarjetas.
+
+### Versión 1.45.0 — 02/12/2026 · Celular compacto e iPhone, y QR del TIC más seguros de usar (≈ 2 días)
+
+**Celular:** la barra de abajo queda pegada al borde (respeta la barra de inicio del iPhone) con **Dashboard, Rendimientos, Reportes y TIC**, más **Más** para el resto de módulos (un punto dorado indica que estás en uno de ellos). Se esconde mientras el teclado está abierto, para que no quede flotando a media pantalla. La barra de arriba es opaca (ya no se ve el contenido por detrás) y no se repite el título gigante del módulo. Indicadores más pequeños, dos por fila. Las tablas se ven como **tarjetas compactas**: el nombre arriba y los datos en una rejilla de tres, con su etiqueta encima (una fila ocupa unas tres líneas en vez de ocho); también la fila de totales de Devoluciones. Las ventanas a pantalla completa (credencial QR, vistas previas) dejan la **X** fuera de la zona de la hora.
+
+**QR del TIC:** la credencial abre aunque se recargue la página; nuevo botón **Probar** para abrirla desde el mismo equipo; si el QR se genera desde el computador (`localhost`) la app avisa que en un celular no abre, y con la variable `VITE_URL_PUBLICA` el QR apunta a la app publicada.
+
+### Versión 1.44.2 — 02/12/2026 · Eliminar temporadas de bonificaciones (≈ 1 día)
+
+En *Configuración → Temporada de bonificaciones* aparece la lista **Temporadas guardadas** con el botón **Eliminar** (solo Administrador). Borra la temporada y todo lo suyo (personas, días, parámetros y cortes de pago) y pide escribir el nombre exacto para confirmar; no se puede deshacer. Para terminar una temporada conservando el historial sigue estando **Cerrar temporada**. Se agrega la guía visual en PDF «Cómo usar Bonificaciones».
+
+### Versión 1.44.1 — 02/12/2026 · Revisar la conexión de Bonificaciones (≈ 1 día)
+
+Si la base aparte de Bonificaciones no responde, Configuración dice exactamente qué falta (variable vacía, URL mal pegada, llave publishable en vez de la secreta, la misma URL de la base principal, proyecto sin las tablas…) con el botón «Revisar la conexión». El servidor ahora limpia solo los espacios o saltos de línea que quedan al pegar las variables en Vercel.
+
+### Versión 1.44.0 — 01/12/2026 · Bonificaciones de temporada dentro de la app (≈ 3 días)
+
+Nuevo módulo **Bonificaciones** que reemplaza el Excel de bonificaciones de poscosecha. Sus datos se guardan en una **base de datos aparte** (segundo proyecto de Supabase), a la que solo entra el servidor. Se activa en Configuración con una temporada (nombre y fechas); mientras está activa aparece en el menú (solo Administrador e Ingeniero) y la app entra en modo rendimiento. Usa lo que la app ya tiene (rendimientos de boncheo, parejas clasificador-bonchador, línea de cada persona, tallos por línea de Clasificación, meta del día) y pide solo lo que falta: meta por línea, cajas de empaque, rendimiento general y los Excel de marcación, ausencias y calidad. Liquidación por persona, detalle diario, cortes de pago y todos los montos editables. El cálculo se comparó contra las 4.853 filas del Excel de Día de la Madre 2026 y coincide al centavo.
+
+### Versión 1.43.10 — 01/12/2026 · Aviso de que la app se actualiza sola (≈ 1 día)
+
+En «Cómo se usa → Novedades» hay un aviso fijo: cada vez que se sube una nueva versión a GitHub, la app la detecta, muestra «Actualizando…» y se recarga sola. El aviso que aparece al actualizar ahora dice que se subió una versión nueva a GitHub.
 
 ### Versión 1.43.9 — 01/12/2026 · Al recargar ya sale del color de la festividad y vuelven las entradas originales (≈ 1 día)
 

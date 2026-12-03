@@ -68,6 +68,10 @@ export const MODULOS = {
     // Resúmenes de la finca (con cifras de todo el personal) → Administrador, Ingeniero y Supervisor (el Supervisor los ve y los descarga; no edita nada).
     roles: ['administrador', 'ingeniero', 'supervisor']
   },
+  bonificaciones: {
+    // Bonificaciones de temporada (montos de pago): solo Administrador e Ingeniero, y solo mientras hay una temporada activa (ver lib/temporada.js).
+    roles: ['administrador', 'ingeniero']
+  },
   ayuda: {
     // Cómo se usa: el manual dentro de la app, para todos.
     roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']

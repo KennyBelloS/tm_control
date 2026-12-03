@@ -46,7 +46,7 @@ export function iniciarActualizacionAutomatica() {
   let actualizar = null, pendiente = false;
   const aplicar = () => {
     if (hayTareasEnCurso()) { setTimeout(aplicar, 5000); return; }              // espera a que termine la carga o el guardado
-    mostrarAviso('Hay una versión nueva. Actualizando…');
+    mostrarAviso('Se subió una versión nueva a GitHub. Actualizando la app…');
     setTimeout(() => {
       actualizar && actualizar(true);                                           // true = activar la nueva versión y recargar
       setTimeout(() => window.location.reload(), 2500);                         // seguro: si la pantalla no estaba "controlada" por el service worker, igual se recarga

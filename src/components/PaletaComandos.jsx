@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSesion } from '../lib/useSesion';
 import { puedeVer } from '../lib/roles';
 import { MODULOS_PRINCIPALES, MODULOS_GESTION, MODULOS_TECNICOS } from './Sidebar';
+import { leerTemporadaGuardada } from '../lib/temporada';
 import { abrirPanelEfectos } from '../lib/efectos';
 
 const ACCIONES = [
@@ -24,7 +25,7 @@ export default function PaletaComandos() {
   const opciones = useMemo(() => {
     const rol = sesion?.rol;
     const modulos = [...MODULOS_PRINCIPALES, ...MODULOS_GESTION, ...MODULOS_TECNICOS]
-      .filter(m => puedeVer(rol, m.key)).map(m => ({ to: m.to, icon: m.icon, label: m.titulo ? `${m.label} · ${m.titulo}` : m.label, tipo: 'Ir a', palabras: m.titulo ? 'colaborador persona integral índice tablero' : '' }));
+      .filter(m => puedeVer(rol, m.key) && (!m.temporada || leerTemporadaGuardada())).map(m => ({ to: m.to, icon: m.icon, label: m.titulo ? `${m.label} · ${m.titulo}` : m.label, tipo: 'Ir a', palabras: m.titulo ? 'colaborador persona integral índice tablero' : '' }));
     const acciones = ACCIONES.filter(a => puedeVer(rol, a.clave)).map(a => ({ ...a, tipo: 'Acción' }));
     const q = texto.trim().toLowerCase();
     const efectos = [{ fn: abrirPanelEfectos, icon: 'fa-wand-magic-sparkles', label: 'Efectos y festividades', tipo: 'Ajuste', palabras: 'halloween navidad san valentín festivo tema decoración animaciones confeti' }];

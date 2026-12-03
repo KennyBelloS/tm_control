@@ -187,20 +187,31 @@ export async function eliminarPersonaModulo(id) {
   if (!data || data.length === 0) throw new Error('No se eliminó nada: tu usuario no tiene permiso para borrar personas.');
 }
 
+/**
+ * Trae TODAS las filas de una consulta, de a 1.000 (el máximo que entrega Supabase por pedido).
+ * Antes el catálogo de Personas se pedía de una sola vez y, al pasar de 1.000 personas (contando inactivas), las últimas por orden
+ * alfabético no llegaban: no se encontraban al asignar clasificador y la subida de archivos creía que «no estaban».
+ * Se ordena además por id para que el corte entre páginas sea estable.
+ */
+async function traerTodas(consulta) {
+  const filas = [];
+  for (let desde = 0; desde < 200000; desde += 1000) {
+    const { data, error } = await consulta().range(desde, desde + 999);
+    if (error) return { data: null, error };
+    filas.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: filas, error: null };
+}
 export async function listarPersonasModulo() {
-  let { data, error } = await supabase
-    .from('personas')
-    .select('id, nombre, codigo_empleado, rol, activo, mesa, inactivo_desde, no_eliminar')
-    .order('nombre', { ascending: true });
+  const leer = cols => traerTodas(() => supabase.from('personas').select(cols).order('nombre', { ascending: true }).order('id', { ascending: true }));
+  let { data, error } = await leer('id, nombre, codigo_empleado, rol, activo, mesa, inactivo_desde, no_eliminar');
   if (error && /inactivo_desde|no_eliminar/i.test(error.message || '')) {        // aún no se corrió el SQL de inactivas: todo sigue igual, sin plazo de 7 meses
-    ({ data, error } = await supabase.from('personas').select('id, nombre, codigo_empleado, rol, activo, mesa').order('nombre', { ascending: true }));
+    ({ data, error } = await leer('id, nombre, codigo_empleado, rol, activo, mesa'));
   }
   if (error) {
     // Si todavía no se corrió el SQL (columna "mesa"), todo sigue funcionando sin ella.
-    ({ data, error } = await supabase
-      .from('personas')
-      .select('id, nombre, codigo_empleado, rol, activo')
-      .order('nombre', { ascending: true }));
+    ({ data, error } = await leer('id, nombre, codigo_empleado, rol, activo'));
     if (error) throw error;
   }
   return data || [];
@@ -237,6 +248,34 @@ export async function insertarPersonasDesdeExcel(personas) {
   }
   if (r.error) throw r.error;
   return { insertados: r.count ?? personas.length };
+}
+
+/**
+ * Une a la misma persona: la que está «sin código» (origen) pasa a la que tiene su Emp.Cod (destino). Lo hace la base (función unir_personas):
+ * mueve asignaciones, parejas de clasificador, credenciales… y borra la fila sin código. Si el SQL no se ha corrido, avisa con un error claro.
+ */
+export async function unirPersonas(origenId, destinoId) {
+  const { data, error } = await supabase.rpc('unir_personas', { p_origen: Number(origenId), p_destino: Number(destinoId) });
+  if (error) {
+    if (/unir_personas|PGRST202|42883|could not find/i.test(`${error.code || ''} ${error.message || ''}`)) { const e = new Error('Falta correr el SQL «Unir personas» (migracion_unir_personas.sql) en la base principal.'); e.sinSql = true; throw e; }
+    throw error;
+  }
+  return data || {};
+}
+
+/**
+ * Agrega al catálogo personas ACTIVAS de la nómina que no estaban (id = ID de nómina = Emp.Cod). Si alguna ya existe no se toca (ignoreDuplicates).
+ */
+export async function agregarPersonasNomina(lista) {
+  const filas = (lista || []).map(f => ({ id: Number(f.id), nombre: String(f.nombre || '').replace(/\{\}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120), codigo_empleado: String(f.id), rol: null, activo: true }))
+    .filter(f => Number.isInteger(f.id) && f.id > 0 && f.nombre);
+  let agregadas = 0;
+  for (let i = 0; i < filas.length; i += 500) {
+    const { data, error } = await supabase.from('personas').upsert(filas.slice(i, i + 500), { onConflict: 'id', ignoreDuplicates: true }).select('id');
+    if (error) throw error;
+    agregadas += data?.length ?? 0;
+  }
+  return { agregadas };
 }
 
 /**
@@ -984,7 +1023,7 @@ export async function getPersonasCompleto() {
   const {
     data,
     error
-  } = await supabase.from('personas').select('id, nombre').order('id');
+  } = await traerTodas(() => supabase.from('personas').select('id, nombre').order('id'));
   if (error) throw error;
   return data || [];
 }

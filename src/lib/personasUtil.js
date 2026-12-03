@@ -152,10 +152,19 @@ export function cruzarNomina(filasCrudas, actuales) {
   const reactivar = usable ? buenas.filter(e => !e.p.activo && e.fila.estado === 'ACTIVO' && esAreaNomina(e.fila.area)).map(e => e.p) : [];
   const fueraDeArea = buenas.filter(e => !esAreaNomina(e.fila.area)).length;
   const enCatalogo = new Set(buenas.map(e => e.fila.id));
-  const activasArea = filas.filter(f => f.estado === 'ACTIVO' && esAreaNomina(f.area));
-  const faltanEnCatalogo = activasArea.filter(f => !enCatalogo.has(f.id)).map(f => ({ id: f.id, nombre: f.nombre, area: f.area }));
+  const conArea = filas.some(f => f.area);                                    // el «ACTIVOS TM» corto (solo ID y NOMBRE) no trae área
+  const areaValida = f => (conArea ? esAreaNomina(f.area) : true);
+  const activasArea = filas.filter(f => f.estado === 'ACTIVO' && areaValida(f));
+  // v1.47: las ACTIVAS que no están en el catálogo se AGREGAN (antes solo se avisaba): así cualquiera de la base subida se puede asignar
+  // (p. ej. como clasificadora). No se agrega a quien ya existe con otro código pero el mismo nombre. Con menos de 5 coincidencias por código
+  // no se puede verificar el cruce, pero los ID de la nómina son los Emp.Cod; si hay 5 o más y menos de la mitad coinciden, no se agrega nadie.
+  const nombresCatalogo = new Set(actuales.map(p => clavePorNombre(p.nombre)));
+  const idsCatalogo = new Set(actuales.map(p => Number(p.id)));
+  const confiable = porCodigo.length < 5 || coincidencia >= 0.5;
+  const faltanEnCatalogo = activasArea.filter(f => !enCatalogo.has(f.id) && !idsCatalogo.has(f.id) && !nombresCatalogo.has(clavePorNombre(f.nombre))).map(f => ({ id: f.id, nombre: f.nombre, area: f.area }));
+  const otrasAreas = conArea ? filas.filter(f => f.estado === 'ACTIVO' && !esAreaNomina(f.area) && !idsCatalogo.has(f.id) && !nombresCatalogo.has(clavePorNombre(f.nombre))).map(f => ({ id: f.id, nombre: f.nombre, area: f.area })) : [];
   const repetidas = filasCrudas.length - filas.length;
-  return { usable, evaluadas: porCodigo.length, iguales, coincidencia, retirar, reactivar, estadoDe, areaDe, fueraDeArea, activasArea: activasArea.length, faltanEnCatalogo, repetidas, porNombreHalladas: encontradas.filter(e => e.porNombre).length };
+  return { usable, confiable, evaluadas: porCodigo.length, iguales, coincidencia, retirar, reactivar, estadoDe, areaDe, fueraDeArea, activasArea: activasArea.length, faltanEnCatalogo, otrasAreas, conArea, repetidas, porNombreHalladas: encontradas.filter(e => e.porNombre).length };
 }
 /**
  * Plan completo con una o dos fuentes: el listado de ACTIVAS de Boncheo (quien no aparece se inactiva) y la nómina (quien figura RETIRADO se inactiva).
@@ -167,6 +176,10 @@ export function planCompleto({ listas = [], nomina = null, actuales, omitirSinCo
   const base = listas.length ? planInactivacion([...union.values()], actuales, { omitirSinCodigo }) : { inactivar: [], reactivar: [], nuevas: [], otroNombre: [], activasAntes: actuales.filter(p => p.activo).length };
   const cruce = nomina ? cruzarNomina(nomina.filas, actuales) : null;
   const retiradasIds = new Set((cruce?.retirar || []).map(e => e.p.id));
+  // Quien figura ACTIVO en nómina (manufactura/empaque) NO se inactiva solo por no venir en el listado de Boncheo: clasificadoras, indirectas…
+  const activaEnNomina = p => cruce?.usable && cruce.estadoDe.get(p.id) === 'ACTIVO' && esAreaNomina(cruce.areaDe.get(p.id));
+  const mantenidas = base.inactivar.filter(activaEnNomina);
+  base.inactivar = base.inactivar.filter(p => !activaEnNomina(p));
   const inact = new Map(base.inactivar.map(p => {
     const est = cruce?.estadoDe.get(p.id);
     return [p.id, { ...p, razon: retiradasIds.has(p.id) ? 'ambos' : 'listado', nota: est && !nominaRetirado(est) ? `sigue ${est} en nómina` : '' }];
@@ -176,7 +189,27 @@ export function planCompleto({ listas = [], nomina = null, actuales, omitirSinCo
   for (const p of cruce?.reactivar || []) if (!reactivarMap.has(p.id) && !inact.has(p.id)) reactivarMap.set(p.id, { ...p, razon: 'nomina' });
   const reactivar = [...reactivarMap.values()];
   const inactivar = [...inact.values()];
-  return { inactivar, reactivar, nuevas: base.nuevas, otroNombre: base.otroNombre, activasAntes: base.activasAntes, proporcion: base.activasAntes ? inactivar.length / base.activasAntes : 0,
-    nomina: cruce && { usable: cruce.usable, evaluadas: cruce.evaluadas, iguales: cruce.iguales, coincidencia: cruce.coincidencia, retiradas: cruce.retirar.length, porNombre: cruce.porNombreHalladas, total: nomina.total, estados: nomina.estados, activosNomina: nomina.estados?.ACTIVO ?? null,
+  return { inactivar, reactivar, nuevas: base.nuevas, otroNombre: base.otroNombre, activasAntes: base.activasAntes, proporcion: base.activasAntes ? inactivar.length / base.activasAntes : 0, mantenidas,
+    agregar: cruce?.confiable ? cruce.faltanEnCatalogo : [], agregarOtras: cruce?.confiable ? cruce.otrasAreas : [],
+    nomina: cruce && { usable: cruce.usable, confiable: cruce.confiable, tipo: nomina.tipo || 'nomina', hoja: nomina.hoja, conArea: cruce.conArea, evaluadas: cruce.evaluadas, iguales: cruce.iguales, coincidencia: cruce.coincidencia, retiradas: cruce.retirar.length, porNombre: cruce.porNombreHalladas, total: nomina.total, estados: nomina.estados, activosNomina: nomina.estados?.ACTIVO ?? null,
       activasArea: cruce.activasArea, fueraDeArea: cruce.fueraDeArea, faltanEnCatalogo: cruce.faltanEnCatalogo, repetidas: cruce.repetidas, estadoDe: cruce.estadoDe, areaDe: cruce.areaDe } };
+}
+
+/* ---------- La misma persona dos veces: una «sin código» y otra con su Emp.Cod ---------- */
+/**
+ * Parejas a unir: persona SIN código (id fijo calculado del nombre) y persona CON código cuyo nombre es el mismo (sin importar el orden de las
+ * palabras, tildes ni «{}»). Solo cuando hay UNA sola persona con código con ese nombre; si hay dos o más, no se adivina (va en «dudosas»).
+ * → { unir: [{ origen, destino }], dudosas: [{ origen, candidatos }] }
+ */
+export function repetidasSinCodigo(actuales = []) {
+  const clave = n => clavePorNombre(String(n || '').replace(/\{\}/g, ' '));
+  const conCodigo = new Map();
+  for (const p of actuales) { if (esSinCodigo(p) || Number(p.id) >= ID_SIN_CODIGO_BASE) continue; const k = clave(p.nombre); if (!k) continue; if (!conCodigo.has(k)) conCodigo.set(k, []); conCodigo.get(k).push(p); }
+  const unir = [], dudosas = [];
+  for (const p of actuales) {
+    if (!esSinCodigo(p)) continue;
+    const c = conCodigo.get(clave(p.nombre)) || [];
+    if (c.length === 1) unir.push({ origen: p, destino: c[0] }); else if (c.length > 1) dudosas.push({ origen: p, candidatos: c });
+  }
+  return { unir, dudosas };
 }

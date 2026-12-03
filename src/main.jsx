@@ -66,12 +66,16 @@ import './identidad/curva.css';                   // v1.31: TIC → Curva de apr
 import { activarProfundidad } from './lib/profundidad';
 import { instalarAgua } from './identidad/agua/agua';
 import './styles/cambiar-persona.css';          // v1.43.4: cambiar la persona de un registro del Histórico
+import './styles/movil-compacto.css';          // v1.45: celular compacto (barra inferior, tablas en rejilla, áreas seguras del iPhone)
 import './styles/fluidez.css';                  // v1.43.4: fluidez (animaciones solo con opacidad/transform), SIEMPRE al final
 import ErrorBoundary from './components/ErrorBoundary';
 import { aplicarAjustesIniciales } from './lib/ajustesUI';
 import { aplicarAjustesEfectos } from './lib/efectos';
+import { aplicarModoRendimiento } from './lib/temporada';
+import './styles/bonificaciones-modo.css';     // v1.44: modo rendimiento en temporada (va después de fluidez.css)
 aplicarAjustesIniciales();   // menú y densidad recordados, antes de dibujar (evita el parpadeo)
 aplicarAjustesEfectos();     // efectos y festividad recordados (también antes de dibujar)
+aplicarModoRendimiento();    // temporada de bonificaciones activa → modo rendimiento desde el primer cuadro
 instalarAgua();              // efecto de agua en los botones marcados con data-agua
 ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode>
     <ErrorBoundary>

@@ -101,3 +101,8 @@
 .cn-tarjeta label{ font-family:var(--f-ui,'Instrument Sans',system-ui,sans-serif); letter-spacing:normal; text-transform:none; }
 .qr-otra{ border:1px solid var(--regla,#D9D2BF); border-radius:8px; background:rgba(255,255,255,.55); padding:0 14px; } .qr-otra > summary{ cursor:pointer; min-height:46px; display:flex; align-items:center; font-weight:600; font-size:14px; color:#0F3D22; } .qr-otra[open] > summary{ border-bottom:1px solid var(--regla,#D9D2BF); margin-bottom:14px; } .qr-otra > *:last-child{ margin-bottom:14px; }
 .qr-otra > .qr-paso, .qr-otra > .alert, .qr-otra > .qr-generar{ margin-bottom:18px; }
+/* v1.45: botón «Probar» (abre la credencial en otra pestaña) y aviso cuando el QR apunta al computador */
+.qr-acciones a.btn-secondary{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+.qr-acciones a[aria-disabled="true"]{ opacity:.5; pointer-events:none; }
+.qr-local{ margin:10px 0 0; padding:10px 12px; border-radius:12px; font-size:12.5px; line-height:1.45; color:#7A1428; background:#FBEAEE; box-shadow:inset 0 0 0 1px #F0C5CF; }
+.qr-local code{ font-size:11.5px; }

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import logo from '../assets/logo-icon.png';
 import TicPublico from '../components/TicPublico';
-import { leerCredencial, tokenDelEnlace, tokenValido } from '../lib/credencialQr';
+import { leerCredencial, tokenDePagina, tokenValido } from '../lib/credencialQr';
 
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 const nombreBonito = n => String(n || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
@@ -13,7 +13,7 @@ const nf = n => Math.round(Number(n) || 0).toLocaleString('es-CO');
 function cuenta(ms) { if (ms <= 0) return '00:00:00'; const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); const p = x => String(x).padStart(2, '0'); return d ? `${d} d ${p(h)} h` : `${p(h)}:${p(m)}:${p(s % 60)}`; }
 
 export default function Credencial() {
-  const token = useMemo(() => tokenDelEnlace(), []);
+  const token = useMemo(() => tokenDePagina('tm_cred_pub'), []);
   const [estado, setEstado] = useState(tokenValido(token) ? 'cargando' : 'invalida'), [c, setC] = useState(null), [desfase, setDesfase] = useState(0), [ahora, setAhora] = useState(Date.now());
   useEffect(() => {
     document.title = 'Credencial · Torremolinos'; const meta = document.createElement('meta'); meta.name = 'robots'; meta.content = 'noindex,nofollow'; document.head.appendChild(meta);

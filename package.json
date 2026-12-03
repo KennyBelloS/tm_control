@@ -1,7 +1,7 @@
 {
   "name": "torremolinos-control",
   "private": true,
-  "version": "1.43.9",
+  "version": "1.47.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "verificar-arranque": "node scripts/verificar-arranque.mjs",
     "verificar-manual": "node scripts/verificar-manual.mjs",
+    "probar-bonificaciones": "node scripts/probar-bonificaciones.mjs",
     "verificar-arquitectura": "node scripts/verificar-arquitectura.mjs",
     "revisar-instalacion": "node scripts/revisar-instalacion.cjs",
     "diagnosticar-build": "node -r ./scripts/diagnosticar-json.cjs node_modules/vite/bin/vite.js build",

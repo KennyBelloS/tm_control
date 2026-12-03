@@ -19,8 +19,20 @@ export const ALCANCES = [
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export function fabricarToken() { return b64url(crypto.getRandomValues(new Uint8Array(32))); }
 export async function huella(token) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-export const enlace = token => `${location.origin}/credencial#${token}`;
+/** Dirección pública de la app para los enlaces. Si se genera desde el computador (localhost) y existe VITE_URL_PUBLICA, se usa esa:
+    un QR que apunta a «localhost» no abre en ningún celular. */
+const urlPublica = () => { const v = String(import.meta.env?.VITE_URL_PUBLICA || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s/]+/.test(v) ? v : ''; };
+const hostLocal = () => typeof location !== 'undefined' && /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])/.test(location.hostname);
+export const baseEnlaces = () => (hostLocal() && urlPublica()) || location.origin;
+/** true cuando el QR quedaría apuntando al computador (no abre en el celular). */
+export const enlaceSoloLocal = () => hostLocal() && !urlPublica();
+export const enlace = token => `${baseEnlaces()}/credencial#${token}`;
 export const tokenDelEnlace = (hash = typeof location !== 'undefined' ? location.hash : '') => String(hash || '').replace(/^#/, '').trim();
+/** Toma el token del enlace y lo guarda en la pestaña: si la persona recarga la página (el enlace ya se limpió), no se pierde. */
+export function tokenDePagina(clave) {
+  const t = tokenDelEnlace();
+  try { if (tokenValido(t)) { sessionStorage.setItem(clave, t); return t; } return sessionStorage.getItem(clave) || t; } catch { return t; }
+}
 export const tokenValido = t => /^[A-Za-z0-9_-]{43}$/.test(t || '');
 
 /** Crea una credencial por persona. Devuelve [{ persona, token, url, expira_en, id }] (el token SOLO se puede ver ahora). */
@@ -54,7 +66,7 @@ export const estadoDe = c => (c.revocada_en ? 'revocada' : new Date(c.expira_en)
 
 /* ---------- Puesto de consulta (QR general): la persona escanea, escribe su nombre y ve su TIC ----------
    Misma seguridad que la credencial: el token solo vive en el enlace (fragmento #) y la base guarda su huella; vence y se revoca. */
-export const enlaceConsulta = token => `${location.origin}/consulta#${token}`;
+export const enlaceConsulta = token => `${baseEnlaces()}/consulta#${token}`;
 const cargarEnLotes = async (tabla, filas, tam = 25) => { for (let i = 0; i < filas.length; i += tam) { const { error } = await supabase.from(tabla).insert(filas.slice(i, i + tam)); if (error) throw error; } };
 /** Crea el puesto de consulta con la foto del TIC de cada persona (datos = [{ persona, datos }]). Devuelve { id, token, url, expira_en }. */
 export async function crearConsulta({ minutos, exigeCodigo, periodo, personas }) {

@@ -2,7 +2,7 @@
    (QR + enlace), con cuenta regresiva real; se pueden copiar, descargar/imprimir y revocar. Abajo, las credenciales que has emitido, con su estado. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buscarPersonas } from '../../lib/buscarColaborador';
-import { DURACIONES, crearCredenciales, crearConsulta, listarConsultas, revocarConsulta, estadoDe, listarCredenciales, revocarCredencial, recordarCredencial, credencialDeSesion, olvidarCredencial } from '../../lib/credencialQr';
+import { DURACIONES, crearCredenciales, crearConsulta, listarConsultas, revocarConsulta, estadoDe, listarCredenciales, revocarCredencial, recordarCredencial, credencialDeSesion, olvidarCredencial, enlaceSoloLocal } from '../../lib/credencialQr';
 import { avisar } from '../../lib/avisos';
 import { cargarTableroColaborador, contextoTIC } from '../../lib/colaborador';
 import { PESOS_DEFECTO, TIPOS_PERIODO } from '../../lib/colaboradorCalculos';
@@ -34,8 +34,10 @@ function Tarjeta({ c, ahora, onRevocar, revocada }) {
       <div className="qr-acciones">
         <button type="button" className="btn-secondary" onClick={copiar} disabled={vencida}><i className="fa-solid fa-link"></i> Copiar enlace</button>
         <button type="button" className="btn-secondary" onClick={descargar} disabled={vencida}><i className="fa-solid fa-download"></i> Descargar QR</button>
+        <a className="btn-secondary" href={c.url} target="_blank" rel="noopener noreferrer" aria-disabled={vencida} onClick={e => { if (vencida) e.preventDefault(); }}><i className="fa-solid fa-arrow-up-right-from-square"></i> Probar</a>
         <button type="button" className="btn-secondary qr-revocar" onClick={() => onRevocar(c.id)} disabled={vencida}><i className="fa-solid fa-ban"></i> Revocar</button>
       </div>
+      {enlaceSoloLocal() && <p className="qr-local" role="alert"><i className="fa-solid fa-triangle-exclamation"></i> Este QR apunta a tu computador (<b>{location.host}</b>): <b>en un celular no abre</b>. Genéralo desde la app publicada (tu dirección de Vercel) o pon <code>VITE_URL_PUBLICA</code> en tu .env.</p>}
     </article>
   );
 }
@@ -75,7 +77,7 @@ function PuestoConsulta({ personas, tablero, sinActivar, onSinActivar }) {
       {prog && <div className="qr-prog" role="progressbar" aria-valuenow={prog.n} aria-valuemax={prog.total}><i style={{ width: `${prog.total ? prog.n / prog.total * 100 : 0}%` }} /></div>}
       {hecho && <section className="qr-hechas" aria-live="polite"><h3>Listo para pegar</h3>
         <article className="qr-card qr-card-grande"><div className="qr-card-cab"><span className="qr-avatar"><i className="fa-solid fa-id-card-clip"></i></span><div><b>Consulta tu información (TIC)</b><small>{hecho.personas} personas · vence {fecha(hecho.expira_en)}</small></div></div>
-          <div className="qr-marco"><QrSvg texto={hecho.url} tam={240} /></div>
+          <div className="qr-marco"><QrSvg texto={hecho.url} tam={240} /></div>{enlaceSoloLocal() && <p className="qr-local" role="alert"><i className="fa-solid fa-triangle-exclamation"></i> Este QR apunta a tu computador (<b>{location.host}</b>): <b>en un celular no abre</b>. Genéralo desde la app publicada (tu dirección de Vercel) o pon <code>VITE_URL_PUBLICA</code> en tu .env.</p>}
           <p className="qr-reloj"><i className="fa-solid fa-hourglass-half"></i> {restante(new Date(hecho.expira_en) - ahora)}</p>
           <div className="qr-acciones"><button type="button" className="btn-secondary" onClick={copiar}><i className="fa-solid fa-link"></i> Copiar enlace</button><button type="button" className="btn-secondary" onClick={descargar}><i className="fa-solid fa-download"></i> Descargar QR</button><button type="button" className="btn-secondary" onClick={() => window.print()}><i className="fa-solid fa-file-lines"></i> Imprimir</button><button type="button" className="btn-secondary qr-revocar" onClick={() => revocar(hecho.id)}><i className="fa-solid fa-ban"></i> Retirar</button></div></article>
         <p className="qr-nota"><i className="fa-solid fa-circle-info"></i> Los datos son los del momento de generarlo. Para refrescarlos, genera uno nuevo y retira el anterior.</p></section>}

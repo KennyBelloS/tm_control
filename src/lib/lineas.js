@@ -868,3 +868,20 @@ export async function getDetalleRendimientoTurnoActual(metaHora = 470) {
     porLinea: conClasificacion(armarGrupos({ ...base, claveId: 'linea_id', claveNombre: a => a.lineas?.nombre || '—' }), lg.porLinea, clasif)
   };
 }
+
+/** Rendimiento (tallos/hora reales) y tallos de cada persona en un día, del histórico. Map(id → { tallos, rendimiento }). Para las parejas clasificador–bonchador. */
+export async function getRendimientoPersonasDia(fecha, ids) {
+  const lista = [...new Set(ids || [])];
+  if (!fecha || !lista.length) return new Map();
+  const { data, error } = await supabase.from('rendimiento_historico')
+    .select('colaborador_id, total_tallos, tiempo_trabajado_min, tiempo_no_productivo_min').eq('fecha', fecha).in('colaborador_id', lista);
+  if (error) throw error;
+  const m = new Map();
+  for (const h of data || []) {
+    const e = m.get(h.colaborador_id) || { tallos: 0, minutos: 0 };
+    e.tallos += h.total_tallos || 0;
+    e.minutos += Math.max(0, (h.tiempo_trabajado_min || 0) - (h.tiempo_no_productivo_min || 0));
+    m.set(h.colaborador_id, e);
+  }
+  return new Map([...m].map(([id, e]) => [id, { tallos: e.tallos, rendimiento: e.minutos > 0 ? Math.round(e.tallos / (e.minutos / 60)) : null }]));
+}

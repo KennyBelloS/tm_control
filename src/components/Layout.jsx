@@ -3,6 +3,7 @@ import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef
 import { activarMicroInteracciones } from '../lib/microInteracciones';
 import { Outlet, useLocation } from 'react-router-dom';
 import { iniciarEntrada3D } from '../lib/entrada3d';
+import { refrescarTemporada, useTemporada } from '../lib/temporada';
 import ErrorBoundary from './ErrorBoundary';
 import Sidebar from './Sidebar';
 import NavegacionMovil from './NavegacionMovil';
@@ -72,6 +73,7 @@ export default function Layout() {
   useEffect(() => { const f = () => { if (presentandoAhora()) return; setRecarga(r => r + 1); }; window.addEventListener('tm-conexion-restablecida', f); return () => window.removeEventListener('tm-conexion-restablecida', f); }, []);
   useRespaldoAutomatico();                       // copia mensual automática (solo si quien abre la app es administrador)
   const [open, setOpen] = useState(false);
+  const { temporada } = useTemporada();
   const { pathname } = useLocation();
   useEffect(() => { document.documentElement.dataset.modulo = pathname.split('/')[1] || 'inicio'; }, [pathname]);   // solo para el tratamiento visual de cada módulo
   useLayoutEffect(() => {                                                        // mientras entra la pantalla (≈1 s) se pausa el movimiento de fondo (ver fluidez.css)
@@ -88,6 +90,12 @@ export default function Layout() {
     if (ant == null || ant === pathname || i < 0 || j < 0) { if (ant != null && ant !== pathname) raiz.dataset.dir = 'sig'; else delete raiz.dataset.dir; return; }
     raiz.dataset.dir = i > j ? 'sig' : 'ant';
   }, [pathname]);
+  useEffect(() => {                                                              // ¿hay temporada de bonificaciones activa? (menú y modo rendimiento); se vuelve a preguntar al volver a la app
+    refrescarTemporada();
+    const f = () => { if (document.visibilityState === 'visible') refrescarTemporada(); };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, []);
   useEffect(() => iniciarEntrada3D(document.querySelector('.main')), []);                 // las tarjetas y paneles entran en 3D (ver lib/entrada3d.js)
   useEffect(() => activarMicroInteracciones(), []);
   useEffect(() => activarInteraccionesVivas(), []);
@@ -103,7 +111,7 @@ export default function Layout() {
   }, []);
   return <MenuContext.Provider value={() => setOpen(o => !o)}>
       <div className={`overlay ${open ? 'visible' : ''}`} onClick={() => setOpen(false)} />
-      <CapaAmbiente />
+      {!temporada && <CapaAmbiente />}{/* en temporada de bonificaciones (modo rendimiento) no se dibuja el ambiente: aurora, partículas ni aura del cursor */}
       <CalendarioGlobal />
       <CriaturaBorde />
       <BarraRuta />

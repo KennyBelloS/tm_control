@@ -20,7 +20,8 @@ export const cargadores = {
   '/auditoria': () => import('../pages/Auditoria'),
   '/seguridad': () => import('../pages/Seguridad'),
   '/resumenes': () => import('../pages/Resumenes'),
-  '/ayuda': () => import('../pages/Ayuda')
+  '/ayuda': () => import('../pages/Ayuda'),
+  '/bonificaciones': () => import('../pages/Bonificaciones')
 };
 const pedidas = new Map();
 /** Pide la pantalla de esa ruta (una sola vez). Devuelve la promesa; nunca falla en voz alta. */

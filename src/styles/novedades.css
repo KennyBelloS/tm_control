@@ -52,3 +52,6 @@
 
 .nvi-x{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:rgba(255,255,255,.14); flex-shrink:0; } .nvi-x:hover{ background:rgba(255,255,255,.28); }
 .nv-volver{ display:inline-flex; align-items:center; gap:8px; margin:0 0 12px; padding:8px 16px; border-radius:14px; font-weight:800; font-size:13px; color:var(--primary); background:color-mix(in srgb, var(--primary) 12%, transparent); }
+
+.nv-aviso-act{ display:flex; align-items:flex-start; gap:10px; margin:0 0 12px; padding:10px 16px; border-radius:14px; font-size:13px; line-height:1.45; color:var(--text,#1f2937); background:color-mix(in srgb, var(--primary) 9%, #fff); border:1px solid color-mix(in srgb, var(--primary) 22%, transparent); }
+.nv-aviso-act i{ color:var(--primary); margin-top:2px; }

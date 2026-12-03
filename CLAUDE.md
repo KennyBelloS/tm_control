@@ -36,3 +36,10 @@ Solo `transform` y `opacity` en sus animaciones (nada de filtros, blur, sombras 
 Traen colores propios (solo mientras están activas), emoji real, partículas y saludo. El adorno del logo es el emoji de la festividad sobre el logo (`.rail-cab::before`).
 
 - Splash: en festividad toma los colores de la fecha (`--sp-a/b/c/oro` desde `--primary*`/`--gold`) y orbitan sus emojis; sin festividad, verde de marca. Solo transform/opacity.
+
+## Bonificaciones (temporada)
+- Módulo `/bonificaciones` (Administrador e Ingeniero) visible solo con una temporada activa (`bon_temporadas.activa`, se activa en Configuración). Con temporada activa: `html[data-modo-rendimiento]` (sin CapaAmbiente; entradas de módulo se conservan).
+- Motor puro en `src/lib/bonificaciones/calculo.js`, validado contra el Excel MD 2026 (4.853 filas al centavo). Cambios al cálculo → `npm run probar-bonificaciones`.
+- Tablas `bon_*` en una BASE APARTE (segundo proyecto Supabase; SQL `supabase/bonificaciones_base_aparte.sql`, RLS sin políticas). El navegador NUNCA se conecta a ella: todo pasa por `/api/bonificaciones` (Vercel, verifica sesión/rol en la base principal; variables `BON_SUPABASE_URL` y `BON_SUPABASE_SERVICE_ROLE_KEY`). Cliente: `src/lib/bonificaciones/baseBon.js`.
+- Meta/ejecutado global se confirman a mano (la app solo sugiere).
+- Parejas: `bon_dia_persona.pareja` (fila del clasificador; null = la de Líneas, 0 = sin pareja). Rol del día automático por pareja solo para base BONCHADOR/CLASIFICADOR. Inactivos de `personas` (inactivo_desde) retiran de la temporada. Pruebas: `npm run probar-bonificaciones` (39) + comparación con el Excel (4.853 filas).

@@ -604,7 +604,7 @@ export default function Lineas() {
           </div>
         </section>
 
-        <AsignarClasificador fecha={fechaAsignacion} esHoy={fechaAsignacion === hoy} asignaciones={asignaciones} personas={personas} puedeModificar={puedeModificar} />
+        <AsignarClasificador fecha={fechaAsignacion} esHoy={fechaAsignacion === hoy} asignaciones={asignaciones} personas={personas} codigoDe={codigoDe} puedeModificar={puedeModificar} metaHora={metaHora} devInfo={{ ver: verDev, valor: valorDevPersona, ultima: devPersonas?.ultima, periodo: periodoDev, etiqueta: verDev ? etiquetaPeriodo(periodoDev, fechaAsignacion, devPersonas.ultima) : '' }} />
 
         {asignacionesPorLinea.length > 0 && (
           <section className="panel">

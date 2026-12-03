@@ -5,6 +5,7 @@ import logo from '../assets/logo-tm.svg';
 import { puedeVer } from '../lib/roles';
 import { useSesion } from '../lib/useSesion';
 import { novedadActual } from '../lib/novedades';
+import { useTemporada } from '../lib/temporada';
 const versionActual = () => novedadActual()?.version || '';
 // Insignia "Nuevo": se muestra hasta que la persona entra una vez al módulo (se recuerda en el navegador).
 const CLAVE_VISTOS = 'tm_modulos_vistos';
@@ -73,6 +74,13 @@ export const MODULOS_PRINCIPALES = [{
   nuevo: true
 }];
 export const MODULOS_GESTION = [{
+  to: '/bonificaciones',
+  icon: 'fa-gift',
+  label: 'Bonificaciones',
+  sub: 'Temporada',
+  key: 'bonificaciones',
+  temporada: true
+}, {
   to: '/indirectos',
   icon: 'fa-user-gear',
   label: 'Indirectos',
@@ -119,7 +127,8 @@ export default function Sidebar({
   } = useSesion();
   const rol = sesion?.rol;
   const principales = MODULOS_PRINCIPALES.filter(m => puedeVer(rol, m.key));
-  const gestion = MODULOS_GESTION.filter(m => puedeVer(rol, m.key));
+  const { temporada } = useTemporada();
+  const gestion = MODULOS_GESTION.filter(m => puedeVer(rol, m.key) && (!m.temporada || temporada));      // Bonificaciones solo existe con una temporada activa
   const tecnicos = MODULOS_TECNICOS.filter(m => puedeVer(rol, m.key));
   const navRef = useRef(null);
   const { pathname } = useLocation();

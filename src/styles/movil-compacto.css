@@ -1,0 +1,113 @@
+/* =====================================================================
+   v1.45 · CELULAR COMPACTO (iPhone y Android, instalada o en el navegador) — SIEMPRE el último CSS
+   · Barra inferior pegada al borde, con el área segura del iPhone: Dashboard · Rendimientos · Reportes · TIC · Más.
+   · Barra superior opaca (ya no se ve el contenido por detrás) y sin el título gigante repetido.
+   · Indicadores, paneles y tablas más compactos: cada fila de tabla es una tarjeta en rejilla (no una línea por dato).
+   · Ventanas a pantalla completa (QR, vistas previas…) con la X siempre fuera de la zona de la hora y la batería.
+   No cambia colores de marca, datos, rutas ni permisos. Los prefijos «:root:not(#mv)» solo dan prioridad sobre capas anteriores.
+   ===================================================================== */
+
+@media (max-width:1023px){
+  /* ---------- Barra superior: opaca, una fila, respeta la hora y la batería ---------- */
+  :root:not(#mv) .topbar{
+    background:var(--panel,#fff) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+    box-shadow:0 1px 0 var(--border,#E7E5DD), 0 8px 16px -14px rgba(15,61,34,.4) !important;
+    padding-top:calc(var(--sa-top,0px) + 6px) !important; padding-bottom:6px !important; min-height:0 !important;
+  }
+  :root:not(#mv) .topbar::before, :root:not(#mv) .topbar::after{ display:none !important; }
+  .barra-estado{ z-index:61; }
+  :root:not(#mv) .topbar .topbar-logo{ width:34px; height:34px; }
+  :root:not(#mv) .topbar .topbar-titulos h1{ font-size:17px !important; }
+  :root:not(#mv) .topbar-herramientas .cab-icono, :root:not(#mv) .topbar-herramientas .notif-bell{ width:38px; height:38px; }
+
+  /* El título grande del módulo ya está en la barra superior: en el celular sobra */
+  :root:not(#mv) .hero-modulo{ display:none !important; }
+  :root:not(#mv) .page{ padding-top:10px !important; }
+
+  /* ---------- Barra inferior: pegada abajo, compacta, no tapa nada ---------- */
+  :root:not(#mv) .mv-barra{
+    left:0; right:0; bottom:0; height:auto; grid-template-rows:54px; padding:4px 6px calc(4px + var(--sa-bottom,0px));
+    border-radius:18px 18px 0 0; transition:transform .25s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 0 0 1px rgba(255,255,255,.08) inset, 0 -10px 24px -14px rgba(5,28,15,.55);
+  }
+  :root:not(#mv) .mv-barra.oculta{ transform:translateY(115%); pointer-events:none; }
+  :root:not(#mv) .mv-marca{ top:4px; bottom:auto; height:54px; left:6px; width:calc((100% - 12px) / var(--n)); border-radius:14px; }
+  :root:not(#mv) .mv-ic{ position:relative; height:24px; font-size:18px; }
+  :root:not(#mv) .mv-et{ font-size:10.5px; }
+  .mv-punto{ position:absolute; top:0; right:2px; width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 2px var(--primary-dark); }
+
+  :root:not(#mv) .main{ padding-bottom:calc(74px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv) .volver-arriba, :root:not(#mv) .indice-secciones{ bottom:calc(74px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv) .volver-arriba{ width:44px !important; height:44px !important; right:max(12px,var(--sa-right,0px)) !important; border-radius:14px !important; }
+  :root:not(#mv) .toasts{ bottom:calc(80px + var(--sa-bottom,0px)) !important; }
+
+  /* ---------- Ventanas a pantalla completa: nada debajo de la hora ni de la barra de inicio ---------- */
+  :root:not(#mv) .qr-panel{ height:100%; height:100dvh; }
+  :root:not(#mv) .qr-cab{ padding-top:calc(var(--sa-top,0px) + 12px) !important; }
+  :root:not(#mv) .qr-cuerpo{ padding-bottom:calc(40px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv) .qr-x{ flex:none; width:44px; height:44px; }
+  .vb-overlay, .ad, .efx-fondo, .cph-fondo, .bon-modal-fondo, .atajos-fondo{ padding-top:var(--sa-top,0px); padding-bottom:var(--sa-bottom,0px); box-sizing:border-box; }
+}
+
+@media (max-width:640px){
+  /* ---------- Ritmo general: menos aire, más información en pantalla ---------- */
+  :root:not(#mv) .page{ padding-left:max(10px,var(--sa-left,0px)) !important; padding-right:max(10px,var(--sa-right,0px)) !important; }
+  :root:not(#mv) .panel, :root:not(#mv) .table-panel, :root:not(#mv) .step-panel{ padding:14px 12px !important; border-radius:16px !important; }
+  :root:not(#mv) .panel-header{ gap:8px !important; margin-bottom:10px !important; padding-bottom:10px !important; }
+  :root:not(#mv) .panel-header h2{ font-size:18px !important; line-height:1.2 !important; }
+  :root:not(#mv) .panel-header p{ font-size:12.5px !important; line-height:1.4 !important; margin-top:3px !important; }
+  :root:not(#mv) .two-col-panels{ grid-template-columns:minmax(0,1fr) !important; gap:12px !important; }
+  :root:not(#mv) .form-row{ grid-template-columns:minmax(0,1fr) !important; gap:10px !important; }
+  :root:not(#mv) .form-row label{ font-size:11px !important; }
+
+  /* ---------- Indicadores: dos por fila, cifras legibles sin ocupar media pantalla ---------- */
+  :root:not(#mv) .cards{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  :root:not(#mv) .cards .card{ position:relative; padding:11px 12px 10px !important; border-radius:14px !important; min-height:0 !important; gap:0 !important; }
+  :root:not(#mv) .cards .card .icon{ position:absolute; top:9px; right:9px; width:24px !important; height:24px !important; font-size:12px !important; margin:0 !important; }
+  :root:not(#mv) .cards .card > div > span:first-child{ display:block; padding-right:26px; font-size:9.5px !important; letter-spacing:.08em !important; line-height:1.25 !important; }
+  :root:not(#mv) .cards .card h2, :root:not(#mv) .cards .card h2 *{ font-size:26px !important; line-height:1.05 !important; margin:5px 0 2px !important; letter-spacing:-.01em; }
+  :root:not(#mv) .cards .card small{ display:block; font-size:10.5px !important; line-height:1.3 !important; }
+  :root:not(#mv) .cards .card:last-child:nth-child(odd){ grid-column:1 / -1; }
+
+  /* ---------- Tablas en TARJETAS COMPACTAS: título arriba, datos en rejilla de 3, acciones al final ---------- */
+  :root:not(#mv) table.tabla-tarjetas, :root:not(#mv) table.tabla-tarjetas tbody, :root:not(#mv) table.tabla-tarjetas tfoot{ display:block; width:100%; min-width:0 !important; border:0 !important; background:transparent !important; }
+  :root:not(#mv) table.tabla-tarjetas tbody tr, :root:not(#mv) table.tabla-tarjetas tfoot tr{
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px 10px; width:100%; box-sizing:border-box;
+    margin:0 0 8px !important; padding:10px 12px !important; border-radius:12px !important;
+    background:var(--panel,#fff) !important; box-shadow:0 0 0 1px #E4E2DA, 0 8px 16px -16px rgba(15,61,34,.6) !important;
+  }
+  :root:not(#mv) table.tabla-tarjetas tfoot tr{ background:#EEF5EF !important; box-shadow:0 0 0 1px #CFE0D3 !important; font-weight:700; }
+  :root:not(#mv) table.tabla-tarjetas td{
+    display:flex !important; flex-direction:column; align-items:flex-start !important; justify-content:flex-start !important; gap:1px !important;
+    width:auto !important; min-width:0; min-height:0 !important; padding:0 !important; border:0 !important; background:transparent !important;
+    text-align:left !important; font-size:13.5px; line-height:1.25; overflow-wrap:anywhere; word-break:normal !important;
+  }
+  :root:not(#mv) table.tabla-tarjetas td::before{ flex:none !important; display:block; font-size:9.5px !important; letter-spacing:.06em !important; line-height:1.2; color:#5B6E61 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  :root:not(#mv) table.tabla-tarjetas td[data-label=""]::before{ display:none !important; }
+  :root:not(#mv) table.tabla-tarjetas td[data-rol="titulo"]{ grid-column:1 / -1; order:-1; font-size:14.5px; font-weight:700; color:var(--text,#1B2B21); padding-bottom:5px !important; border-bottom:1px solid #F0EEE6 !important; }
+  :root:not(#mv) table.tabla-tarjetas td[data-rol="titulo"]::before{ display:none !important; }
+  :root:not(#mv) table.tabla-tarjetas td[data-rol="accion"]{ grid-column:1 / -1; order:10; flex-direction:row !important; flex-wrap:wrap; align-items:center !important; justify-content:flex-end !important; gap:6px !important; }
+  :root:not(#mv) table.tabla-tarjetas td[data-rol="accion"]::before{ margin-right:auto; }
+  :root:not(#mv) table.tabla-tarjetas td[data-rol="aviso"]{ grid-column:1 / -1; align-items:center !important; text-align:center !important; }
+  :root:not(#mv) table.tabla-tarjetas td[data-rol="aviso"]::before{ display:none !important; }
+  :root:not(#mv) table.tabla-tarjetas td input:not([type=checkbox]):not([type=radio]), :root:not(#mv) table.tabla-tarjetas td select{ width:100% !important; max-width:100% !important; min-width:0 !important; }
+  :root:not(#mv) table.tabla-tarjetas td .btn-primary, :root:not(#mv) table.tabla-tarjetas td .btn-secondary{ min-height:36px; padding:6px 12px; font-size:13px; }
+  :root:not(#mv) table.tabla-tarjetas td > *{ max-width:100%; }
+  :root:not(#mv) table.tabla-tarjetas td > span, :root:not(#mv) table.tabla-tarjetas td > b, :root:not(#mv) table.tabla-tarjetas td > em{ white-space:normal !important; overflow-wrap:anywhere; }
+  :root:not(#mv) table.tabla-tarjetas tbody tr:nth-child(even){ background:var(--panel,#fff) !important; }
+  :root:not(#mv) .table-wrap, :root:not(#mv) .tabla-scroll, :root:not(#mv) .table-scroll, :root:not(#mv) .dev-tabla-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* Tablas que siguen siendo tabla (muchas columnas, celdas combinadas): letra y aire de celular, y se deslizan de lado */
+  :root:not(#mv) table:not(.tabla-tarjetas) th, :root:not(#mv) table:not(.tabla-tarjetas) td{ padding:7px 9px; font-size:12.5px; }
+}
+
+/* Tema oscuro: las mismas tarjetas, con sus colores oscuros */
+html[data-tema="oscuro"] .mv-punto{ box-shadow:0 0 0 2px #0F1B14; }
+@media (max-width:640px){
+  html[data-tema="oscuro"]:not(#mv) table.tabla-tarjetas tbody tr{ background:#142019 !important; box-shadow:0 0 0 1px #24352B !important; }
+  html[data-tema="oscuro"]:not(#mv) table.tabla-tarjetas tfoot tr{ background:#1A2A20 !important; box-shadow:0 0 0 1px #2C4334 !important; }
+  html[data-tema="oscuro"]:not(#mv) table.tabla-tarjetas td::before{ color:#9DB5A5 !important; }
+  html[data-tema="oscuro"]:not(#mv) table.tabla-tarjetas td[data-rol="titulo"]{ color:#EAF3EC; border-bottom-color:#24352B !important; }
+}
+@media (max-width:1023px){ html[data-tema="oscuro"]:not(#mv) .topbar{ background:#101A14 !important; box-shadow:0 1px 0 #1F2E25 !important; } }
+@media (prefers-reduced-motion:reduce){ .mv-barra{ transition:none !important; } }

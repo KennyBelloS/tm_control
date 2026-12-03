@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import logo from '../assets/logo-icon.png';
 import TicPublico from '../components/TicPublico';
-import { buscarEnConsulta, tokenDelEnlace, tokenValido } from '../lib/credencialQr';
+import { buscarEnConsulta, tokenDePagina, tokenValido } from '../lib/credencialQr';
 
 const nombreBonito = n => String(n || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 const fmt = d => new Date(d).toLocaleString('es-CO', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 export default function Consulta() {
-  const token = useMemo(() => tokenDelEnlace(), []);
+  const token = useMemo(() => tokenDePagina('tm_cons_pub'), []);
   const [estado, setEstado] = useState(tokenValido(token) ? 'cargando' : 'invalida'), [info, setInfo] = useState(null);
   const [nombre, setNombre] = useState(''), [codigo, setCodigo] = useState(''), [aviso, setAviso] = useState(''), [buscando, setBuscando] = useState(false);
   const [opciones, setOpciones] = useState(null), [res, setRes] = useState(null);

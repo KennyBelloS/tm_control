@@ -11,7 +11,8 @@ const MAX_POR_PANTALLA = 14;
 let ronda = { ruta: '', n: 0 };
 function anima(el, i) {
   if (ronda.ruta !== location.pathname) ronda = { ruta: location.pathname, n: 0 };
-  if (ronda.n++ >= MAX_POR_PANTALLA) return;
+  const tope = document.documentElement.dataset.modoRendimiento ? 6 : MAX_POR_PANTALLA;         // en temporada (modo rendimiento) se animan menos tarjetas
+  if (ronda.n++ >= tope) return;
   const movil = window.innerWidth < 720, k = movil ? 0.5 : 1, s = ((i * 37) % 11) - 5;       // variación fija por posición: -5…5
   const grande = el.offsetHeight > 420 || el.offsetWidth * el.offsetHeight > 380000, g = grande ? 0.4 : 1;
   const dx = s * 11 * k, dy = (30 + (i % 4) * 14) * k, ry = s * 3.2 * k * g, rz = ((i % 5) - 2) * 3.4 * k * g, rx = (44 + (i % 3) * 8) * (movil ? .75 : 1) * g;

@@ -4,7 +4,7 @@ import PlanoMesas from '../components/PlanoMesas';
 import PageHeader from '../components/PageHeader';
 import { useSesion } from '../lib/useSesion';
 import { puedeEditar } from '../lib/roles';
-import { listarPersonasModulo, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas } from '../lib/db';
+import { listarPersonasModulo, agregarPersonasNomina, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas } from '../lib/db';
 import { parsearReportePersonas } from '../lib/excel';
 import { parsearPersonasPdf } from '../lib/personasPdf';
 import { extraerLineasPdf, validarArchivoPdf } from '../lib/pdfTexto';
@@ -35,6 +35,8 @@ export default function Personas() {
   const [revision, setRevision] = useState(null);          // listado subido, esperando que se revise quién pasa a inactiva
   const [confirmaMuchas, setConfirmaMuchas] = useState(false);
   const [mantener, setMantener] = useState(() => new Set());   // personas que se dejan activas aunque el archivo diga lo contrario
+  const [agregarNomina, setAgregarNomina] = useState(true);     // agregar al catálogo las ACTIVAS de la nómina que no están (manufactura/empaque)
+  const [agregarOtras, setAgregarOtras] = useState(false);      // …y también las de otras áreas
   const [revVencidas, setRevVencidas] = useState(false);
 
   const [mostrarFormManual, setMostrarFormManual] = useState(false);
@@ -93,18 +95,18 @@ export default function Personas() {
         const buf = await file.arrayBuffer();
         if (esLibroNomina(new Uint8Array(buf))) {
           const n = await leerNomina(new Uint8Array(buf));
-          nomina = nomina ? { ...n, filas: [...nomina.filas, ...n.filas], total: nomina.total + n.total, archivo: `${nomina.archivo} + ${file.name}` } : { ...n, archivo: file.name };
+          nomina = nomina ? { ...n, filas: [...nomina.filas, ...n.filas], total: nomina.total + n.total, tipo: nomina.tipo === 'nomina' || n.tipo === 'nomina' ? 'nomina' : 'lista', hoja: `${nomina.hoja} + ${n.hoja}`, archivo: `${nomina.archivo} + ${file.name}` } : { ...n, archivo: file.name };
         } else boncheo.push({ lista: parsearReportePersonas(buf), esPdf: false, archivo: file.name });
       }
       // El listado de Boncheo es el de las ACTIVAS: quien no aparece pasa a inactiva y quien reaparece se reactiva. La nómina inactiva a quien figura RETIRADO. Antes de aplicar se revisa.
       const plan = planCompleto({ listas: boncheo.map(x => x.lista), nomina, actuales: vigentes, omitirSinCodigo: boncheo.length > 0 && boncheo.every(x => x.esPdf) });
       const nombres = files.map(f => f.name).join(' + ');
-      if (plan.inactivar.length || plan.reactivar.length || plan.otroNombre.length || (nomina && !boncheo.length) || (plan.nomina && !plan.nomina.usable)) {
+      if (plan.inactivar.length || plan.reactivar.length || plan.otroNombre.length || plan.agregar?.length || (nomina && !boncheo.length) || (plan.nomina && !plan.nomina.usable)) {
         // ¿Quién de los que pasarían a inactivas trabajó en las últimas 3 semanas? Se avisa y se propone dejarlo activo.
         let recientes = new Map();
         if (plan.inactivar.length) { try { recientes = await getUltimoRegistroReciente(DIAS_RECIENTES); } catch { /* sin datos: se revisa a mano */ } }
         setMantener(new Set(plan.inactivar.filter(p => recientes.has(p.id)).map(p => p.id)));
-        setConfirmaMuchas(false); setRevision({ boncheo, nomina, plan, archivo: nombres, recientes }); return;
+        setConfirmaMuchas(false); setAgregarNomina(true); setAgregarOtras(false); setRevision({ boncheo, nomina, plan, archivo: nombres, recientes }); return;
       }
       await aplicarSubida(boncheo, plan);
     } catch (e) {
@@ -128,6 +130,12 @@ export default function Personas() {
         partes.push(`${archivo}: se guardaron ${insertados} personas${lista.sinCodigo ? `, de ellas ${lista.sinCodigo} sin Emp.Cod (indirectas o clasificadoras, ya se pueden asignar)` : ''}; traía ${lista.filasConNombre ?? insertados} filas con nombre${repetidas ? ` y ${repetidas} repetidas se unieron` : ''}${(lista.filasConNombre ?? insertados) - repetidas === lista.length ? ' — no se quedó ninguna por fuera' : ''}`);
       }
     }
+    const aAgregar = [...(plan.agregarSi ?? plan.agregar ?? []), ...(plan.agregarOtrasSi ?? [])];
+    if (aAgregar.length) {
+      // Activas de la nómina que no estaban en el catálogo: se crean con su ID de nómina (= Emp.Cod). No se toca a nadie que ya exista.
+      const r = await conTarea(() => agregarPersonasNomina(aAgregar));
+      partes.push(`Nómina: ${r.agregadas} persona${r.agregadas === 1 ? '' : 's'} activa${r.agregadas === 1 ? '' : 's'} agregada${r.agregadas === 1 ? '' : 's'} al catálogo (ya se pueden asignar, también como clasificadoras)`);
+    }
     if (plan.reactivar.length) await conTarea(() => actualizarActivos(plan.reactivar.map(p => p.id), true));
     if (plan.inactivar.length) await conTarea(() => actualizarActivos(plan.inactivar.map(p => p.id), false));      // al final: si la nómina dice RETIRADO, manda la nómina
     let texto = partes.length ? `${partes.join('. ')}.` : 'Nómina revisada.';
@@ -139,7 +147,7 @@ export default function Personas() {
   async function confirmarRevision() {
     const r = revision; setProcesando(true);
     const inactivar = r.plan.inactivar.filter(p => !mantener.has(p.id));
-    try { await aplicarSubida(r.boncheo, { ...r.plan, inactivar }); setRevision(null); }
+    try { await aplicarSubida(r.boncheo, { ...r.plan, inactivar, agregarSi: agregarNomina ? r.plan.agregar : [], agregarOtrasSi: agregarOtras ? r.plan.agregarOtras : [] }); setRevision(null); }
     catch (e) { setMensaje({ tipo: 'err', texto: `Error procesando el archivo: ${e.message}` }); }
     finally { setProcesando(false); }
   }
@@ -229,7 +237,7 @@ export default function Personas() {
           <section className="step-panel">
             <h3><i className="fa-solid fa-file-arrow-up"></i> Cargar Activos (Excel o PDF)</h3>
             <p style={{ fontSize: 12.5, color: 'var(--gray)', marginBottom: 12 }}>
-              Sube el reporte de "Activos Boncheo" en Excel o en PDF (columnas Mesa, Nombre, Emp.Cod, Rol) y, si quieres, <strong>junto con el libro de nómina «ACTIVOS TM» (.xlsm)</strong>: puedes elegir los dos archivos a la vez; de la nómina solo se leen ID, nombre y estado. Cada persona se identifica por su <strong>Emp.Cod</strong> —el mismo
+              Sube el reporte de "Activos Boncheo" en Excel o en PDF (columnas Mesa, Nombre, Emp.Cod, Rol) y, si quieres, <strong>junto con el libro de nómina «ACTIVOS TM» (.xlsm)</strong>, el completo (hoja BASE NOMINA) o el corto (una hoja con ID y NOMBRE): puedes elegir los dos archivos a la vez. De la nómina solo se leen ID, nombre, estado y área, y <strong>las activas que no estén en el catálogo se agregan</strong> (así se pueden asignar, también como clasificadoras). Cada persona se identifica por su <strong>Emp.Cod</strong> —el mismo
               código que usa el boncheo— y la <strong>mesa</strong> es su código visible. Con el <strong>PDF</strong> solo se guarda la mesa de quien ya existe; quien falta se crea. <strong>El listado se toma como el de las personas activas</strong>: quien no aparece pasa a inactiva (y quien figura RETIRADO en la nómina también) y quien reaparece vuelve a activa (antes de aplicarlo te muestro quiénes son). Las inactivas se guardan {MESES_RETENCION_INACTIVAS} meses; después te pido confirmar si se eliminan.
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -261,17 +269,21 @@ export default function Personas() {
             <h3><i className="fa-solid fa-clipboard-check"></i> Revisa antes de aplicar · {revision.archivo}</h3>
             <p style={{ fontSize: 13, margin: '4px 0 10px' }}>
               {revision.boncheo.length > 0 && <>El listado de Boncheo trae {revision.boncheo.reduce((n, x) => n + x.lista.length, 0)} personas y se toma como el de las <b>activas</b>. </>}
-              {revision.nomina && <>La nómina trae {revision.nomina.total} filas; de las áreas {AREAS_NOMINA.join(' y ').toLowerCase()}, quien figura <b>RETIRADO</b> pasa a inactivo y quien figura <b>ACTIVO</b> vuelve a activo. </>}
+              {revision.nomina && (revision.nomina.tipo === 'lista'
+                ? <>El libro de activos trae {revision.nomina.total} personas (hoja «{revision.nomina.hoja}», solo ID y nombre): las que no están en el catálogo <b>se agregan</b>; no se retira a nadie. </>
+                : <>La nómina trae {revision.nomina.total} filas (hoja «{revision.nomina.hoja}»); de las áreas {AREAS_NOMINA.join(' y ').toLowerCase()}, quien figura <b>RETIRADO</b> pasa a inactivo, quien figura <b>ACTIVO</b> vuelve a activo y, si no estaba, <b>se agrega</b>. </>)}
               Así quedaría:
             </p>
-            {revision.plan.nomina && (revision.plan.nomina.usable
+            {revision.plan.nomina && !revision.plan.nomina.usable && revision.plan.nomina.confiable
+              ? <p className="pe-rev-nota" style={{ marginTop: 0 }}><i className="fa-solid fa-circle-info"></i> {revision.plan.nomina.evaluadas ? `Solo ${revision.plan.nomina.evaluadas} persona(s) del archivo ya estaban en el catálogo` : 'Ninguna persona del archivo estaba en el catálogo'}, así que no hay suficientes para comprobar los códigos: los ID del libro se toman como Emp.Cod. Por eso este archivo <b>solo agrega</b> personas; no inactiva ni reactiva a nadie.</p>
+              : revision.plan.nomina && (revision.plan.nomina.usable
               ? <p className="pe-rev-nota" style={{ marginTop: 0 }}><i className="fa-solid fa-circle-check"></i> Nómina verificada: {revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} personas del catálogo coinciden por código y nombre ({Math.round(revision.plan.nomina.coincidencia * 100)} %). Solo se tienen en cuenta las áreas <b>{AREAS_NOMINA.join(' y ')}</b>: {revision.plan.nomina.activasArea} personas activas en esas áreas{revision.plan.nomina.fueraDeArea ? `; ${revision.plan.nomina.fueraDeArea === 1 ? '1 persona del catálogo está' : `${revision.plan.nomina.fueraDeArea} personas del catálogo están`} en otra área de la nómina y no se toca${revision.plan.nomina.fueraDeArea === 1 ? '' : 'n'}` : ''}.{revision.plan.nomina.repetidas ? ` ${revision.plan.nomina.repetidas === 1 ? '1 fila era un contrato repetido' : `${revision.plan.nomina.repetidas} filas eran contratos repetidos`} de la misma persona: si alguna dice ACTIVO, la persona cuenta como activa.` : ''} Se leen también las filas y columnas ocultas. De la nómina solo se leen el ID, el nombre, el estado y el área.</p>
               : <p className="pe-rev-alerta"><span><b>No se usó la nómina:</b> los códigos no coinciden con los del catálogo ({revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} se parecen en el nombre), así que no es seguro cruzarlas por código. El listado de Boncheo, si lo subiste, sí se aplica.</span></p>)}
             {(() => { const n = revision.plan.inactivar.length - revision.plan.inactivar.filter(p => mantener.has(p.id)).length; return (
             <div className="pe-rev-grid">
               <div><b>{n}</b><span>pasan a inactivas{mantener.size ? ` (${mantener.size} se dejan activas)` : ''}</span></div>
               <div><b>{revision.plan.reactivar.length}</b><span>vuelven a activas</span></div>
-              <div><b>{revision.plan.nuevas.length}</b><span>personas nuevas</span></div>
+              <div><b>{revision.plan.nuevas.length + (agregarNomina ? revision.plan.agregar?.length || 0 : 0) + (agregarOtras ? revision.plan.agregarOtras?.length || 0 : 0)}</b><span>personas nuevas</span></div>
               <div><b>{revision.plan.otroNombre.length}</b><span>con el mismo código y otro nombre</span></div>
             </div>); })()}
             {revision.plan.inactivar.length > 0 && <details open><summary>Pasarían a inactivas ({revision.plan.inactivar.length}) · marca «Dejar activa» a quien siga trabajando</summary>
@@ -285,7 +297,13 @@ export default function Personas() {
                     <small style={{ display: 'block' }}>{mantener.has(p.id) ? <>☑ Se deja <b>activa</b> (desmarca para inactivarla)</> : <>Marca la casilla para <b>dejarla activa</b></>}</small></span>
                 </label></li>; })}</ul></details>}
             {revision.plan.reactivar.length > 0 && <details><summary>Volverán a activas ({revision.plan.reactivar.length})</summary><ul className="pe-rev-lista">{revision.plan.reactivar.map(p => <li key={p.id}>{p.nombre} <small>· Emp.Cod {p.id} · {p.razon === 'nomina' ? 'ACTIVO en nómina' : 'reaparece en el listado'}</small></li>)}</ul></details>}
-            {revision.plan.nomina?.usable && revision.plan.nomina.faltanEnCatalogo?.length > 0 && <details><summary>Activas en nómina ({AREAS_NOMINA.join(' / ').toLowerCase()}) que no están en el catálogo ({revision.plan.nomina.faltanEnCatalogo.length})</summary><ul className="pe-rev-lista">{revision.plan.nomina.faltanEnCatalogo.map(f => <li key={f.id}>{f.nombre} <small>· ID {f.id} · {f.area.toLowerCase()}</small></li>)}</ul><p className="pe-rev-nota">Solo es un aviso: la nómina no crea personas. Se agregan con el listado de Activos Boncheo o con «Agregar persona manualmente».</p></details>}
+            {revision.plan.agregar?.length > 0 && <details open><summary>Se agregarán al catálogo · activas en nómina{revision.plan.nomina?.conArea ? ` (${AREAS_NOMINA.join(' / ').toLowerCase()})` : ''} que no estaban ({revision.plan.agregar.length})</summary>
+              <label className="pe-rev-nota" style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={agregarNomina} onChange={e => setAgregarNomina(e.target.checked)} /> <span>Agregarlas (con su ID de nómina como Emp.Cod). Así se pueden asignar en Líneas, también como clasificadoras.</span></label>
+              <ul className="pe-rev-lista">{revision.plan.agregar.map(f => <li key={f.id}>{f.nombre} <small>· ID {f.id}{f.area ? ` · ${f.area.toLowerCase()}` : ''}</small></li>)}</ul></details>}
+            {revision.plan.agregarOtras?.length > 0 && <details><summary>Activas de otras áreas que no están en el catálogo ({revision.plan.agregarOtras.length})</summary>
+              <label className="pe-rev-nota" style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={agregarOtras} onChange={e => setAgregarOtras(e.target.checked)} /> <span>Agregarlas también (cultivo, administración…). Normalmente no hace falta.</span></label>
+              <ul className="pe-rev-lista">{revision.plan.agregarOtras.map(f => <li key={f.id}>{f.nombre} <small>· ID {f.id} · {String(f.area || 'sin área').toLowerCase()}</small></li>)}</ul></details>}
+            {revision.plan.mantenidas?.length > 0 && <details><summary>Siguen activas aunque no vengan en el listado de Boncheo: ACTIVO en nómina ({revision.plan.mantenidas.length})</summary><ul className="pe-rev-lista">{revision.plan.mantenidas.map(p => <li key={p.id}>{p.nombre} <small>· {esSinCodigo(p) ? 'sin código' : `Emp.Cod ${p.id}`}{p.rol ? ` · ${p.rol}` : ''}</small></li>)}</ul><p className="pe-rev-nota">Clasificadoras, indirectas y demás personas de manufactura o empaque que no hacen boncheo: la nómina dice que siguen trabajando, así que no se inactivan.</p></details>}
             {revision.plan.otroNombre.length > 0 && <details open><summary>Mismo código, otro nombre ({revision.plan.otroNombre.length})</summary><ul className="pe-rev-lista">{revision.plan.otroNombre.map(x => <li key={x.id}>Emp.Cod {x.id}: <s>{x.antes}</s> → <b>{x.ahora}</b></li>)}</ul><p className="pe-rev-nota">Un código solo puede ser de una persona: si el código se reasignó, al aplicar el nombre se actualiza y el historial de ese código queda con la persona nueva. Si no es lo que quieres, cancela y corrige el listado.</p></details>}
             {propFinal > 0.4 && inactFinal > 10 && (
               <label className="pe-rev-alerta"><input type="checkbox" checked={confirmaMuchas} onChange={e => setConfirmaMuchas(e.target.checked)} /> <span><b>Ojo:</b> se inactivaría el {Math.round(propFinal * 100)} % de las activas. Confirmo que el listado es el completo y no uno parcial.</span></label>

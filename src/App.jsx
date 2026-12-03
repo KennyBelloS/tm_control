@@ -30,6 +30,7 @@ const Auditoria = lazy(cargadores['/auditoria']);
 const Seguridad = lazy(cargadores['/seguridad']);
 const Resumenes = lazy(cargadores['/resumenes']);
 const Ayuda = lazy(cargadores['/ayuda']);
+const Bonificaciones = lazy(cargadores['/bonificaciones']);
 const Credencial = lazy(() => import('./pages/Credencial'));
 const Consulta = lazy(() => import('./pages/Consulta'));
 if (typeof window !== 'undefined') cargadores['/']();
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="/auditoria" element={<ProtectedRoute modulo="auditoria"><Auditoria /></ProtectedRoute>} />
         <Route path="/seguridad" element={<ProtectedRoute modulo="seguridad"><Seguridad /></ProtectedRoute>} />
         <Route path="/resumenes" element={<ProtectedRoute modulo="resumenes"><Resumenes /></ProtectedRoute>} />
+        <Route path="/bonificaciones" element={<ProtectedRoute modulo="bonificaciones"><Bonificaciones /></ProtectedRoute>} />
         <Route path="/ayuda" element={<ProtectedRoute modulo="ayuda"><Ayuda /></ProtectedRoute>} />
       </Route>
     </Routes>;
