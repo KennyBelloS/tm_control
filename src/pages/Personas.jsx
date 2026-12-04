@@ -1,14 +1,16 @@
 import { conTarea } from '../lib/actualizacionApp';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PlanoMesas from '../components/PlanoMesas';
 import PageHeader from '../components/PageHeader';
 import { useSesion } from '../lib/useSesion';
-import { puedeEditar } from '../lib/roles';
-import { listarPersonasModulo, agregarPersonasNomina, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas } from '../lib/db';
+import { puedeEditar, puedeVer } from '../lib/roles';
+import { leerRolesPersonas, guardarRolPersona, ROLES_PERSONA, textoError as textoErrorEmp } from '../lib/empaque/datos';
+import { listarPersonasModulo, agregarPersonasNomina, unirPersonas, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas } from '../lib/db';
 import { parsearReportePersonas } from '../lib/excel';
 import { parsearPersonasPdf } from '../lib/personasPdf';
 import { extraerLineasPdf, validarArchivoPdf } from '../lib/pdfTexto';
-import { esFilaMesaLegada, coincidePersona, esSinCodigo, idSinCodigo, planCompleto, estadoRetencion, MESES_RETENCION_INACTIVAS, AREAS_NOMINA } from '../lib/personasUtil';
+import { esFilaMesaLegada, coincidePersona, esSinCodigo, idSinCodigo, planCompleto, estadoRetencion, MESES_RETENCION_INACTIVAS, AREAS_NOMINA, repetidasSinCodigo } from '../lib/personasUtil';
 import { esLibroNomina, leerNomina } from '../lib/nominaActivos';
 import { validarArchivoExcel, limpiarTexto } from '../lib/seguridad';
 import { EstadoVacio, FilasEsqueleto } from '../components/Estados';
@@ -23,6 +25,15 @@ export default function Personas() {
   const { sesion } = useSesion();
   const puedeModificar = puedeEditar(sesion);
 
+  const verEmpaque = puedeVer(sesion?.rol, 'empaque');
+  const [rolesEmp, setRolesEmp] = useState(() => new Map());          // rol de cada persona en Empaque (base de Bonificaciones); solo lo ven quienes tienen Empaque
+  useEffect(() => { if (verEmpaque) leerRolesPersonas().then(setRolesEmp).catch(() => {}); }, [verEmpaque]);
+  const cambiarRolEmp = async (p, rol) => {
+    const antes = rolesEmp.get(Number(p.id));
+    setRolesEmp(m => { const n = new Map(m); if (rol) n.set(Number(p.id), rol); else n.delete(Number(p.id)); return n; });
+    try { await guardarRolPersona(Number(p.id), p.nombre, rol); setMensaje({ tipo: 'ok', texto: `${p.nombre}: rol de empaque ${rol ? ROLES_PERSONA.find(r => r[0] === rol)?.[1] : 'quitado'}` }); }
+    catch (e) { setRolesEmp(m => { const n = new Map(m); if (antes) n.set(Number(p.id), antes); else n.delete(Number(p.id)); return n; }); setMensaje({ tipo: 'err', texto: textoErrorEmp(e) }); }
+  };
   const [personas, setPersonas] = useState([]);
   const [horasPorPersona, setHorasPorPersona] = useState(new Map());
   const [cargando, setCargando] = useState(true);
@@ -30,6 +41,7 @@ export default function Personas() {
   const [filtroEstado, setFiltroEstado] = useState('activas');   // 'activas' | 'inactivas' | 'todas'
   const [soloPocaActividad, setSoloPocaActividad] = useState(false);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
   const [procesando, setProcesando] = useState(false);
   const fileRef = useRef(null);
   const [revision, setRevision] = useState(null);          // listado subido, esperando que se revise quién pasa a inactiva
@@ -98,7 +110,7 @@ export default function Personas() {
           nomina = nomina ? { ...n, filas: [...nomina.filas, ...n.filas], total: nomina.total + n.total, tipo: nomina.tipo === 'nomina' || n.tipo === 'nomina' ? 'nomina' : 'lista', hoja: `${nomina.hoja} + ${n.hoja}`, archivo: `${nomina.archivo} + ${file.name}` } : { ...n, archivo: file.name };
         } else boncheo.push({ lista: parsearReportePersonas(buf), esPdf: false, archivo: file.name });
       }
-      // El listado de Boncheo es el de las ACTIVAS: quien no aparece pasa a inactiva y quien reaparece se reactiva. La nómina inactiva a quien figura RETIRADO. Antes de aplicar se revisa.
+      // v1.48: el listado de Boncheo solo agrega personas y asocia códigos: NO inactiva a quien no aparece y NO reactiva a nadie (activar es siempre a mano). La nómina inactiva a quien figura RETIRADO. Antes de aplicar se revisa.
       const plan = planCompleto({ listas: boncheo.map(x => x.lista), nomina, actuales: vigentes, omitirSinCodigo: boncheo.length > 0 && boncheo.every(x => x.esPdf) });
       const nombres = files.map(f => f.name).join(' + ');
       if (plan.inactivar.length || plan.reactivar.length || plan.otroNombre.length || plan.agregar?.length || (nomina && !boncheo.length) || (plan.nomina && !plan.nomina.usable)) {
@@ -138,10 +150,21 @@ export default function Personas() {
     }
     if (plan.reactivar.length) await conTarea(() => actualizarActivos(plan.reactivar.map(p => p.id), true));
     if (plan.inactivar.length) await conTarea(() => actualizarActivos(plan.inactivar.map(p => p.id), false));      // al final: si la nómina dice RETIRADO, manda la nómina
+    // Quien estaba «sin código» y ahora aparece con su Emp.Cod (la misma persona dos veces) recibe el código: se unen en la ficha que lo tiene.
+    let unidas = 0, faltaSql = false, porUnir = 0;
+    try {
+      const { unir } = repetidasSinCodigo((await listarPersonasModulo()).filter(p => !esFilaMesaLegada(p)));
+      porUnir = unir.length;
+      for (const u of unir) {
+        try { await conTarea(() => unirPersonas(u.origen.id, u.destino.id)); if (u.origen.activo === false) await conTarea(() => actualizarActivos([u.destino.id], false)); unidas++; }
+        catch (e) { if (e.sinSql) { faltaSql = true; break; } throw e; }
+      }
+    } catch (e) { if (!faltaSql) partes.push(`No se pudo asociar el código a algunas personas: ${e.message}`); }
     let texto = partes.length ? `${partes.join('. ')}.` : 'Nómina revisada.';
     if (plan.inactivar.length) texto += ` ${plan.inactivar.length} pasaron a inactivas (se guardan ${MESES_RETENCION_INACTIVAS} meses).`;
-    if (plan.reactivar.length) texto += ` ${plan.reactivar.length} reaparecieron y volvieron a estar activas.`;
-    setMensaje({ tipo: 'ok', texto });
+    if (unidas) texto += ` ${unidas} persona${unidas === 1 ? '' : 's'} estaba${unidas === 1 ? '' : 'n'} sin código: se le${unidas === 1 ? '' : 's'} asoció su Emp.Cod y quedó una sola ficha.`;
+    if (faltaSql && porUnir) texto += ` Hay ${porUnir} persona${porUnir === 1 ? '' : 's'} sin código que también aparece${porUnir === 1 ? '' : 'n'} con código, pero falta correr el SQL «Unir personas» (migracion_unir_personas.sql) en la base principal para asociarlo.`;
+    setMensaje({ tipo: faltaSql && porUnir ? 'err' : 'ok', texto });
     await cargar();
   }
   async function confirmarRevision() {
@@ -238,7 +261,7 @@ export default function Personas() {
             <h3><i className="fa-solid fa-file-arrow-up"></i> Cargar Activos (Excel o PDF)</h3>
             <p style={{ fontSize: 12.5, color: 'var(--gray)', marginBottom: 12 }}>
               Sube el reporte de "Activos Boncheo" en Excel o en PDF (columnas Mesa, Nombre, Emp.Cod, Rol) y, si quieres, <strong>junto con el libro de nómina «ACTIVOS TM» (.xlsm)</strong>, el completo (hoja BASE NOMINA) o el corto (una hoja con ID y NOMBRE): puedes elegir los dos archivos a la vez. De la nómina solo se leen ID, nombre, estado y área, y <strong>las activas que no estén en el catálogo se agregan</strong> (así se pueden asignar, también como clasificadoras). Cada persona se identifica por su <strong>Emp.Cod</strong> —el mismo
-              código que usa el boncheo— y la <strong>mesa</strong> es su código visible. Con el <strong>PDF</strong> solo se guarda la mesa de quien ya existe; quien falta se crea. <strong>El listado se toma como el de las personas activas</strong>: quien no aparece pasa a inactiva (y quien figura RETIRADO en la nómina también) y quien reaparece vuelve a activa (antes de aplicarlo te muestro quiénes son). Las inactivas se guardan {MESES_RETENCION_INACTIVAS} meses; después te pido confirmar si se eliminan.
+              código que usa el boncheo— y la <strong>mesa</strong> es su código visible. Con el <strong>PDF</strong> solo se guarda la mesa de quien ya existe; quien falta se crea. <strong>El listado solo agrega personas y asocia códigos</strong>: quien no aparece NO se inactiva (el listado trae solo a quienes tienen código de bonchador) y quien ya estaba inactiva NO vuelve a activarse: eso se hace siempre a mano, con el botón de su fila. Si alguien estaba «sin código» y en el listado aparece con su Emp.Cod, se le asocia el código y queda una sola ficha. Solo la nómina inactiva a quien figura RETIRADO (antes de aplicarlo te muestro quiénes son). Las inactivas se guardan {MESES_RETENCION_INACTIVAS} meses; después te pido confirmar si se eliminan.
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
               <input ref={fileRef} type="file" multiple accept=".xlsx,.xls,.xlsm,.pdf,application/pdf" disabled={procesando} onChange={e => manejarArchivos(e.target.files)} />
@@ -259,7 +282,7 @@ export default function Personas() {
               </div>
             )}
 
-            {mensaje && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`} style={{ marginTop: 14 }}>
+            {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`} style={{ marginTop: 14 }}>
               <i className={`fa-solid ${mensaje.tipo === 'ok' ? 'fa-circle-check' : 'fa-circle-exclamation'}`}></i> {mensaje.texto}
             </div>}
           </section>
@@ -271,7 +294,7 @@ export default function Personas() {
               {revision.boncheo.length > 0 && <>El listado de Boncheo trae {revision.boncheo.reduce((n, x) => n + x.lista.length, 0)} personas y se toma como el de las <b>activas</b>. </>}
               {revision.nomina && (revision.nomina.tipo === 'lista'
                 ? <>El libro de activos trae {revision.nomina.total} personas (hoja «{revision.nomina.hoja}», solo ID y nombre): las que no están en el catálogo <b>se agregan</b>; no se retira a nadie. </>
-                : <>La nómina trae {revision.nomina.total} filas (hoja «{revision.nomina.hoja}»); de las áreas {AREAS_NOMINA.join(' y ').toLowerCase()}, quien figura <b>RETIRADO</b> pasa a inactivo, quien figura <b>ACTIVO</b> vuelve a activo y, si no estaba, <b>se agrega</b>. </>)}
+                : <>La nómina trae {revision.nomina.total} filas (hoja «{revision.nomina.hoja}»); de las áreas {AREAS_NOMINA.join(' y ').toLowerCase()}, quien figura <b>RETIRADO</b> pasa a inactivo, quien figura <b>ACTIVO</b> y no estaba en el catálogo <b>se agrega</b> (a quien ya está inactivo no se le cambia nada: se activa a mano). </>)}
               Así quedaría:
             </p>
             {revision.plan.nomina && !revision.plan.nomina.usable && revision.plan.nomina.confiable
@@ -362,11 +385,11 @@ export default function Personas() {
 
         <section className="table-panel">
           <div className="table-scroll">
-            <table className="tabla-tarjetas">
-              <thead><tr><th>Código (mesa)</th><th>Nombre</th><th>Emp.Cod</th><th>Rol</th><th>Horas trabajadas</th><th>Estado</th>{puedeModificar && <th>Acciones</th>}</tr></thead>
+            <table className="tabla-personas">
+              <thead><tr><th>Código (mesa)</th><th>Nombre</th><th>Emp.Cod</th><th>Rol</th>{verEmpaque && <th>Rol de empaque</th>}<th>Horas trabajadas</th><th>Estado</th>{puedeModificar && <th>Acciones</th>}</tr></thead>
               <tbody>
                 {cargando && <FilasEsqueleto columnas={7} />}
-                {!cargando && personasFiltradas.length === 0 && <tr><td colSpan={7}><EstadoVacio icono="fa-users" titulo="Sin personas para mostrar" texto="Ajusta la búsqueda o los filtros. Si todavía no hay catálogo, sube arriba el Excel de Activos (columnas Mesa, Nombre, Emp.Cod y Rol)." /></td></tr>}
+                {!cargando && personasFiltradas.length === 0 && <tr><td colSpan={8}><EstadoVacio icono="fa-users" titulo="Sin personas para mostrar" texto="Ajusta la búsqueda o los filtros. Si todavía no hay catálogo, sube arriba el Excel de Activos (columnas Mesa, Nombre, Emp.Cod y Rol)." /></td></tr>}
                 {personasFiltradas.map(p => {
                   const editando = editandoId === p.id;
                   const horas = horasPorPersona.get(p.id) || 0;
@@ -382,6 +405,7 @@ export default function Personas() {
                       {editando
                         ? <td><input type="text" value={borrador.rol} onChange={e => setBorrador(b => ({ ...b, rol: e.target.value }))} /></td>
                         : <td>{p.rol || '—'}</td>}
+                      {verEmpaque && <td><select value={rolesEmp.get(Number(p.id)) || ''} onChange={e => cambiarRolEmp(p, e.target.value)} aria-label={`Rol de empaque de ${p.nombre}`}><option value="">Sin rol</option>{ROLES_PERSONA.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></td>}
                       <td>{horas < UMBRAL_POCA_ACTIVIDAD_HORAS
                         ? <span className="badge-poco-tiempo"><i className="fa-solid fa-triangle-exclamation"></i> {horas} h</span>
                         : <span>{horas} h</span>}</td>

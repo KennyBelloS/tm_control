@@ -441,7 +441,7 @@ export default function Configuracion() {
               <div className="descuento-hoy-panel">
                 <div className="descuento-hoy-header">
                   <span><i className="fa-solid fa-calendar-day"></i> Descuento de un día puntual</span>
-                  {descansoHoy.Historico.tieneExcepcion && <span className="status warning" style={{ fontSize: 10 }}>Excepción activa ese día</span>}
+                  {descansoHoy.Historico.tieneExcepcion && <span className="status warning" style={{ fontSize: 11 }}>Excepción activa ese día</span>}
                 </div>
                 <p style={{ fontSize: 11, color: 'var(--gray)', marginBottom: 10 }}>
                   Elige cualquier fecha (hoy o un día anterior) para corregir su almuerzo <strong>sin tocar la configuración general</strong> ni afectar los demás días. Si ese día ya tiene rendimientos en el Histórico, se recalculan solos al guardar.
@@ -544,7 +544,7 @@ export default function Configuracion() {
               <div className="descuento-hoy-panel">
                 <div className="descuento-hoy-header">
                   <span><i className="fa-solid fa-calendar-day"></i> Descuento de un día puntual</span>
-                  {descansoHoy.Actual.tieneExcepcion && <span className="status warning" style={{ fontSize: 10 }}>Excepción activa ese día</span>}
+                  {descansoHoy.Actual.tieneExcepcion && <span className="status warning" style={{ fontSize: 11 }}>Excepción activa ese día</span>}
                 </div>
                 <p style={{ fontSize: 11, color: 'var(--gray)', marginBottom: 10 }}>
                   El Turno Actual normalmente solo tiene datos de <strong>hoy</strong> (se reemplaza cada día), pero puedes elegir otra fecha si aún tienes datos guardados ahí.

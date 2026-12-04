@@ -1,4 +1,5 @@
 import { conTarea } from '../lib/actualizacionApp';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MapaRendimiento from '../components/MapaRendimiento';
 import PageHeader from '../components/PageHeader';
@@ -37,6 +38,7 @@ export default function Rendimientos() {
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
   const [metaHistoricoPeriodo, setMetaHistoricoPeriodo] = useState(0);
   const [resumenHistoricoTotal, setResumenHistoricoTotal] = useState(null);
   const [fFecha, setFFecha] = useState('');
@@ -269,7 +271,7 @@ export default function Rendimientos() {
             Alguien más actualizó datos mientras editabas una fila — se van a mostrar apenas termines (guarda o cancela tu edición).
           </div>}
 
-        {mensaje && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}>
+        {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}>
             <i className={`fa-solid ${mensaje.tipo === 'ok' ? 'fa-circle-check' : 'fa-circle-exclamation'}`}></i>
             {mensaje.texto}
             <button onClick={() => setMensaje(null)} style={{

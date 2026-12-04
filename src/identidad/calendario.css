@@ -5,7 +5,7 @@ input.fecha-nativa{ position:absolute !important; opacity:0 !important; pointer-
 .fecha-btn .fa-calendar{ color:var(--primary); }
 .fecha-btn .fecha-txt{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
 .fecha-btn.vacia .fecha-txt{ color:var(--gray); }
-.fecha-btn .fecha-flecha{ font-size:10px; color:var(--gray); transition:transform .2s ease; }
+.fecha-btn .fecha-flecha{ font-size:11.5px; color:var(--gray); transition:transform .2s ease; }
 .fecha-btn:hover:not(:disabled){ box-shadow:0 0 0 1px var(--primary-light), 0 4px 10px rgba(14,59,34,.12); transform:translateY(-1px); }
 .fecha-btn:active:not(:disabled){ transform:none; box-shadow:0 0 0 1px var(--primary-light), inset 0 2px 4px rgba(20,28,24,.16); }
 .fecha-btn:focus-visible{ outline:none; box-shadow:0 0 0 1.5px var(--primary-light), var(--anillo); }
@@ -22,7 +22,7 @@ input.fecha-nativa{ position:absolute !important; opacity:0 !important; pointer-
 .cal-nav:hover{ transform:translateY(-1px); box-shadow:0 4px 10px rgba(14,59,34,.16), 0 0 0 1px var(--primary-light); }
 .cal-nav:active{ transform:none; box-shadow:inset 0 2px 4px rgba(20,28,24,.18); }
 .cal-titulo{ flex:1; min-height:40px; border:none; background:transparent; border-radius:12px; cursor:pointer; font:inherit; font-size:15px; color:var(--text); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
-.cal-titulo b{ font-weight:700; } .cal-titulo i{ font-size:10px; color:var(--gray); }
+.cal-titulo b{ font-weight:700; } .cal-titulo i{ font-size:11.5px; color:var(--gray); }
 .cal-titulo:hover{ background:var(--primary-soft); }
 .cal button:focus-visible, .cal input:focus-visible{ outline:2px solid var(--primary-light); outline-offset:1px; }
 .cal-escena{ perspective:900px; min-height:252px; }

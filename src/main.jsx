@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { iniciarActualizacionAutomatica } from './lib/actualizacionApp';
+import { iniciarGama } from './lib/gama';
+iniciarGama();
+try { navigator.storage?.persist?.(); } catch { /* el navegador no lo permite */ }     // pide que el celular NO borre la sesión guardada cuando le falta espacio o memoria                                            // antes de pintar nada: decide si el equipo corre en modo ligero
 import '@fontsource-variable/inter';                      // tipografía propia (se sirve desde la app)
 import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/instrument-sans';
@@ -44,7 +47,8 @@ import './styles/ayuda.css';                 // pantalla Cómo se usa (el manual
 import './styles/vistaprevia.css';           // vista previa de las imágenes (igual a la foto descargada)
 import './styles/resumenes.css';             // resúmenes
 import './styles/movil-app.css';             // áreas seguras del iPhone, app instalada, notificaciones y login en celular
-import './identidad/iconos.css';           // íconos propios (mismos nombres fa-*)
+import './identidad/iconos.css';
+import './identidad/iconos-empaque.css';           // íconos propios (mismos nombres fa-*)
 import './identidad/base.css';
 import './identidad/calendario.css';
 import './identidad/login-original.css';
@@ -67,12 +71,15 @@ import { activarProfundidad } from './lib/profundidad';
 import { instalarAgua } from './identidad/agua/agua';
 import './styles/cambiar-persona.css';          // v1.43.4: cambiar la persona de un registro del Histórico
 import './styles/movil-compacto.css';          // v1.45: celular compacto (barra inferior, tablas en rejilla, áreas seguras del iPhone)
+import './styles/movil-ordenado.css';          // v1.50: celular con el menú al lado izquierdo (como antes) y pantallas ordenadas
 import './styles/fluidez.css';                  // v1.43.4: fluidez (animaciones solo con opacidad/transform), SIEMPRE al final
 import ErrorBoundary from './components/ErrorBoundary';
 import { aplicarAjustesIniciales } from './lib/ajustesUI';
 import { aplicarAjustesEfectos } from './lib/efectos';
 import { aplicarModoRendimiento } from './lib/temporada';
 import './styles/bonificaciones-modo.css';     // v1.44: modo rendimiento en temporada (va después de fluidez.css)
+import './styles/legibilidad.css';           // letras pequeñas más grandes y claras
+import './styles/gama-baja.css';               // v1.48: modo ligero para televisores y equipos de pocos recursos (SIEMPRE el último)
 aplicarAjustesIniciales();   // menú y densidad recordados, antes de dibujar (evita el parpadeo)
 aplicarAjustesEfectos();     // efectos y festividad recordados (también antes de dibujar)
 aplicarModoRendimiento();    // temporada de bonificaciones activa → modo rendimiento desde el primer cuadro

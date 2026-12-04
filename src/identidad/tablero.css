@@ -10,7 +10,7 @@
 .tc-dato::before{ content:''; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:0 3px 3px 0; background:var(--primary-light); }
 .tc-dato-rend{ grid-column:1 / -1; flex:1; justify-content:center; padding:20px 18px 18px; background:linear-gradient(180deg,var(--panel,#fff),color-mix(in srgb,var(--primary-light) 7%,var(--panel,#fff))); }
 .tc-dato-rend::before{ background:var(--gold); }
-.tc-etq{ display:flex; align-items:center; gap:7px; font-family:var(--f-mono,'DM Mono',monospace); font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--gray,#6B6F68); }
+.tc-etq{ display:flex; align-items:center; gap:7px; font-family:var(--f-mono,'DM Mono',monospace); font-size:11.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--gray,#6B6F68); }
 .tc-etq i{ color:var(--primary); font-size:12px; }
 .tc-cifra{ display:flex; align-items:baseline; gap:8px; font-family:var(--f-display,'Newsreader',serif); font-weight:500; font-size:clamp(46px,4.4vw,64px); line-height:1; letter-spacing:-.035em; color:var(--primary-dark); font-variant-numeric:lining-nums tabular-nums; }
 .tc-cifra small{ font-family:var(--f-mono,'DM Mono',monospace); font-size:11px; letter-spacing:.06em; font-weight:400; color:var(--gray,#6B6F68); }
@@ -25,7 +25,7 @@ html[data-tema="oscuro"] .tc-cifra{ color:#EAF3EC; }
 .tc-hist::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gold); }
 .tc-hist > div{ display:flex; flex-direction:column; gap:3px; padding:16px 20px 15px 24px; min-width:0; }
 .tc-hist > div + div{ border-left:1px solid var(--border,#E7E5DD); }
-.tc-hist span{ font-family:var(--f-mono,'DM Mono',monospace); font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--gray,#6B6F68); }
+.tc-hist span{ font-family:var(--f-mono,'DM Mono',monospace); font-size:11.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--gray,#6B6F68); }
 .tc-hist b{ font-family:var(--f-display,'Newsreader',serif); font-weight:500; font-size:30px; line-height:1.05; letter-spacing:-.03em; color:var(--primary-dark); font-variant-numeric:lining-nums tabular-nums; }
 .tc-hist small{ font-size:11.5px; color:var(--gray,#6B6F68); }
 html[data-tema="oscuro"] .tc-hist b{ color:#EAF3EC; }

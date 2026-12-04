@@ -111,7 +111,7 @@ export default function AsistenciaBon(ctx) {
               </select>
             </div>
             <div className="table-wrapper">
-              <table className="bon-tabla bon-movil" data-sin-tarjetas>
+              <table className="bon-tabla" data-sin-tarjetas>
                 <thead><tr><th>Código</th><th>Nombre</th><th>Rol del día</th><th>Línea</th><th>Novedad</th><th title="Aparece en la marcación de horas">Marcó</th><th>Estado</th></tr></thead>
                 <tbody>{visibles.slice(0, pagina * POR_PAGINA).map(f => { const dp = D.diaPersona.get(`${fecha}|${f.id}`) || {}; return (
                   <tr key={f.id} className={f.cobra ? '' : 'bon-no-cobra'}>

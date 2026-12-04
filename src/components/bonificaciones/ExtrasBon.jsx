@@ -62,7 +62,7 @@ export default function ExtrasBon(ctx) {
               <label className="bon-buscar"><i className="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Buscar nombre, código o rol…" value={q} onChange={e => setQ(e.target.value)} /></label>
               <label className="bon-check"><input type="checkbox" checked={verTodos} onChange={e => setVerTodos(e.target.checked)} /> Ver también a quienes no hicieron extras (para escribirlas a mano)</label>
             </div>
-            <div className="table-wrapper"><table className="bon-tabla bon-movil" data-sin-tarjetas>
+            <div className="table-wrapper"><table className="bon-tabla" data-sin-tarjetas>
               <thead><tr><th>Código</th><th>Nombre</th><th>Rol del día</th><th>Línea</th><th className="num">Horas extras</th></tr></thead>
               <tbody>{visibles.slice(0, pagina * POR_PAGINA).map(f => { const dp = D.diaPersona.get(`${fecha}|${f.id}`) || {}; return (
                 <tr key={f.id}><td>{f.id}</td><td className="bon-nombre">{f.nombre}</td><td>{f.rol || '—'}</td><td>{lineaTxt(f.linea)}</td>

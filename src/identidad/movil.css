@@ -1,7 +1,7 @@
 /* ============ CELULAR · navegación y ritmo propios (fase 2) ============
    Por debajo de 1024 px la barra lateral desaparece: se navega con la barra inferior (pulgar) y la hoja «Más». Colores: solo los de la marca. */
 .mv-barra, .mv-fondo, .mv-hoja{ display:none; }
-@media (max-width:1023px){
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
   .rail{ display:none !important; } .overlay{ display:none !important; }
   .topbar .menu-toggle{ display:none !important; }
   .topbar .topbar-logo{ display:block; width:40px; height:40px; padding:0; object-fit:cover; background:#fff; border-radius:50%; box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 0 0 3.5px var(--primary); }
@@ -15,7 +15,7 @@
   .mv-tab.on{ color:#fff; }
   .mv-ic{ display:grid; place-items:center; width:30px; height:26px; font-size:19px; transition:transform .3s var(--ease-resorte,cubic-bezier(.3,1.35,.5,1)); }
   .mv-tab.on .mv-ic{ transform:translateY(-2px); color:var(--gold); }
-  .mv-et{ max-width:100%; font-size:10px; letter-spacing:-.01em; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; }
+  .mv-et{ max-width:100%; font-size:11.5px; letter-spacing:-.01em; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; }
   .mv-mas.abierta .fa-solid{ transform:rotate(90deg); } .mv-mas .fa-solid{ transition:transform .35s var(--ease-resorte,ease); }
   /* hoja «Más» */
   .mv-fondo{ display:block; position:fixed; inset:0; z-index:90; background:rgba(8,26,16,.5); opacity:0; pointer-events:none; transition:opacity .3s; backdrop-filter:blur(2px); }
@@ -27,19 +27,19 @@
   .mv-asa i{ width:42px; height:5px; border-radius:5px; background:color-mix(in srgb,var(--primary) 28%,transparent); }
   .mv-hoja-cont{ overflow-y:auto; overscroll-behavior:contain; padding:2px 16px 18px; }
   .mv-grupo + .mv-grupo{ margin-top:14px; }
-  .mv-grupo > p{ margin:0 4px 8px; font-family:var(--f-mono,'DM Mono',monospace); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gray,#6B6F68); }
+  .mv-grupo > p{ margin:0 4px 8px; font-family:var(--f-mono,'DM Mono',monospace); font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--gray,#6B6F68); }
   .mv-grupo ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .mv-mosaico{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:92px; padding:12px 6px; border-radius:18px; text-align:center; color:var(--text,#1B2B21); background:var(--panel,#fff); border:1px solid var(--border,#E7E5DD); box-shadow:var(--elev-1,0 1px 2px rgba(0,0,0,.05)); transition:transform .2s var(--ease-resorte,ease), background-color .2s; -webkit-tap-highlight-color:transparent; }
   .mv-mosaico:active{ transform:scale(.95); }
   .mv-m-ic{ display:grid; place-items:center; width:42px; height:42px; border-radius:13px; font-size:19px; color:#fff; background:linear-gradient(145deg,var(--primary-light),var(--primary)); box-shadow:0 8px 14px -8px var(--primary-dark); }
   .mv-mosaico b{ font-size:12.5px; font-weight:700; line-height:1.15; }
   .mv-mosaico.on{ background:color-mix(in srgb,var(--primary-light) 12%,var(--panel,#fff)); border-color:var(--primary-light); box-shadow:inset 0 -3px 0 var(--gold), var(--elev-1,0 1px 2px rgba(0,0,0,.05)); }
-  .mv-mosaico em{ position:absolute; top:7px; right:7px; padding:1px 6px; border-radius:20px; background:var(--accent); color:#fff; font-style:normal; font-size:8.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+  .mv-mosaico em{ position:absolute; top:7px; right:7px; padding:1px 6px; border-radius:20px; background:var(--accent); color:#fff; font-style:normal; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
   .mv-pie{ margin:14px 0 0; text-align:center; font-size:11.5px; color:var(--gray,#6B6F68); }
   html.mv-bloquea, html.mv-bloquea body{ overflow:hidden; }
   /* elementos flotantes que estorbaban la barra inferior */
   .volver-arriba, .indice-secciones{ bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important; }
 }
-@media (min-width:1024px){ .mv-barra, .mv-fondo, .mv-hoja{ display:none !important; } }
+@media (min-width:1024px), (min-width:641px) and (pointer:fine){ .mv-barra, .mv-fondo, .mv-hoja{ display:none !important; } }
 @media (prefers-reduced-motion:reduce){ .mv-marca, .mv-ic, .mv-hoja, .mv-fondo, .mv-mosaico{ transition:none !important; } }
 html[data-tema="oscuro"] .mv-hoja{ background:#121B16; }

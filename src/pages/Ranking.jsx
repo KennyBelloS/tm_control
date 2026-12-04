@@ -132,8 +132,9 @@ export default function Ranking() {
             <div className="card card-real-vs-meta"><div className="icon"><i className="fa-solid fa-layer-group"></i></div>
               <div>
                 <span>Tallos Totales vs. Meta</span>
-                <h2>{resumen.tallosTotales.toLocaleString()} <span className="card-meta-separador">/</span> <span className="card-meta-numero">{metaTallosPeriodo.toLocaleString()}</span></h2>
-                <small>Real (producido) / Proyectado ({periodo === 'dia' || fuente === 'actual' ? 'del día' : 'del período'})</small>
+                <h2>{resumen.tallosTotales.toLocaleString()}</h2>
+                <small className="card-meta-linea">de <b>{metaTallosPeriodo.toLocaleString()}</b> proyectados ({periodo === 'dia' || fuente === 'actual' ? 'del día' : 'del período'})</small>
+                <small>Real (producido) vs. proyectado</small>
               </div>
             </div>
             <div className="card acento-azul"><div className="icon"><i className="fa-solid fa-chart-simple"></i></div>

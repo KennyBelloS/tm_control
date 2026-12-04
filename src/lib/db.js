@@ -241,6 +241,14 @@ export async function getHorasTotalesPorPersona() {
 /** Sube (o actualiza) muchas personas de una vez desde el Excel de Activos Boncheo. */
 export async function insertarPersonasDesdeExcel(personas) {
   if (!personas || personas.length === 0) return { insertados: 0 };
+  // Una persona INACTIVA no se reactiva al subir un listado: solo se puede activar a mano. Se conserva su estado.
+  const inactivas = new Set();
+  for (let i = 0; i < personas.length; i += 150) {
+    const { data, error } = await supabase.from('personas').select('id, activo').in('id', personas.slice(i, i + 150).map(p => p.id));
+    if (error) throw error;
+    for (const x of data || []) if (x.activo === false) inactivas.add(x.id);
+  }
+  personas = personas.map(p => (inactivas.has(p.id) ? { ...p, activo: false } : p));
   let r = await supabase.from('personas').upsert(personas, { onConflict: 'id', count: 'exact' });
   if (r.error && /mesa/i.test(r.error.message || '')) {
     const sinMesa = personas.map(({ mesa, ...resto }) => resto); // aún no existe la columna "mesa"

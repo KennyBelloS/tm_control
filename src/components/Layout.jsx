@@ -6,7 +6,6 @@ import { iniciarEntrada3D } from '../lib/entrada3d';
 import { refrescarTemporada, useTemporada } from '../lib/temporada';
 import ErrorBoundary from './ErrorBoundary';
 import Sidebar from './Sidebar';
-import NavegacionMovil from './NavegacionMovil';
 import PieLegal from './PieLegal';
 import PaletaComandos from './PaletaComandos';
 import BarraRuta from './BarraRuta';
@@ -34,6 +33,7 @@ import PanelEfectos from './efectos/PanelEfectos';
 import DockAuto from './DockAuto';
 import { activarInteraccionesVivas } from '../lib/interaccionesVivas';
 import { activarTablasMovil } from '../lib/tablasMovil';
+import { activarTextosLargos } from '../lib/textosLargos';
 import { activarHojaFiltros } from '../lib/hojaFiltros';
 import { activarCalendarios } from '../lib/calendarioDom';
 import CalendarioGlobal from './CalendarioGlobal';
@@ -73,8 +73,10 @@ export default function Layout() {
   useEffect(() => { const f = () => { if (presentandoAhora()) return; setRecarga(r => r + 1); }; window.addEventListener('tm-conexion-restablecida', f); return () => window.removeEventListener('tm-conexion-restablecida', f); }, []);
   useRespaldoAutomatico();                       // copia mensual automática (solo si quien abre la app es administrador)
   const [open, setOpen] = useState(false);
+  useEffect(() => { document.documentElement.classList.toggle('menu-abierto', open); }, [open]);   // con el menú abierto en el celular, la página de atrás no se desplaza
   const { temporada } = useTemporada();
   const { pathname } = useLocation();
+  useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => { document.documentElement.dataset.modulo = pathname.split('/')[1] || 'inicio'; }, [pathname]);   // solo para el tratamiento visual de cada módulo
   useLayoutEffect(() => {                                                        // mientras entra la pantalla (≈1 s) se pausa el movimiento de fondo (ver fluidez.css)
     const h = document.documentElement; h.dataset.entrando = '1';
@@ -100,6 +102,7 @@ export default function Layout() {
   useEffect(() => activarMicroInteracciones(), []);
   useEffect(() => activarInteraccionesVivas(), []);
   useEffect(() => activarTablasMovil(), []);
+  useEffect(() => activarTextosLargos(), []);
   useEffect(() => activarHojaFiltros(), []);
   useEffect(() => activarCalendarios(), []);
   useEffect(() => {                                                              // si cambia el ancho del área de contenido (dock, menú plegado, barra de desplazamiento), los gráficos se vuelven a medir y no se salen de su tarjeta
@@ -111,9 +114,9 @@ export default function Layout() {
   }, []);
   return <MenuContext.Provider value={() => setOpen(o => !o)}>
       <div className={`overlay ${open ? 'visible' : ''}`} onClick={() => setOpen(false)} />
-      {!temporada && <CapaAmbiente />}{/* en temporada de bonificaciones (modo rendimiento) no se dibuja el ambiente: aurora, partículas ni aura del cursor */}
+      {!temporada && document.documentElement.dataset.gama !== 'baja' && <CapaAmbiente />}{/* en temporada de bonificaciones (modo rendimiento) no se dibuja el ambiente: aurora, partículas ni aura del cursor */}
       <CalendarioGlobal />
-      <CriaturaBorde />
+      {document.documentElement.dataset.gama !== 'baja' && <CriaturaBorde />}{/* equipo modesto: sin la criatura animada (gasta procesador) */}
       <BarraRuta />
       <div className="barra-estado" aria-hidden="true" />
       <Toasts />
@@ -126,7 +129,6 @@ export default function Layout() {
       <Festejo />
       <PanelEfectos />
       <Sidebar open={open} onNavigate={() => setOpen(false)} onClose={() => setOpen(false)} />
-      <NavegacionMovil />
       <main className="main">
         <HeroModulo pathname={pathname} />
         <ErrorBoundary claveReinicio={pathname}><Suspense fallback={<PantallaCargando />}><Outlet key={recarga} /></Suspense></ErrorBoundary>

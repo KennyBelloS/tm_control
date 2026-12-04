@@ -7,9 +7,9 @@
 /* ---------- 1) BARRA SUPERIOR: sube de capa al desplazarse + migas de contexto ---------- */
 .topbar{ transition:box-shadow var(--mov-3) var(--ease-suave), background-color var(--mov-3) var(--ease-suave); }
 .topbar.elevado{ box-shadow:0 12px 26px -20px rgba(20,28,24,.5), 0 1px 0 var(--border); }
-.topbar-eyebrow{ display:flex; align-items:center; gap:7px; margin-bottom:3px; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--gray); }
+.topbar-eyebrow{ display:flex; align-items:center; gap:7px; margin-bottom:3px; font-size:11.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--gray); }
 .topbar-eyebrow span:first-child{ color:var(--gold); }
-.topbar-eyebrow i{ font-size:8px; opacity:.55; }
+.topbar-eyebrow i{ font-size:11px; opacity:.55; }
 @media (max-width:640px){ .topbar-eyebrow{ display:none; } }
 
 /* ---------- 2) INDICADOR "EN VIVO" ---------- */
@@ -23,9 +23,9 @@
 @keyframes destello-dato{ 0%{ box-shadow:0 0 0 0 rgba(52,163,90,.65); } 100%{ box-shadow:0 0 0 14px rgba(52,163,90,0); } }
 .en-vivo-texto{ display:flex; flex-direction:column; line-height:1.15; }
 .en-vivo-texto strong{ font-size:11.5px; font-weight:700; color:var(--text); }
-.en-vivo-texto small{ font-size:10px; color:var(--gray); }
+.en-vivo-texto small{ font-size:11.5px; color:var(--gray); }
 @media (max-width:1250px){ .en-vivo-texto small{ display:none; } }
-@media (max-width:1023px){ .en-vivo{ display:none; } }
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){ .en-vivo{ display:none; } }
 
 /* ---------- 3) BOTÓN DE DENSIDAD ---------- */
 .boton-densidad{ width:38px; height:38px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; color:var(--text-soft); background:var(--panel); box-shadow:var(--elev-1), var(--borde-fino); transition:transform var(--mov-2) var(--ease-resorte), color var(--mov-1) ease, box-shadow var(--mov-2) var(--ease-salida); }
@@ -65,14 +65,14 @@
 .atajos header button{ width:32px; height:32px; border-radius:10px; background:transparent; color:var(--gray); } .atajos header button:hover{ background:var(--superficie-3); color:var(--text); }
 .atajos-cuerpo{ display:grid; grid-template-columns:1fr 1fr; gap:6px 28px; padding:18px 22px 8px; }
 @media (max-width:640px){ .atajos-cuerpo{ grid-template-columns:1fr; } }
-.atajos h4{ font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--gray); margin:12px 0 6px; }
+.atajos h4{ font-size:11.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--gray); margin:12px 0 6px; }
 .atajos p{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; font-size:13px; border-bottom:1px dashed var(--border); }
-.atajos-teclas{ display:flex; align-items:center; gap:5px; } .atajos-teclas em{ font-style:normal; font-size:10.5px; color:var(--gray); }
+.atajos-teclas{ display:flex; align-items:center; gap:5px; } .atajos-teclas em{ font-style:normal; font-size:11.5px; color:var(--gray); }
 .atajos kbd{ min-width:24px; text-align:center; padding:2px 7px; border-radius:7px; font-family:var(--fuente-mono); font-size:11.5px; font-weight:600; color:var(--text); background:var(--superficie-2); box-shadow:var(--borde-fino), 0 2px 0 var(--borde-fuerte); }
 .atajos footer{ padding:12px 22px 18px; font-size:11.5px; color:var(--gray); }
 
 /* ---------- 8) TABLAS: cabecera fija con scroll interno y densidad ajustable ---------- */
-@media (min-width:1024px){
+@media (min-width:1024px), (min-width:641px) and (pointer:fine){
   .table-scroll{ max-height:min(70vh,780px); overflow:auto; }
   .table-scroll thead th{ position:sticky; top:0; z-index:3; box-shadow:0 1px 0 var(--border); }
 }

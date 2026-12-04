@@ -21,7 +21,8 @@ export const cargadores = {
   '/seguridad': () => import('../pages/Seguridad'),
   '/resumenes': () => import('../pages/Resumenes'),
   '/ayuda': () => import('../pages/Ayuda'),
-  '/bonificaciones': () => import('../pages/Bonificaciones')
+  '/bonificaciones': () => import('../pages/Bonificaciones'),
+  '/empaque': () => import('../pages/Empaque')
 };
 const pedidas = new Map();
 /** Pide la pantalla de esa ruta (una sola vez). Devuelve la promesa; nunca falla en voz alta. */

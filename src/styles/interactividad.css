@@ -44,3 +44,17 @@ tbody tr.fila-marcada > td:first-child{ box-shadow:inset 3px 0 0 var(--gold); }
   .fuente-toggle::-webkit-scrollbar{ display:none; }
 }
 .main{ overflow-x:clip; }
+
+/* ───── v1.48 · Confirmaciones compactas: rosa que florece, texto que nunca se corta ───── */
+.toast{ min-width:0; width:max-content; max-width:min(400px, calc(100vw - 28px)); max-height:min(46vh, 320px); }
+.toast .ti-texto{ overflow-y:auto; max-height:min(38vh, 250px); overflow-wrap:anywhere; font-size:14px; }
+.toast .ti-texto strong{ font-size:15px; }
+.toast .ti-texto .ti-detalle{ font-size:13px; line-height:1.45; }
+.toast-rosa .ti-icono{ width:44px; height:44px; background:none; border-radius:0; }
+.toast-rosa .ti-icono svg{ width:44px; height:44px; overflow:visible; }
+.toast-rosa .r-tallo{ stroke-dasharray:20; stroke-dashoffset:20; animation:rosa-tallo .35s ease-out .05s forwards; }
+.toast-rosa .r-hoja{ transform-box:fill-box; transform-origin:50% 100%; transform:scale(0); animation:rosa-hoja .35s cubic-bezier(.3,1.5,.5,1) .3s forwards; } .toast-rosa .r-h2{ animation-delay:.38s; }
+.toast-rosa .r-flor{ transform-box:fill-box; transform-origin:50% 100%; transform:scale(0); animation:rosa-flor .55s cubic-bezier(.25,1.6,.4,1) .45s forwards; }
+@keyframes rosa-tallo{ to{ stroke-dashoffset:0 } } @keyframes rosa-hoja{ to{ transform:scale(1) } } @keyframes rosa-flor{ to{ transform:scale(1) } }
+@media (max-width:640px){ .toasts{ left:14px !important; right:14px !important; } .toast{ width:auto; max-width:none; } }
+@media (prefers-reduced-motion:reduce){ .toast-rosa .r-tallo, .toast-rosa .r-hoja, .toast-rosa .r-flor{ animation:none; stroke-dashoffset:0; transform:none; } }

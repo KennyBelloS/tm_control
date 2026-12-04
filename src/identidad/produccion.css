@@ -3,7 +3,7 @@
 .performance-summary.pv{ display:block; padding:22px 28px 26px; }
 .pv-cab{ position:relative; z-index:1; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid rgba(232,212,154,.22); }
 .pv-cab h2{ font-family:var(--f-display); font-size:20px; font-weight:500; letter-spacing:-.01em; color:#fff; margin:0; }
-.pv-vivo{ display:inline-flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:#FFD9DD; padding:5px 10px 5px 9px; border-radius:2px; background:rgba(122,31,43,.55); box-shadow:inset 0 0 0 1px rgba(255,160,170,.35); }
+.pv-vivo{ display:inline-flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:#FFD9DD; padding:5px 10px 5px 9px; border-radius:2px; background:rgba(122,31,43,.55); box-shadow:inset 0 0 0 1px rgba(255,160,170,.35); }
 .pv-vivo i{ width:8px; height:8px; border-radius:50%; background:#FF5A6E; box-shadow:0 0 0 0 rgba(255,90,110,.6); animation:pv-latido 1.6s ease-out infinite; }
 .pv-bloques{ margin-left:auto; font-family:var(--f-mono); font-size:11px; letter-spacing:.08em; color:rgba(234,243,236,.7); }
 @keyframes pv-latido{ 0%{ box-shadow:0 0 0 0 rgba(255,90,110,.65) } 70%,100%{ box-shadow:0 0 0 10px rgba(255,90,110,0) } }
@@ -24,7 +24,7 @@
 .pv-relleno::after{ content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%); transform:translateX(-120%); animation:pv-brillo 3.4s ease-in-out infinite; }
 @keyframes pv-brillo{ 0%,35%{ transform:translateX(-120%) } 100%{ transform:translateX(220%) } }
 .pv-hito{ position:absolute; top:-3px; bottom:-3px; width:1px; background:rgba(232,212,154,.55); }
-.pv-hito em{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:3px; font-family:var(--f-mono); font-style:normal; font-size:9.5px; letter-spacing:.06em; color:rgba(234,243,236,.6); }
+.pv-hito em{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:3px; font-family:var(--f-mono); font-style:normal; font-size:11px; letter-spacing:.06em; color:rgba(234,243,236,.6); }
 .pv-faltan{ margin:0 0 8px; font-weight:600; color:#fff; }
 .performance-summary.pv .rv{ min-width:0; }
 @media (max-width:1180px){ .pv-cuerpo{ grid-template-columns:auto minmax(0,1fr); } .performance-summary.pv .rv{ grid-column:1 / -1; } }

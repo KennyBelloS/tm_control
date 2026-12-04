@@ -142,12 +142,12 @@ html[data-tema="oscuro"] .cv-esperado{ background:var(--panel,#1c2a22) }
 .cv-min-t{ fill:#9a6f1e; font-size:11px; font-weight:700; }
 .cv-punto.cumple{ fill:#22883F; stroke:#fff; }
 .cv-punto.falla{ fill:#A91D3A; stroke:#fff; }
-.cv-dia{ fill:var(--gray); font-size:10px; font-family:var(--fuente-mono, 'DM Mono', monospace); }
+.cv-dia{ fill:var(--gray); font-size:11.5px; font-family:var(--fuente-mono, 'DM Mono', monospace); }
 .cv-dia.en-tabla{ fill:#9a6f1e; font-weight:700; }
 .cv-leyenda i.l-min{ border-top:3px solid #C9932B; }
 .cv-leyenda i.l-ok, .cv-leyenda i.l-no{ width:10px; height:10px; border:0; border-radius:50%; background:#22883F; } .cv-leyenda i.l-no{ background:#A91D3A; }
 .cv-tabla-dias{ width:100%; border-collapse:collapse; font-size:13px; }
-.cv-tabla-dias th{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--gray); text-align:center; padding:8px 6px; border-bottom:1px solid rgba(15,61,34,.15); }
+.cv-tabla-dias th{ font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--gray); text-align:center; padding:8px 6px; border-bottom:1px solid rgba(15,61,34,.15); }
 .cv-tabla-dias td{ text-align:center; padding:8px 6px; border-bottom:1px solid rgba(15,61,34,.08); }
 .cv-tabla-dias td b{ font-size:15px; }
 .cv-tabla-dias .ok{ color:#22883F; font-weight:700; } .cv-tabla-dias .no{ color:#A91D3A; font-weight:700; } .cv-tabla-dias .sin{ color:var(--gray); }
@@ -166,7 +166,7 @@ html[data-tema="oscuro"] .cv-esperado{ background:var(--panel,#1c2a22) }
 .cv-real-v{ fill:#0F3D22; font-size:12.5px; font-weight:700; paint-order:stroke; stroke:#fff; stroke-width:3px; }
 .cv-real-v.falla{ fill:#A91D3A; }
 .cv-dia-g{ fill:var(--gray); font-size:12.5px; font-weight:600; } .cv-dia-g.en-tabla{ fill:#0F3D22; font-weight:800; }
-.cv-fecha{ font-size:10.5px; opacity:.8; }
+.cv-fecha{ font-size:11.5px; opacity:.8; }
 .cv-ajuste.sec{ stroke-dasharray:5 5; }
 .cv-lectura-frase{ margin:0 0 8px; padding:10px 14px; border-left:4px solid #2F9E4F; background:rgba(47,158,79,.08); border-radius:8px; font-size:14px; line-height:1.45; }
 .cv-lectura-frase.mal{ border-left-color:#A91D3A; background:rgba(169,29,58,.07); }

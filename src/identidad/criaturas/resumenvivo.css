@@ -5,13 +5,13 @@
 .rv-fila.on{ background:rgba(251,248,239,.12); box-shadow:inset 0 0 0 1px rgba(232,212,154,.7), inset 3px 0 0 #C9932B; }
 .rv-fila.llevado{ opacity:.38; transform:translateX(3px); }
 .rv-ic{ width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:#E8D49A; font-size:15px; --ic-acento:#fff; }
-.rv-et{ font-family:var(--f-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:rgba(234,243,236,.78); line-height:1.25; }
+.rv-et{ font-family:var(--f-mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:rgba(234,243,236,.78); line-height:1.25; }
 .rv-fila b{ font-family:var(--f-display); font-weight:500; font-size:18px; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; }
 .rv-escena{ position:relative; border-radius:4px; background:linear-gradient(180deg,#FBF8EF,#F1ECDC); box-shadow:0 0 0 1px rgba(232,212,154,.7), 0 18px 30px -18px rgba(0,0,0,.6); border-top:3px solid #C9932B; display:flex; align-items:flex-end; padding:18px 20px 20px; min-height:176px; overflow:hidden; }
 html[data-tema="oscuro"] .rv-escena{ background:linear-gradient(180deg,#1A261F,#121B16); }
 .rv-cont{ display:flex; flex-direction:column; gap:2px; animation:rv-entra .7s cubic-bezier(.22,1,.36,1) both; transition:opacity .3s, filter .3s; width:100%; }
 .rv-cont.cede{ opacity:.25; filter:blur(3px); }
-.rv-cont small{ font-family:var(--f-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7A745F; }
+.rv-cont small{ font-family:var(--f-mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#7A745F; }
 html[data-tema="oscuro"] .rv-cont small{ color:#B7B08E; }
 .rv-cont strong{ font-family:var(--f-display); font-variation-settings:'opsz' 72; font-weight:400; font-size:clamp(40px,4.6vw,62px); line-height:1; letter-spacing:-.04em; color:#0F3D22; font-variant-numeric:lining-nums tabular-nums; }
 html[data-tema="oscuro"] .rv-cont strong{ color:#EAF3EC; }
@@ -28,7 +28,7 @@ html[data-tema="oscuro"] .rv-cont strong{ color:#EAF3EC; }
 .rv-et{ white-space:normal; }
 .rv{ grid-template-columns:minmax(230px,1.25fr) minmax(150px,.75fr); }
 .rv-fila{ grid-template-columns:26px minmax(0,1fr) auto; padding:9px 10px; gap:8px; }
-.rv-et{ font-size:9.5px; letter-spacing:.08em; }
+.rv-et{ font-size:11px; letter-spacing:.08em; }
 .rv-fila b{ font-size:15px; }
 .performance-summary .rv{ flex:2 1 0; min-width:0; }
 .performance-summary .summary-left{ flex:1.2 1 0; min-width:0; }

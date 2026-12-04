@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import PageHeader from '../components/PageHeader';
 import { avisar } from '../lib/avisos';
 import Nuevo from '../components/Nuevo';
@@ -12,6 +13,7 @@ export default function Usuarios() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
   const [nombre, setNombre] = useState('');
   const [rol, setRol] = useState('formador');
   const [esAdmin, setEsAdmin] = useState(false);
@@ -135,7 +137,7 @@ export default function Usuarios() {
       <PageHeader title="Usuarios" subtitle="Crea cuentas y asigna roles. Solo el Administrador entra con correo; el resto entra con usuario y contraseña." />
       <div className="page">
         {error && <div className="alert err"><i className="fa-solid fa-circle-exclamation"></i> {error}</div>}
-        {mensaje && <div className="alert ok"><i className="fa-solid fa-circle-check"></i> {mensaje}</div>}
+        
 
         <section className="panel">
           <div className="panel-header">

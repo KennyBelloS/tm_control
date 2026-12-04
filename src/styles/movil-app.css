@@ -19,7 +19,7 @@ button, a, summary, label, select{ touch-action:manipulation; }
 .toasts{ bottom:calc(22px + var(--sa-bottom)); left:max(22px,var(--sa-left)); }
 .pf-atajos{ bottom:calc(64px + var(--sa-bottom)); }
 
-@media (max-width:1023px){
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
   .topbar{ padding-top:calc(var(--sa-top) + 8px); padding-left:max(12px,var(--sa-left)); padding-right:max(12px,var(--sa-right)); }
   .page{ padding-left:max(14px,var(--sa-left)); padding-right:max(14px,var(--sa-right)); }
 }

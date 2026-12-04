@@ -67,7 +67,7 @@
   table.tabla-tarjetas tbody tr:nth-child(even){ background:#fff !important; }
   table.tabla-tarjetas td{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:9px 0 !important; border:0 !important; border-bottom:1px solid #F0EEE6 !important; text-align:right; min-height:40px; word-break:break-word; }
   table.tabla-tarjetas td:last-child{ border-bottom:0 !important; }
-  table.tabla-tarjetas td::before{ content:attr(data-label); flex:0 0 40%; text-align:left; font-family:var(--f-mono,monospace); font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#3F5F4B; }
+  table.tabla-tarjetas td::before{ content:attr(data-label); flex:0 0 40%; text-align:left; font-family:var(--f-mono,monospace); font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:#3F5F4B; }
   table.tabla-tarjetas td[data-label=""]::before{ display:none; }
   table.tabla-tarjetas td[data-label=""]{ justify-content:flex-end; }
   .table-wrap, .tabla-scroll{ overflow:visible; }

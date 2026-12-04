@@ -25,6 +25,7 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 | **Dashboard** | Resumen del Turno Actual en vivo, avance contra la meta, último Histórico, clasificación y formadoras, tendencia. Botón *Presentar* | Todos |
 | **Personas** | Catálogo de colaboradores: Emp.Cod, mesa (código) y nombre. Carga desde el Excel o el PDF de Activos | Todos ven · editan solo Administrador, Ingeniero y Digitador |
 | **Rendimientos** | Sube el *Reporte Consolidado Boncheo* y consulta el Turno Actual (hora a hora) y el Histórico | Todos ven · suben los que editan |
+| **Empaque** | Rendimiento de empaque (Excel PackingReport o por hora), encapuche y UPC, tiempos muertos, calidad (Excel) y metas | Administrador, Ingeniero, Supervisora de empaque y Formador de empaque |
 | **Reportes** | Filtra, mira la vista previa de la foto y descarga en PNG, JPG, PDF o Excel | Todos |
 | **Ranking** | Quién rinde más, por persona y por formadora, con la distribución por estado | Todos |
 | **Líneas** | Líneas de producción, formadoras, asignación diaria de personal, tablero de formadoras y clasificador↔bonchador | Todos ven · editan los que editan |
@@ -46,7 +47,7 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 
 0. **Cada vez que inicias sesión** aparece una pantalla de bienvenida que te lleva primero al recorrido. **Si es tu primera vez**, abre **Cómo se usa**: el *Recorrido* te enseña la app con dibujos que se mueven y el *Manual* te deja practicar cada módulo con simuladores.
 1. **Entra** con tu cuenta. El Administrador entra con correo; el resto con *usuario* y contraseña (los crea el Administrador en *Usuarios*).
-2. **El menú** de la izquierda lleva a cada módulo. En el celular se usa la **barra de abajo** (Dashboard, Rendimientos, Reportes, TIC) y **Más** para el resto. Solo aparecen los que tu rol puede ver.
+2. **El menú** de la izquierda lleva a cada módulo. En el celular el mismo menú sale desde la izquierda con el botón **☰** de la barra de arriba (se cierra con la ✕, tocando afuera o al elegir un módulo). Solo aparecen los que tu rol puede ver.
 3. **Buscador rápido:** pulsa `Ctrl + K` (o `⌘ + K` en Mac) y escribe el nombre de un módulo o una acción para saltar a ella.
 4. **Atajos de teclado:** pulsa `?` para ver la lista. Por ejemplo, `g` y luego una letra te lleva a una pantalla.
 5. **Tema oscuro, densidad y ambiente festivo:** en el menú de tu avatar (arriba a la derecha). La densidad *compacta* muestra más información en menos espacio; el ambiente festivo se puede apagar cuando quieras.
@@ -150,6 +151,10 @@ La ficha completa de una persona: **productividad, calidad y presentismo** junta
 2. Verás sus indicadores, el calendario del mes y el detalle de cada día.
 3. En el **presentismo**, los domingos y los **festivos de Colombia** solo cuentan si la persona fue citada ese día; un día sin ningún registro en la finca no se considera trabajado.
 4. Si fue clasificador, el día muestra "Como clasificador de…" y toma los datos de su bonchador.
+
+### Empaque
+
+Rendimiento, calidad y visualización del empaque. Lo ven **Administrador, Ingeniero, Supervisora de empaque y Formador de empaque**. Pestañas: *Hoy* (por persona: rol del día, empaque, encapuche, UPC, horas y calidad), *Subir Excel* (el reporte «PackingReport» del sistema de empaque: fules, minutos trabajados y rendimiento de cada persona; cada nombre se busca en Personas y lo que no se reconoce se asigna a mano), *Registro por hora*, *Tiempos muertos*, *Calidad* (subir el Excel) y *Metas*. El rol de cada persona se elige en **Personas**. También aparece en la presentación y en el QR general.
 
 ### Bonificaciones (temporada)
 
@@ -368,6 +373,8 @@ La app sigue abriendo sin internet y te muestra **lo último que viste**; para g
 
 ## Celulares (iPhone y Android)
 
+- **Menú:** el botón ☰ abre la barra lateral verde desde la izquierda (ya no hay barra flotante abajo).
+- Las explicaciones largas se ven en 3 líneas con **Leer más**; las tablas se ven igual que en el computador (mismas columnas, orden y colores) y se deslizan de lado con el dedo; las pestañas de cada módulo van en una fila que se desliza de lado.
 - La barra de arriba es de **una sola fila** y queda fija: el menú de **tres líneas** (☰) siempre está a la mano, junto al **logo de la app**, el título, la campana y tu avatar. Los botones de cada pantalla van debajo, sin tapar nada.
 - Los menús respetan la muesca y la barra del iPhone, y las vistas previas ocupan la pantalla completa con zoom.
 
@@ -516,6 +523,104 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.50.1 — 04/12/2026 · En el celular, la información igual que en el computador (≈ 1 día)
+
+- **Tablas como en el computador:** en el celular ya no se convierten en tarjetas. El Tablero integrado de formadoras, Personas, Usuarios, Empaque, Bonificaciones y las demás tablas se ven con las mismas columnas, el mismo orden y los mismos colores que en el computador; si no caben en la pantalla, se deslizan de lado con el dedo.
+- Celdas un poco más compactas en el celular para que quepan más columnas a la vista.
+- El menú a la izquierda y lo demás de la versión 1.50.0 se mantiene. No requiere cambios en la base de datos.
+
+### Versión 1.50.0 — 04/12/2026 · Empaque con Excel y celular ordenado, con el menú a la izquierda (≈ 3 días)
+
+- **Empaque → Subir Excel:** sube el reporte «PackingReport» del sistema de empaque (el .xls tal como sale, o .xlsx). Trae por persona los **fules (FEB)**, los **minutos trabajados** y el **rendimiento** (fules por hora). Antes de guardar ves todo: a quién se reconoció en Personas (sin importar el orden del nombre), a quién no (lo eliges ahí mismo o queda en «sin reconocer» para asignarlo después) y cómo va cada uno contra la meta. Subir otra vez el mismo día reemplaza lo de ese día; se puede borrar lo cargado de un día. Lo del Excel aparece en *Hoy*, en el Excel del día, en la presentación y en el QR. A quien no tenía rol de empaque se le pone «Empacador».
+- **SQL:** correr `supabase/empaque_reporte_excel_bonificaciones.sql` en la base de **BONIFICACIONES** (no en la principal).
+- **Celular: menú a la izquierda, como antes.** Se quitó la barra flotante de abajo (en algunos celulares se trababa). El botón ☰ abre la barra lateral verde; se cierra con la ✕, tocando afuera o al elegir un módulo.
+- **Celular más ordenado:** cifras de arriba en letra legible (2 por fila), pestañas en una fila deslizable, explicaciones largas recogidas con «Leer más» y sin la pestaña flotante del lado derecho que tapaba el contenido. El computador no cambia.
+
+### Versión 1.49.8 — 04/12/2026 · Las letras tipo máquina de escribir, legibles (≈ 1 día)
+
+- **Etiquetas legibles:** los encabezados de las tablas (Semana, Fecha, Formadora, Meta…), «Desde/Hasta», «trabaja este día», «Formadora», «Línea» y «Semana/Mes» pasan a la letra normal de la app, más grande y gruesa, en lugar de la letra tipo máquina de escribir.
+- **El Tablero integrado y las demás pantallas se ven como antes**; solo cambian esas letras.
+- **El mensaje de confirmación vuelve a su tamaño normal**, con la rosa como antes.
+- No requiere cambios en la base de datos.
+
+### Versión 1.49.7 — 04/12/2026 · En computador la rosa sale siempre y el mensaje se lee mejor (≈ 1 día)
+
+- **La rosa sale siempre en computador**, aunque Windows tenga desactivadas las animaciones, el navegador tenga guardado el modo ligero o los efectos apagados: antes cualquiera de esas cosas la escondía sin aviso.
+- **Mensaje más grande y legible:** letra de 18 px y tarjeta más ancha.
+- En celulares de pocos recursos sigue saliendo solo el mensaje, para que no se trabe.
+- No requiere cambios en la base de datos.
+
+### Versión 1.49.6 — 04/12/2026 · La rosa al guardar, tal cual como antes (≈ 1 día)
+
+- **La rosa ya no se borra.** Al guardar llegan dos avisos casi juntos (el aviso y el mensaje verde de la pantalla); el segundo ya no quita la rosa: solo deja su texto en la que está floreciendo.
+- **Mensaje como antes:** una sola tarjeta verde con el texto completo, sin partirlo ni repetirlo.
+- **En computador la rosa sale siempre**, también si Windows tiene «reducir animaciones». Solo no sale si tú apagas los efectos en tu perfil.
+- No requiere cambios en la base de datos.
+
+### Versión 1.49.5 — 03/12/2026 · La rosa vuelve en PC y aparece el rol Formador de empaque (≈ 1 día)
+
+- **Rosa en computador.** Un PC ya no pasa a modo ligero por tener pocos núcleos ni por la medición de fluidez; la rosa y los pétalos florecen como antes. El modo ligero sigue para celulares de pocos recursos y televisores.
+- **Rol «Formador de empaque»** disponible al crear cuentas y al cambiar el rol en Usuarios.
+- No requiere cambios en la base de datos (el SQL de roles de empaque ya se corrió en la base PRINCIPAL).
+
+### Versión 1.49.4 — 03/12/2026 · El aviso verde con la rosa sale siempre (≈ 1 día)
+
+- **Mismo aviso en todas partes.** Al guardar o subir algo siempre aparece la tarjeta verde (o roja si falla) que dice qué pasó, en cualquier pantalla y tamaño.
+- La rosa y los pétalos florecen cuando los efectos están encendidos y el equipo los aguanta; si no, sale solo la tarjeta.
+- No requiere cambios en la base de datos.
+
+### Versión 1.49.3 — 03/12/2026 · En computador nunca sale el diseño de celular (≈ 1 día)
+
+- **Computador siempre como computador.** Aunque la ventana esté angosta o con zoom, en PC se mantiene el menú lateral y la barra superior de escritorio.
+- **Celular como celular.** La barra inferior flotante solo aparece en pantallas táctiles o ventanas muy angostas (hasta 640 px).
+- No requiere cambios en la base de datos.
+
+### Versión 1.49.2 — 03/12/2026 · Empaque más práctico para el día a día (≈ 1 día)
+
+- **Registro por hora → «Toda la hora»:** una sola pantalla con todo el equipo (las personas con rol de empaque); se escribe la cantidad de cada quien y se guarda de una vez. «Una persona» sigue disponible.
+- **Hoy:** quién lidera cada medida, producción hora por hora, y la lista de quienes del equipo todavía no tienen registro.
+- **Días:** botones para ir al día anterior o siguiente, y **descargar el día en Excel** (resumen, registros por hora, tiempos muertos y metas). Hoy se actualiza solo cada minuto.
+- **Tiempos muertos:** botones de minutos frecuentes (5, 10, 15, 20, 30, 45, 60).
+
+### Versión 1.49.1 — 03/12/2026 · Letras más legibles, más ligera en celulares, Empaque más visual (≈ 1 día)
+
+- **Letras:** las etiquetas pequeñas (mayúsculas con mucho espacio, 11 px) pasan a 13 px o más, con menos espacio entre letras, más peso y gris más oscuro. En celular, un poco más grande todavía. No cambia ningún color de marca.
+- **Modo ligero más fuerte** (celulares de pocos recursos, televisores): sin transiciones, sin criatura animada, gráficos que aparecen de una vez, texturas de fondo fuera y pantalla que solo pinta lo visible. Se detecta solo: más celulares Android pasan a modo ligero, y también un celular que no llega a ~38 cuadros por segundo.
+- **Sesión:** la app nunca cierra la sesión por sí sola; solo sale quien pulsa «Cerrar sesión», o si el Administrador desactiva o elimina el usuario o bloquea el equipo. Se pide al celular que no borre la sesión guardada.
+- **Empaque:** tarjetas grandes por persona con barra contra la meta (verde: llegó; dorado: 80 %–100 %; vino: menos de 80 %), cifras grandes del equipo y mejor en celular. Íconos de Empaque corregidos.
+
+### Versión 1.49.0 — 03/12/2026 · Módulo Empaque (≈ 3 días)
+
+- **Empaque** (menú, junto a TIC): Hoy, Registro por hora, Tiempos muertos, Calidad y Metas. Lo ven Administrador, Ingeniero, Supervisora de empaque y Formador de empaque. Todo se guarda en la base de Bonificaciones (tablas `emp_*`).
+- **Dos usuarios nuevos** (Usuarios): *Formador de empaque* (al entrar va directo a Empaque) y *Supervisora de empaque* (ve todo como un supervisor y además Empaque).
+- **Rol de cada persona** (uno solo): se elige en **Personas** (columna «Rol de empaque») y se puede cambiar cada día en la pestaña Hoy.
+- **Registro por hora**: persona, hora, qué se hizo (empaque, encapuche o UPC/LBON), orden y cantidad. Se acumula en el día y cada registro se corrige o se borra.
+- **Tiempos muertos**: minutos, a cualquier hora o al final del día. Las horas trabajadas descuentan el almuerzo de Configuración (igual que boncheo) y los tiempos muertos.
+- **Metas por hora** editables: empaque 12 fules, encapuche 140, UPC 1.000.
+- **Calidad**: se sube el Excel «BD_APP» (hoja BD). Como no trae código, cada nombre se busca en Personas (sin importar el orden de apellidos y nombres) y se le asigna su código; las evaluaciones repetidas del mismo día y labor se promedian; los nombres sin reconocer se asignan a mano.
+- **Presentación**: nueva vista «Empaque» con el rendimiento de hoy. **QR general**: al generarlo, cada persona ve también su empaque y su calidad.
+- Requiere correr 2 SQL (uno en cada base): `empaque_roles_base_principal.sql` y `empaque_base_bonificaciones.sql`.
+
+### Versión 1.48.0 — 03/12/2026 · Modo ligero, confirmaciones con la rosa, Personas sin inactivar (≈ 2 días)
+
+- **Modo ligero automático.** La app detecta televisores, celulares con poca memoria o procesador, ahorro de datos, conexión lenta y equipos que se traban (mide los cuadros por segundo). En esos equipos la pantalla de carga es sencilla (fondo verde y logo, sin capas ni sombras grandes: era lo que dejaba un cuadro negro en algunos televisores), se apagan los desenfoques, pétalos, auroras, animaciones continuas y la entrada en 3D. Los datos, colores y funciones son los mismos. Se recuerda en cada equipo; con `?gama=baja`, `?gama=alta` o `?gama=auto` al final de la dirección se fuerza o se reinicia.
+- **Confirmaciones animadas con la rosa.** Cada confirmación (subir boncheo, guardar, asignar, etc.) sale como aviso flotante compacto con una rosa que florece. El texto largo se parte en título y detalle y nunca se corta; en el celular ocupa el ancho de la pantalla.
+- **Se quitó «Cargas del turno por hora»** del Dashboard. La tarjeta «Tallos totales vs. meta» ya no parte la cifra.
+- **Letras pequeñas más grandes:** ningún texto queda por debajo de 11 px.
+- **Personas, subir listado de Boncheo:** quien no aparece en el listado ya NO se inactiva, y nadie se reactiva solo: una persona inactiva solo se activa a mano. Si alguien estaba «sin código» y el listado la trae con su Emp.Cod, se le asocia el código y queda una sola ficha (requiere el SQL «Unir personas», `migracion_unir_personas.sql`, en la base principal).
+
+### Versión 1.47.6 — 02/12/2026 · Celular: barra de navegación flotante (≈ 1 día)
+
+La barra de abajo del celular deja de ser una franja oscura pegada al borde y pasa a ser una píldora flotante de vidrio verde, separada de los lados y apoyada justo encima de la barra de inicio del iPhone. Dashboard, Rendimientos, Reportes, TIC y «Más» se leen completos, la pestaña activa lleva un marcador dorado y el contenido ya no queda tapado. No necesita SQL.
+
+### Versión 1.47.5 — 02/12/2026 · Auditoría: almacenamiento de la base de Bonificaciones (≈ 1 día)
+
+En Auditoría, debajo del almacenamiento de la base principal, aparece **Almacenamiento de Bonificaciones**: cuánto espacio usa la otra base (barra y porcentaje contra el límite) y cuánto ocupa cada tabla (temporadas, parámetros, personas, día por persona, día por línea, día y cortes). Solo lo ven el Administrador y el Ingeniero. Necesita correr una vez el SQL «bonificaciones_almacenamiento.sql» en la base de **Bonificaciones**; mientras no se corra, el panel lo avisa.
+
+### Versión 1.47.4 — 02/12/2026 · Bonificaciones: el error de sesión dice la causa real (≈ 1 día)
+
+Cuando Configuración → Bonificaciones → «Revisar conexión» (o cualquier pantalla de Bonificaciones) fallaba con «Sesión inválida o usuario inactivo», no se sabía por qué. Ahora el servidor dice la causa: faltan variables de la base principal en Vercel, no pudo validar la sesión, no pudo leer el perfil o el usuario está inactivo. No necesita SQL.
 
 ### Versión 1.47.3 — 02/12/2026 · Pantalla de carga al iniciar sesión (≈ 1 día)
 

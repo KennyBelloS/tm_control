@@ -1,7 +1,7 @@
 // Utilidades compartidas de las funciones del servidor. El guion bajo en el nombre hace que Vercel NO lo publique como ruta.
 import { createClient } from '@supabase/supabase-js';
 
-export const ROLES_VALIDOS = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador'];
+export const ROLES_VALIDOS = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'formador_empaque', 'super_empaque'];
 
 /** Toda respuesta: JSON, sin caché (hay datos de sesión) y sin que el navegador "adivine" el tipo. */
 export function prepararRespuesta(res) {

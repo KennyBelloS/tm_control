@@ -22,10 +22,13 @@ import { etiquetaHora, nombreLineaClasificacion, etiquetaCortaLinea, LINEA_SUPPO
 import { getComparacionClasificacion } from '../lib/clasificacion';
 import { getContextoLineas } from '../lib/lineas';
 import { useRealtimeRefresco } from '../lib/useRealtimeRefresco';
+import { useSesion } from '../lib/useSesion';
+import { puedeVer } from '../lib/roles';
+import SlideEmpaque from './presentacion/SlideEmpaque';
 import { entrarPantallaCompleta, salirPantallaCompleta, enPantallaCompleta, bloquearHorizontal, liberarOrientacion } from '../lib/pantallaCompleta';
 
 // Cuánto dura cada vista: el hora a hora y los históricos 10 minutos; todo lo demás 5.
-const MINUTOS_POR_VISTA = { podio: 5, hora: 10, lineas: 5, formadoras: 5, 'hist-dia': 10, 'hist-semana': 10, 'hist-mes': 10, 'dev-dia': 5, 'dev-semana': 5, 'dev-mes': 5 };
+const MINUTOS_POR_VISTA = { podio: 5, hora: 10, lineas: 5, formadoras: 5, 'hist-dia': 10, 'hist-semana': 10, 'hist-mes': 10, 'dev-dia': 5, 'dev-semana': 5, 'dev-mes': 5, empaque: 5 };
 // El lienzo se dibuja siempre en 1600 x 900 y se escala para llenar la pantalla (TV, zoom, lo que sea).
 const LIENZO_ANCHO = 1600, LIENZO_ALTO = 900;
 // "Tamaño": cuánto se agranda todo. El lienzo lógico mide 1600x900 dividido entre este factor, así que con 1,35 todo se ve
@@ -461,6 +464,9 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
     if (nuevo) { guardarHito('pres', hoy, nuevo); setHito(nuevo); }
   }, [cumplimiento]);
   const [ultimaFechaHistorico, setUltimaFechaHistorico] = useState(null);
+  const { sesion: sesionPres } = useSesion();
+  const verEmpaque = puedeVer(sesionPres?.rol, 'empaque');
+  const [empaque, setEmpaque] = useState(null);
   const [formadorasDatos, setFormadorasDatos] = useState(null);
   const [clasif, setClasif] = useState(null);
   const [completa, setCompleta] = useState(enPantallaCompleta());
@@ -514,6 +520,9 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
   }, []);
 
   async function recargarDatos() {
+    if (verEmpaque) {                                           // Empaque de hoy (base de Bonificaciones): fules, encapuchados y UPC por hora de cada persona
+      try { const { cargarEmpaqueHoy } = await import('../lib/empaque/rango'); const e = await cargarEmpaqueHoy(); setEmpaque(e.filas.length ? e : null); } catch { setEmpaque(null); }
+    }
     try {
       const t = await getDetalleRendimientoTurnoActual(metaHora);
       if (t && !t.sinAsignaciones && t.porFormadora.length) setFormadorasDatos(t);
@@ -529,7 +538,7 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
       else setClasif(null);
     } catch { setClasif(null); }
   }
-  useEffect(() => { recargarDatos(); }, [metaHora]);
+  useEffect(() => { recargarDatos(); }, [metaHora, verEmpaque]);
   useEffect(() => { const t = setInterval(recargarDatos, 5 * 60 * 1000); return () => clearInterval(t); }, [metaHora]);
   useRealtimeRefresco(['clasificacion_hora', 'clasificacion_cargas', 'asignaciones_diarias', 'formadora_linea', 'rendimiento_actual'], recargarDatos);
 
@@ -580,6 +589,7 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
     },
     clasif && { id: 'lineas', nombre: 'Líneas', render: () => <SlideLineas datos={clasif.datos} etiquetas={clasif.etiquetas} porPagina={porPaginaLineas(tamano)} /> },
     formadorasDatos && { id: 'formadoras', nombre: 'Formadoras', render: () => <SlideFormadoras datos={formadorasDatos} metaHora={metaHora} porPagina={porPaginaFormadoras(tamano)} /> },
+    empaque && { id: 'empaque', nombre: 'Empaque', render: () => <SlideEmpaque datos={empaque} /> },
     ultimaFechaHistorico && {
       id: 'hist-dia', nombre: 'Histórico diario',
       render: () => <SlideHistorico titulo="Histórico del Día" subtitulo={formatoLargo(ultimaFechaHistorico)} icono="fa-calendar-day" desde={ultimaFechaHistorico} hasta={ultimaFechaHistorico} metaHora={metaHora} />

@@ -62,6 +62,13 @@ export const MODULOS_PRINCIPALES = [{
   key: 'colaborador',
   nuevo: true
 }, {
+  to: '/empaque',
+  icon: 'fa-box-open',
+  label: 'Empaque',
+  sub: 'Rendimiento y calidad',
+  key: 'empaque',
+  nuevo: true
+}, {
   to: '/tableros',
   icon: 'fa-table-columns',
   label: 'Tableros',
@@ -171,7 +178,7 @@ export default function Sidebar({
     return () => { window.removeEventListener('tm-ajustes', tras); window.removeEventListener('resize', medir); nav.removeEventListener('scroll', hayMas); ro.disconnect(); };
   }, [pathname, principales.length, gestion.length, tecnicos.length]);
   const mostrarTip = e => {
-    if (document.documentElement.dataset.menu !== 'mini' || window.innerWidth < 1024) { if (tip) setTip(null); return; }
+    if (document.documentElement.dataset.menu !== 'mini' || matchMedia("(max-width:1023px) and (pointer:coarse), (max-width:640px)").matches) { if (tip) setTip(null); return; }
     const a = e.target.closest?.('a[data-tip]');
     if (!a) return;
     const r = a.getBoundingClientRect();

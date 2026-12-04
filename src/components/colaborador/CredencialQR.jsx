@@ -8,6 +8,8 @@ import { cargarTableroColaborador, contextoTIC } from '../../lib/colaborador';
 import { PESOS_DEFECTO, TIPOS_PERIODO } from '../../lib/colaboradorCalculos';
 import { instantaneaTIC } from '../../lib/credencialSnapshot';
 import { fechaLocalISO } from '../../lib/efectos';
+import { puedeVer } from '../../lib/roles';
+import { useSesion } from '../../lib/useSesion';
 
 const restante = ms => { if (ms <= 0) return 'vencida'; const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min ${String(s % 60).padStart(2, '0')} s`; };
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -43,6 +45,7 @@ function Tarjeta({ c, ahora, onRevocar, revocada }) {
 }
 
 function PuestoConsulta({ personas, tablero, sinActivar, onSinActivar }) {
+  const { sesion } = useSesion();
   const [dur, setDur] = useState('d1'), [exige, setExige] = useState(false), [prog, setProg] = useState(null), [hecho, setHecho] = useState(null), [error, setError] = useState(''), [lista, setLista] = useState(null), [ahora, setAhora] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 1000); return () => clearInterval(t); }, []);
   const cargar = () => listarConsultas().then(setLista).catch(e => { setLista({ error: e.message }); if (e.message === 'SIN_ACTIVAR') onSinActivar(); });
@@ -56,6 +59,13 @@ function PuestoConsulta({ personas, tablero, sinActivar, onSinActivar }) {
       // un tablero por persona, sin repetir lo común (configuración, ranking, devoluciones): se arman 4 a la vez
       await Promise.all(Array.from({ length: 4 }, async () => { while (i < activos.length) { const p = activos[i++]; try { const t = await cargarTableroColaborador({ persona: p, ref, tipo, pesos: PESOS_DEFECTO, compartido: comp }); listos.push({ persona: p, datos: instantaneaTIC(t) }); } catch { /* esa persona se omite */ } setProg({ n: ++hechos, total: activos.length }); } }));
       if (!listos.length) throw new Error('No se pudo armar el tablero de nadie. Inténtalo de nuevo.');
+      try {                                                    // Empaque: si hay datos del período, cada persona los lleva en su foto (rendimiento y calidad de empaque)
+        if (puedeVer(sesion?.rol, 'empaque') && listos[0]?.datos?.periodo) {
+          const { desde, hasta } = listos[0].datos.periodo, { cargarRango, resumenRango, fotoEmpaque } = await import('../../lib/empaque/rango'), { getConfig } = await import('../../lib/db');
+          const R = await cargarRango(desde, hasta), res = resumenRango(R, activos, await getConfig().catch(() => null));
+          for (const x of listos) { const f = fotoEmpaque(res.get(Number(x.persona.id)), desde, hasta, R.metas); if (f) x.datos = { ...x.datos, empaque: f }; }
+        }
+      } catch { /* sin datos de Empaque todavía: la foto sale igual, sin ese bloque */ }
       const r = await crearConsulta({ minutos: DURACIONES.find(d => d.id === dur).minutos, exigeCodigo: exige, periodo: { tipo, ref }, personas: listos });
       setHecho({ ...r, personas: listos.length }); cargar(); avisar('Puesto de consulta listo', 'ok');
     } catch (e) { if (e.message === 'SIN_ACTIVAR') { onSinActivar(); setError('Falta activar el puesto de consulta en la base de datos: ejecuta el SQL «Puesto de consulta (QR general)».'); } else setError(e.message); }

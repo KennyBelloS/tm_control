@@ -7,7 +7,7 @@
    No cambia colores de marca, datos, rutas ni permisos. Los prefijos «:root:not(#mv)» solo dan prioridad sobre capas anteriores.
    ===================================================================== */
 
-@media (max-width:1023px){
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
   /* ---------- Barra superior: opaca, una fila, respeta la hora y la batería ---------- */
   :root:not(#mv) .topbar{
     background:var(--panel,#fff) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
@@ -24,22 +24,27 @@
   :root:not(#mv) .hero-modulo{ display:none !important; }
   :root:not(#mv) .page{ padding-top:10px !important; }
 
-  /* ---------- Barra inferior: pegada abajo, compacta, no tapa nada ---------- */
+  /* ---------- Barra inferior: píldora flotante de vidrio verde, a un dedo del borde y sobre la barra de inicio del iPhone ---------- */
+  :root:not(#mv){ --mv-b:max(10px, calc(var(--sa-bottom,0px) - 12px)); --mv-alto:calc(64px + var(--mv-b) + 14px); }
   :root:not(#mv) .mv-barra{
-    left:0; right:0; bottom:0; height:auto; grid-template-rows:54px; padding:4px 6px calc(4px + var(--sa-bottom,0px));
-    border-radius:18px 18px 0 0; transition:transform .25s cubic-bezier(.22,1,.36,1);
-    box-shadow:0 0 0 1px rgba(255,255,255,.08) inset, 0 -10px 24px -14px rgba(5,28,15,.55);
+    left:max(14px,var(--sa-left,0px)); right:max(14px,var(--sa-right,0px)); bottom:var(--mv-b); height:64px; grid-template-rows:64px; padding:0 4px; border-radius:26px;
+    background:linear-gradient(180deg, rgba(30,76,48,.94), rgba(18,52,32,.96)); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.12); transition:transform .3s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 14px 30px -10px rgba(5,28,15,.65), 0 2px 6px rgba(5,28,15,.3), inset 0 1px 0 rgba(255,255,255,.14);
   }
-  :root:not(#mv) .mv-barra.oculta{ transform:translateY(115%); pointer-events:none; }
-  :root:not(#mv) .mv-marca{ top:4px; bottom:auto; height:54px; left:6px; width:calc((100% - 12px) / var(--n)); border-radius:14px; }
-  :root:not(#mv) .mv-ic{ position:relative; height:24px; font-size:18px; }
-  :root:not(#mv) .mv-et{ font-size:10.5px; }
+  :root:not(#mv) .mv-barra.oculta{ transform:translateY(calc(100% + var(--mv-b) + 20px)); pointer-events:none; }
+  :root:not(#mv) .mv-marca{ top:7px; bottom:7px; height:auto; left:4px; width:calc((100% - 8px) / var(--n)); border-radius:20px; background:rgba(255,255,255,.15); box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+  :root:not(#mv) .mv-marca::after{ content:''; position:absolute; left:50%; bottom:4px; width:14px; height:3px; margin-left:-7px; border-radius:3px; background:var(--gold); }
+  :root:not(#mv) .mv-tab{ gap:2px; padding-bottom:3px; }
+  :root:not(#mv) .mv-ic{ position:relative; width:30px; height:24px; font-size:19px; }
+  :root:not(#mv) .mv-tab.on .mv-ic{ transform:none; }
+  :root:not(#mv) .mv-et{ font-size:9.8px; font-weight:600; letter-spacing:-.02em; padding:0; overflow:visible; text-overflow:clip; }
   .mv-punto{ position:absolute; top:0; right:2px; width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 2px var(--primary-dark); }
 
-  :root:not(#mv) .main{ padding-bottom:calc(74px + var(--sa-bottom,0px)) !important; }
-  :root:not(#mv) .volver-arriba, :root:not(#mv) .indice-secciones{ bottom:calc(74px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv) .main{ padding-bottom:var(--mv-alto) !important; }
+  :root:not(#mv) .volver-arriba, :root:not(#mv) .indice-secciones{ bottom:var(--mv-alto) !important; }
   :root:not(#mv) .volver-arriba{ width:44px !important; height:44px !important; right:max(12px,var(--sa-right,0px)) !important; border-radius:14px !important; }
-  :root:not(#mv) .toasts{ bottom:calc(80px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv) .toasts{ bottom:calc(var(--mv-alto) + 6px) !important; }
 
   /* ---------- Ventanas a pantalla completa: nada debajo de la hora ni de la barra de inicio ---------- */
   :root:not(#mv) .qr-panel{ height:100%; height:100dvh; }
@@ -64,9 +69,9 @@
   :root:not(#mv) .cards{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
   :root:not(#mv) .cards .card{ position:relative; padding:11px 12px 10px !important; border-radius:14px !important; min-height:0 !important; gap:0 !important; }
   :root:not(#mv) .cards .card .icon{ position:absolute; top:9px; right:9px; width:24px !important; height:24px !important; font-size:12px !important; margin:0 !important; }
-  :root:not(#mv) .cards .card > div > span:first-child{ display:block; padding-right:26px; font-size:9.5px !important; letter-spacing:.08em !important; line-height:1.25 !important; }
+  :root:not(#mv) .cards .card > div > span:first-child{ display:block; padding-right:26px; font-size:11px !important; letter-spacing:.08em !important; line-height:1.25 !important; }
   :root:not(#mv) .cards .card h2, :root:not(#mv) .cards .card h2 *{ font-size:26px !important; line-height:1.05 !important; margin:5px 0 2px !important; letter-spacing:-.01em; }
-  :root:not(#mv) .cards .card small{ display:block; font-size:10.5px !important; line-height:1.3 !important; }
+  :root:not(#mv) .cards .card small{ display:block; font-size:11.5px !important; line-height:1.3 !important; }
   :root:not(#mv) .cards .card:last-child:nth-child(odd){ grid-column:1 / -1; }
 
   /* ---------- Tablas en TARJETAS COMPACTAS: título arriba, datos en rejilla de 3, acciones al final ---------- */
@@ -82,7 +87,7 @@
     width:auto !important; min-width:0; min-height:0 !important; padding:0 !important; border:0 !important; background:transparent !important;
     text-align:left !important; font-size:13.5px; line-height:1.25; overflow-wrap:anywhere; word-break:normal !important;
   }
-  :root:not(#mv) table.tabla-tarjetas td::before{ flex:none !important; display:block; font-size:9.5px !important; letter-spacing:.06em !important; line-height:1.2; color:#5B6E61 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  :root:not(#mv) table.tabla-tarjetas td::before{ flex:none !important; display:block; font-size:11px !important; letter-spacing:.06em !important; line-height:1.2; color:#5B6E61 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   :root:not(#mv) table.tabla-tarjetas td[data-label=""]::before{ display:none !important; }
   :root:not(#mv) table.tabla-tarjetas td[data-rol="titulo"]{ grid-column:1 / -1; order:-1; font-size:14.5px; font-weight:700; color:var(--text,#1B2B21); padding-bottom:5px !important; border-bottom:1px solid #F0EEE6 !important; }
   :root:not(#mv) table.tabla-tarjetas td[data-rol="titulo"]::before{ display:none !important; }
@@ -109,5 +114,5 @@ html[data-tema="oscuro"] .mv-punto{ box-shadow:0 0 0 2px #0F1B14; }
   html[data-tema="oscuro"]:not(#mv) table.tabla-tarjetas td::before{ color:#9DB5A5 !important; }
   html[data-tema="oscuro"]:not(#mv) table.tabla-tarjetas td[data-rol="titulo"]{ color:#EAF3EC; border-bottom-color:#24352B !important; }
 }
-@media (max-width:1023px){ html[data-tema="oscuro"]:not(#mv) .topbar{ background:#101A14 !important; box-shadow:0 1px 0 #1F2E25 !important; } }
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){ html[data-tema="oscuro"]:not(#mv) .topbar{ background:#101A14 !important; box-shadow:0 1px 0 #1F2E25 !important; } }
 @media (prefers-reduced-motion:reduce){ .mv-barra{ transition:none !important; } }

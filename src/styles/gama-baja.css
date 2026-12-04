@@ -1,0 +1,31 @@
+/* MODO LIGERO (v1.48.0). Se activa solo (src/lib/gama.js) en televisores, celulares con poca memoria o procesador, ahorro de datos, conexión lenta
+   o equipos que se traban. Quita únicamente lo que cuesta y no informa: desenfoques, sombras grandes, animaciones continuas, capas ambientales,
+   la presentación de carga con varias capas. Los colores, textos, datos y funciones son los mismos. SIEMPRE va al final de los estilos. */
+html[data-gama="baja"] *, html[data-gama="baja"] *::before, html[data-gama="baja"] *::after{
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important; text-shadow:none !important; will-change:auto !important; filter:none !important; }
+html[data-gama="baja"] .aurora, html[data-gama="baja"] .ambiente-canvas, html[data-gama="baja"] .aura-cursor, html[data-gama="baja"] .particulas,
+html[data-gama="baja"] .ambiente, html[data-gama="baja"] .fiesta-capa{ display:none !important; }
+/* nada se mueve sin parar (los giros de «cargando» sí se conservan) */
+html[data-gama="baja"] *:not(.fa-spin):not([class*="spinner"]):not([class*="cargando"]), html[data-gama="baja"] *:not(.fa-spin)::before, html[data-gama="baja"] *:not(.fa-spin)::after{ animation-iteration-count:1 !important; }
+html[data-gama="baja"] .card, html[data-gama="baja"] .panel, html[data-gama="baja"] .table-panel, html[data-gama="baja"] .step-panel{ box-shadow:0 1px 3px rgba(20,40,28,.14) !important; transform:none !important; }
+html[data-gama="baja"] .cards .card.inclina{ transform:none !important; }
+html[data-gama="baja"] .toast{ box-shadow:0 4px 12px rgba(20,40,28,.22) !important; }
+
+/* Pantalla de carga sencilla: fondo verde liso + el logo de la marca que aparece de una vez. Sin capas apiladas ni sombras grandes (era lo que dejaba un cuadro negro en algunos televisores). */
+html[data-gama="baja"] .splash{ contain:none; background:#166534; }
+html[data-gama="baja"] .sp-halo, html[data-gama="baja"] .sp-onda, html[data-gama="baja"] .sp-orbita, html[data-gama="baja"] .sp-brillo,
+html[data-gama="baja"] .a-disco, html[data-gama="baja"] .a-capa{ display:none !important; }
+html[data-gama="baja"] .sp-centro .sp-logo{ opacity:1; border-radius:50%; background:#fff; animation:gama-entra .35s ease both !important; }
+html[data-gama="baja"] .sp-centro.listo .sp-logo-wrap{ animation:none !important; }
+@keyframes gama-entra{ from{ opacity:0 } to{ opacity:1 } }
+html[data-gama="baja"] .splash.sale{ animation:sp-sale .3s ease forwards; }
+
+/* v1.49.1 · MÁS LIGERO: sin transiciones ni entradas animadas (todo aparece de una vez), sin texturas ni degradados de fondo pesados, y la pantalla
+   solo pinta lo que se ve (content-visibility). Los giros de «cargando» se conservan. */
+html[data-gama="baja"] *:not(.fa-spin):not([class*="spinner"]):not([class*="cargando"]), html[data-gama="baja"] *:not(.fa-spin)::before, html[data-gama="baja"] *:not(.fa-spin)::after{
+  transition-duration:.01s !important; transition-delay:0s !important; animation-duration:.01s !important; animation-delay:0s !important; scroll-behavior:auto !important; }
+html[data-gama="baja"] body, html[data-gama="baja"] .layout, html[data-gama="baja"] .main, html[data-gama="baja"] main{ background-image:none !important; }
+html[data-gama="baja"] body::before, html[data-gama="baja"] body::after, html[data-gama="baja"] .main::before, html[data-gama="baja"] .main::after{ display:none !important; }
+html[data-gama="baja"] .card, html[data-gama="baja"] .table-panel, html[data-gama="baja"] .emp-tabla-caja{ content-visibility:auto; contain-intrinsic-size:auto 180px; }
+html[data-gama="baja"] .card:hover{ transform:none !important; box-shadow:0 1px 3px rgba(20,40,28,.14) !important; }
+html[data-gama="baja"] .criatura, html[data-gama="baja"] [class*="criatura"], html[data-gama="baja"] [class*="arana"]{ display:none !important; }

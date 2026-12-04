@@ -334,7 +334,7 @@ export default function CurvaAprendizaje({ personas, persona, onElegir, sesion }
             </form>
           )}
           {delSujeto.length > 0 && (
-            <div className="table-scroll"><table className="tabla-tarjetas"><thead><tr><th>Fecha</th><th>Hora</th><th>Tallos</th><th>Horas</th><th>Tallos/h</th><th>Nota</th>{editar && <th></th>}</tr></thead>
+            <div className="table-scroll"><table className="tabla-curva"><thead><tr><th>Fecha</th><th>Hora</th><th>Tallos</th><th>Horas</th><th>Tallos/h</th><th>Nota</th>{editar && <th></th>}</tr></thead>
               <tbody>{[...delSujeto].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.hora || '').localeCompare(String(a.hora || ''))).map(x => (
                 <tr key={x.id}><td>{String(x.fecha).slice(0, 10)}</td><td>{x.hora ? String(x.hora).slice(0, 5) : '—'}</td><td>{x.tallos ?? '—'}</td><td>{x.horas ?? '—'}</td><td><b>{nf(x.rend)}</b></td><td>{x.nota || ''}</td>
                   {editar && <td><button type="button" className="pe-eliminar" title="Borrar este punto" aria-label="Borrar este punto" onClick={() => quitar(x.id)}><i className="fa-solid fa-trash-can"></i></button></td>}</tr>))}</tbody></table></div>

@@ -10,7 +10,7 @@ import { avisar } from '../lib/avisos';
 import CentroIncidentes from '../components/seguridad/CentroIncidentes';
 import AccesosDispositivos from '../components/seguridad/AccesosDispositivos';
 
-const ROLES = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador'];
+const ROLES = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'formador_empaque', 'super_empaque'];
 const MODULO_TXT = { dashboard: 'Dashboard', personas: 'Personas', rendimientos: 'Rendimientos', reportes: 'Reportes', ranking: 'Ranking', lineas: 'Líneas', clasificacion: 'Clasificación', devoluciones: 'Devoluciones', colaborador: 'TIC', tableros: 'Tableros', indirectos: 'Indirectos', gerencia: 'Gerencia', configuracion: 'Configuración', usuarios: 'Usuarios', auditoria: 'Auditoría', seguridad: 'Seguridad', resumenes: 'Resúmenes', ayuda: 'Cómo se usa' };
 const ESTADO = { ok: { t: 'Bien', i: 'fa-circle-check' }, aviso: { t: 'Revisar', i: 'fa-triangle-exclamation' }, critico: { t: 'Urgente', i: 'fa-circle-xmark' }, nodato: { t: 'Sin datos', i: 'fa-circle-question' } };
 const SEMAFORO = { reciente: 'Esta semana', normal: 'Este mes', lejano: 'Hace tiempo', inactivo: 'Sin usar', nunca: 'Nunca entró', desactivada: 'Desactivada', sindatos: 'Sin datos' };

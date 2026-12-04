@@ -3,36 +3,38 @@ import { florValida } from './avatares';
 import { eventosValidos } from './eventosApp';
 import { olvidarConsultas } from './consultasAprendidas';
 import { supabase } from './supabaseClient';
-export const ROLES = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador'];
+export const ROLES = ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'formador_empaque', 'super_empaque'];
 export const ROL_LABEL = {
   administrador: 'Administrador',
   ingeniero: 'Ingeniero',
   profesional: 'Profesional',
   digitador: 'Digitador',
   supervisor: 'Supervisor',
-  formador: 'Formador'
+  formador: 'Formador',
+  formador_empaque: 'Formador de empaque',
+  super_empaque: 'Supervisora de empaque'
 };
 export const MODULOS = {
   dashboard: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   personas: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   rendimientos: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   reportes: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   ranking: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   colaborador: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   lineas: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   indirectos: {
     roles: ['administrador', 'ingeniero', 'profesional', 'digitador']
@@ -41,14 +43,14 @@ export const MODULOS = {
     roles: ['administrador', 'ingeniero', 'profesional', 'digitador']
   },
   clasificacion: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   devoluciones: {
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   tableros: {
     // Todos los roles pueden ver este módulo, tal como pediste.
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
   configuracion: {
     roles: ['administrador', 'digitador']
@@ -66,15 +68,19 @@ export const MODULOS = {
   },
   resumenes: {
     // Resúmenes de la finca (con cifras de todo el personal) → Administrador, Ingeniero y Supervisor (el Supervisor los ve y los descarga; no edita nada).
-    roles: ['administrador', 'ingeniero', 'supervisor']
+    roles: ['administrador', 'ingeniero', 'supervisor', 'super_empaque']
   },
   bonificaciones: {
     // Bonificaciones de temporada (montos de pago): solo Administrador e Ingeniero, y solo mientras hay una temporada activa (ver lib/temporada.js).
     roles: ['administrador', 'ingeniero']
   },
+  empaque: {
+    // Empaque: rendimientos, calidad y presentación del empaque. Administrador, Ingeniero, Supervisora de empaque y Formador de empaque.
+    roles: ['administrador', 'ingeniero', 'super_empaque', 'formador_empaque']
+  },
   ayuda: {
     // Cómo se usa: el manual dentro de la app, para todos.
-    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'formador_empaque', 'super_empaque']
   }
 };
 export function puedeVer(rol, moduloKey) {

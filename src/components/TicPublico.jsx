@@ -10,6 +10,18 @@ function Chispas({ dias, meta }) {
   let ruta = '', previo = false; pts.forEach(p => { if (!p) { previo = false; return; } ruta += `${previo ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`; previo = true; });
   return <svg className="cr-chispas" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rendimiento día por día"><line x1="0" x2={W} y1={H - (meta || 0) / max * H} y2={H - (meta || 0) / max * H} className="meta" /><path d={ruta} />{pts.map((p, i) => p && <circle key={i} cx={p[0]} cy={p[1]} r="2.2" />)}</svg>;
 }
+const ROL_EMP = { bonchador: 'Bonchador', clasificador: 'Clasificador', lider: 'Líder', patinador: 'Patinador', patinador_vof: 'Patinador VoF', nacional: 'Nacional', lider_empaque: 'Líder empaque', lider_encapuche: 'Líder encapuche', torre_control: 'Torre de control', lider_verdes: 'Líder de verdes', formador_empaque: 'Formador empaque', formador_normal: 'Formador normal', empacador: 'Empacador', encapuchador: 'Encapuchador' };
+const nd = n => Number(n).toLocaleString('es-CO', { maximumFractionDigits: 1 });
+/** Empaque: rendimiento por hora contra la meta y calidad por labor (solo si la persona tiene datos de empaque en el período). */
+function BloqueEmpaque({ e }) {
+  return (
+    <div className="cr-bloque"><h3>Empaque{e.rol ? ` · ${ROL_EMP[e.rol] || e.rol}` : ''}</h3>
+      {e.tipos?.length > 0 && <>{e.tipos.map(x => <div key={x.t} className="cr-rend-n"><b>{nd(x.rend)}/h</b><span>{x.n}: {nf(x.cant)} {x.u} en {nd(x.horas)} h · meta {nd(x.meta)}/h{x.pct == null ? '' : ` · ${nd(x.pct)} %`}</span></div>)}
+        <small className="cr-vacio">{e.dias} {e.dias === 1 ? 'día' : 'días'} con registro{e.muertos ? ` · ${e.muertos} min de tiempos muertos` : ''}</small></>}
+      {e.calidad?.length > 0 && <dl className="cr-mini">{e.calidad.map(([l, v, n]) => <div key={l}><dt>Calidad · {l}</dt><dd>{nd(v)} %<small> ({n})</small></dd></div>)}</dl>}
+    </div>
+  );
+}
 export default function TicPublico({ d }) {
   const r = d.rendimiento || {}, q = d.calidad, p = d.presentismo, e = d.equipo || {};
   return (
@@ -28,6 +40,7 @@ export default function TicPublico({ d }) {
           {q.razones?.length > 0 ? <ul className="cr-causas">{q.razones.map(([n, v]) => <li key={n}><span>{n}</span><b>{v}</b></li>)}</ul> : <p className="cr-vacio">Sin devoluciones en el período.</p>}</> : <p className="cr-vacio">Sin datos de devoluciones.</p>}
       </div>
       {p && <div className="cr-bloque"><h3>Presentismo</h3><div className="cr-rend-n"><b>{p.pct}%</b><span>vino {p.asistidos} de {p.laborados} días laborados</span></div><div className="cr-barra"><i style={{ width: `${Math.min(100, p.pct)}%` }} /></div></div>}
+      {d.empaque && <BloqueEmpaque e={d.empaque} />}
       <div className="cr-bloque"><h3>Equipo</h3><dl className="cr-mini">{e.formadora && <div><dt>Formadora</dt><dd>{e.formadora}</dd></div>}{e.linea && <div><dt>Línea</dt><dd>{e.linea}</dd></div>}{e.puesto && <div><dt>Puesto</dt><dd>{e.puesto} de {e.total}</dd></div>}
         {e.rend_equipo != null && <div><dt>Prom. equipo</dt><dd>{nf(e.rend_equipo)}</dd></div>}{e.rend_general != null && <div><dt>Prom. finca</dt><dd>{nf(e.rend_general)}</dd></div>}</dl></div>
       {d.lecturas?.length > 0 && <div className="cr-bloque"><h3>Lectura automática</h3><ul className="cr-lect">{d.lecturas.map((l, i) => <li key={i} className={l.tono}>{l.texto}</li>)}</ul></div>}

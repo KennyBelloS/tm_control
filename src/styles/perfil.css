@@ -24,3 +24,22 @@
 .fest-lluvia{ position:fixed; top:-30px; width:var(--t); height:calc(var(--t) * 1.45); border-radius:55% 55% 70% 70% / 45% 45% 80% 80%; background:var(--c); box-shadow:0 0 0 1px rgba(0,0,0,.1); opacity:0; animation:fest-cae var(--d) cubic-bezier(.4,.1,.6,1) both; } @keyframes fest-cae{ 0%{ transform:translate(0,0) rotate(0); opacity:0; } 10%{ opacity:.95; } 100%{ transform:translate(40px,105vh) rotate(540deg); opacity:.2; } }
 .fest-mala .fest-flor{ animation:fest-marchita 4s ease both; filter:saturate(.25) brightness(.9); } @keyframes fest-marchita{ 0%{ transform:scale(.6) translateX(0); opacity:0; } 10%{ transform:scale(1) translateX(-9px); opacity:1; } 16%{ transform:translateX(9px); } 22%{ transform:translateX(-6px); } 28%{ transform:translateX(0); } 70%{ transform:translateY(8px) rotate(8deg) scale(.96); opacity:1; } 100%{ transform:translateY(40px) rotate(18deg) scale(.9); opacity:0; } }
 @media (prefers-reduced-motion:reduce){ .fest-msg, .fest-lluvia, .fest-mala .fest-flor{ animation:none !important; } }
+
+/* v1.48 · el mensaje de la rosa: compacto, con título y detalle, nunca se corta; en el celular ocupa el ancho */
+.fest-msg{ align-items:flex-start; gap:10px; max-width:min(92vw,420px); max-height:44vh; overflow-y:auto; padding:12px 16px; font-weight:700; pointer-events:auto; }
+.fest-msg > i{ margin-top:2px; flex:none; }
+.fest-msg span{ display:flex; flex-direction:column; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.fest-msg b{ font-size:15px; font-weight:800; line-height:1.3; }
+.fest-msg small{ font-size:13px; font-weight:500; line-height:1.4; opacity:.95; }
+@media (max-width:640px){ .fest-msg{ max-width:calc(100vw - 28px); } }
+
+/* v1.49.7 · EN COMPUTADOR LA ROSA SALE SIEMPRE, tal cual como antes: ni «reducir animaciones» de Windows ni el modo ligero la apagan.
+*/
+#festejo.fest-pc{ display:block !important; }
+#festejo.fest-pc .fest-flor{ animation:fest-flor 2.3s cubic-bezier(.2,.8,.2,1) 0s 1 both !important; }
+#festejo.fest-pc .fest-mala .fest-flor{ animation:fest-marchita 4s ease 0s 1 both !important; }
+#festejo.fest-pc .af-anim .af-g{ animation:af-brota .7s cubic-bezier(.2,1.3,.4,1) 0s 1 both !important; }
+#festejo.fest-pc .fest-petalo{ animation:fest-petalo 1.9s cubic-bezier(.15,.7,.3,1) var(--de,0s) 1 both !important; }
+#festejo.fest-pc .fest-lluvia{ animation:fest-cae var(--d,2s) cubic-bezier(.4,.1,.6,1) var(--de,0s) 1 both !important; }
+#festejo.fest-pc .fest-msg{ animation:fest-msg var(--ms,3.2s) cubic-bezier(.2,.8,.2,1) 0s 1 both !important; }
+

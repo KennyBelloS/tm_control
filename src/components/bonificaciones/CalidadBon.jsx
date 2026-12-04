@@ -72,7 +72,7 @@ export default function CalidadBon(ctx) {
                 <option value="todos">Todos ({filasDia.length})</option>
               </select>
             </div>
-            <div className="table-wrapper"><table className="bon-tabla bon-movil" data-sin-tarjetas>
+            <div className="table-wrapper"><table className="bon-tabla" data-sin-tarjetas>
               <thead><tr><th>Código</th><th>Nombre</th><th>Rol del día</th><th>Línea</th><th className="num">Calidad %</th><th>Cumple</th><th className="num">$ calidad</th></tr></thead>
               <tbody>{visibles.slice(0, pagina * POR_PAGINA).map(f => { const dp = D.diaPersona.get(`${fecha}|${f.id}`) || {}; return (
                 <tr key={f.id} className={f.calidadPct < min - 1e-9 ? 'bon-no-cobra' : ''}>

@@ -327,3 +327,18 @@
 .pres-lineas .pres-tarjeta-numero{ font-size:38px; }
 .pres-lineas .pres-tarjeta-label{ font-size:12px; }
 .pres-lineas .pres-tarjeta-sub{ font-size:13px; }
+
+/* ═══ Empaque en la presentación ═══ */
+.pres-emp-cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:10px; }
+.pres-emp-col{ background:var(--panel); border-radius:22px; padding:18px 20px; box-shadow:0 0 0 1px var(--border); display:flex; flex-direction:column; gap:10px; min-width:0; }
+.pres-emp-col header{ display:flex; gap:12px; align-items:center; } .pres-emp-col header i{ font-size:26px; color:var(--verde-vivo,#2F9E4F); }
+.pres-emp-col header strong{ display:block; font-size:24px; } .pres-emp-col header small{ opacity:.7; font-size:14px; }
+.pres-emp-col ol{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
+.pres-emp-col li{ display:grid; grid-template-columns:22px 38px 1fr auto; gap:10px; align-items:center; }
+.pres-emp-pos{ font-weight:800; opacity:.6; text-align:center; } .pres-emp-av{ width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb,#2F9E4F 18%,transparent); font-weight:800; font-size:14px; }
+.pres-emp-dato{ min-width:0; } .pres-emp-dato b{ display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pres-emp-dato small{ opacity:.65; font-size:12px; }
+.pres-emp-barra{ position:relative; height:9px; border-radius:6px; background:color-mix(in srgb,#2F9E4F 12%,transparent); margin-top:4px; overflow:hidden; }
+.pres-emp-barra i{ position:absolute; inset:0 auto 0 0; background:#C9A227; border-radius:6px; } .pres-emp-barra i.ok{ background:#2F9E4F; }
+.pres-emp-barra em{ position:absolute; top:0; bottom:0; width:2px; background:currentColor; opacity:.55; }
+.pres-emp-num{ text-align:right; font-variant-numeric:tabular-nums; } .pres-emp-num b{ font-size:22px; display:block; } .pres-emp-num small{ opacity:.7; font-size:12px; }
+.pres-emp-vacio{ opacity:.6; padding:20px 0; text-align:center; }

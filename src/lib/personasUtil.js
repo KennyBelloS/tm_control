@@ -125,7 +125,7 @@ export const AREAS_NOMINA = ['MANUFACTURA', 'EMPAQUE'];
 export const esAreaNomina = area => AREAS_NOMINA.includes(String(area || '').toUpperCase().trim());
 const ESTADO_RETIRADO = /^(RETIRAD|INACTIV|TERMINAD|LIQUIDAD)/;
 export const nominaRetirado = estado => ESTADO_RETIRADO.test(String(estado || ''));
-const clavePorNombre = n => fichaNombre(n).sort().join(' ');
+export const clavePorNombre = n => fichaNombre(n).sort().join(' ');
 /**
  * Cruza el catálogo con la nómina por Emp.Cod (= ID de nómina) y revisa que de verdad sean las mismas personas (el nombre debe parecerse).
  * Si los códigos no coinciden con los de la nómina (menos de la mitad de los nombres se parecen), NO se usa nada de ella.
@@ -174,6 +174,9 @@ export function cruzarNomina(filasCrudas, actuales) {
 export function planCompleto({ listas = [], nomina = null, actuales, omitirSinCodigo = false }) {
   const union = new Map(); for (const l of listas) for (const p of l) union.set(p.id, p);
   const base = listas.length ? planInactivacion([...union.values()], actuales, { omitirSinCodigo }) : { inactivar: [], reactivar: [], nuevas: [], otroNombre: [], activasAntes: actuales.filter(p => p.activo).length };
+  // v1.48: el listado de Boncheo (solo trae a quien tiene código de bonchador) NO inactiva a nadie por no aparecer, y NINGUNA carga reactiva a nadie:
+  // una persona inactiva solo vuelve a estar activa a mano (botón de la fila). El listado sirve para agregar personas y para asociar el código a quien no lo tenía.
+  base.inactivar = []; base.reactivar = [];
   const cruce = nomina ? cruzarNomina(nomina.filas, actuales) : null;
   const retiradasIds = new Set((cruce?.retirar || []).map(e => e.p.id));
   // Quien figura ACTIVO en nómina (manufactura/empaque) NO se inactiva solo por no venir en el listado de Boncheo: clasificadoras, indirectas…
@@ -187,7 +190,7 @@ export function planCompleto({ listas = [], nomina = null, actuales, omitirSinCo
   for (const e of cruce?.retirar || []) if (!inact.has(e.p.id)) inact.set(e.p.id, { ...e.p, razon: 'retirado', nota: union.has(e.p.id) ? 'aparece en el listado de Boncheo pero figura RETIRADO en nómina' : '' });
   const reactivarMap = new Map(base.reactivar.filter(p => !(cruce && nominaRetirado(cruce.estadoDe.get(p.id)))).map(p => [p.id, { ...p, razon: 'listado' }]));
   for (const p of cruce?.reactivar || []) if (!reactivarMap.has(p.id) && !inact.has(p.id)) reactivarMap.set(p.id, { ...p, razon: 'nomina' });
-  const reactivar = [...reactivarMap.values()];
+  const reactivar = [];                                                       // nunca se reactiva solo (ver arriba)
   const inactivar = [...inact.values()];
   return { inactivar, reactivar, nuevas: base.nuevas, otroNombre: base.otroNombre, activasAntes: base.activasAntes, proporcion: base.activasAntes ? inactivar.length / base.activasAntes : 0, mantenidas,
     agregar: cruce?.confiable ? cruce.faltanEnCatalogo : [], agregarOtras: cruce?.confiable ? cruce.otrasAreas : [],

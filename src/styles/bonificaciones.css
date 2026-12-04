@@ -31,7 +31,7 @@
 .bon-barra-col{ position:relative; width:22px; height:120px; border-radius:7px; background:color-mix(in srgb,var(--primary) 8%,#fff); overflow:hidden; }
 .bon-barra-col i{ position:absolute; inset:0; background:linear-gradient(180deg,var(--primary-light, #2F9E4F),var(--primary)); transform-origin:bottom; border-radius:7px; }
 .bon-barra.falta .bon-barra-col i{ background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 80%,#fff),var(--gold)); }
-.bon-barra-valor{ font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text-light,#5b6b60); }
+.bon-barra-valor{ font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text-light,#5b6b60); }
 .bon-barra-dia{ font-size:11px; font-weight:600; white-space:nowrap; }
 .bon-barra-estado{ font-size:11px; } .bon-barra-estado.ok{ color:var(--primary); } .bon-barra-estado.falta{ color:#a36a00; }
 
@@ -56,9 +56,9 @@
 .bon-tabla input[type=number]{ width:110px; text-align:right; }
 .bon-in-corto{ width:78px !important; }
 .bon-nombre{ font-weight:600; min-width:180px; }
-.bon-origen{ display:block; font-size:10.5px; color:var(--text-light,#6b7a70); font-weight:500; }
+.bon-origen{ display:block; font-size:11.5px; color:var(--text-light,#6b7a70); font-weight:500; }
 .bon-alerta{ color:#a36a00; margin-left:6px; cursor:help; }
-.bon-tag{ margin-left:6px; font-size:10px; font-weight:700; padding:1px 6px; border-radius:6px; background:color-mix(in srgb,var(--gold) 18%,#fff); color:#7a4b00; }
+.bon-tag{ margin-left:6px; font-size:11.5px; font-weight:700; padding:1px 6px; border-radius:6px; background:color-mix(in srgb,var(--gold) 18%,#fff); color:#7a4b00; }
 .bon-no-cobra td{ background:color-mix(in srgb,var(--vino) 3.5%,#fff); }
 .bon-no-cobra .bon-nombre{ color:color-mix(in srgb,var(--tinta, #1f2a22) 70%,transparent); }
 .bon-sel-mal{ border-color:color-mix(in srgb,var(--vino) 50%,transparent) !important; color:var(--vino); font-weight:600; }
@@ -79,7 +79,7 @@
 .bon-dias{ display:flex; align-items:center; gap:8px; }
 .bon-dias-lista{ display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; scroll-snap-type:x proximity; flex:1; }
 .bon-chip-dia{ flex:none; scroll-snap-align:center; display:flex; flex-direction:column; align-items:center; min-width:46px; padding:6px 6px 7px; border-radius:12px; border:1px solid var(--regla, #e5e7e1); background:#fff; cursor:pointer; color:inherit; position:relative; }
-.bon-chip-dia small{ font-size:10px; text-transform:uppercase; color:var(--text-light,#6b7a70); }
+.bon-chip-dia small{ font-size:11.5px; text-transform:uppercase; color:var(--text-light,#6b7a70); }
 .bon-chip-dia b{ font-size:16px; font-variant-numeric:tabular-nums; }
 .bon-chip-dia::after{ content:''; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:var(--gold); }
 .bon-chip-dia.ok::after{ background:var(--primary); }
@@ -167,7 +167,7 @@ html[data-tema="oscuro"] .bon-buscar, html[data-tema="oscuro"] .bon-chip-dia, ht
   .bon-movil tbody td{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:0; border:0; text-align:left !important; min-width:0; }
   .bon-movil tbody td{ background:transparent !important; border-bottom:0 !important; box-shadow:none !important; }
   .bon-movil input[type=checkbox]{ width:24px; height:24px; }
-  .bon-movil tbody td::before{ content:attr(data-l); font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-light,#6b7a70); }
+  .bon-movil tbody td::before{ content:attr(data-l); font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-light,#6b7a70); }
   .bon-movil tbody td[data-l=""]::before{ content:none; }
   .bon-movil tbody td.bon-nombre{ grid-column:1 / -1; font-size:15px; }
   .bon-movil tbody td:first-child{ font-size:12px; color:var(--text-light,#6b7a70); }
@@ -185,7 +185,7 @@ html[data-tema="oscuro"] .bon-buscar, html[data-tema="oscuro"] .bon-chip-dia, ht
 /* ===== v1.46 · Inicio, Parejas, Asistencia, Calidad y Horas extras ===== */
 .bon-kpis:not(.cards){ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:0 0 14px; }
 .bon-kpi{ background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 0 0 1px #E4E2DA, 0 10px 20px -18px rgba(15,61,34,.5); display:flex; flex-direction:column; gap:2px; min-width:0; }
-.bon-kpi span{ font-family:var(--f-mono,monospace); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:#4B6355; }
+.bon-kpi span{ font-family:var(--f-mono,monospace); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:#4B6355; }
 .bon-kpi b{ font-size:26px; line-height:1.1; color:#0F3D22; font-variant-numeric:tabular-nums; }
 .bon-kpi small{ font-size:12px; color:#5b6b60; line-height:1.35; }
 .bon-kpi.bien{ box-shadow:0 0 0 1px #BFE3C9, 0 10px 20px -18px rgba(15,61,34,.5); background:#F2FAF4; }

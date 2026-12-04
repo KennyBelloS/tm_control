@@ -25,7 +25,6 @@ import { TarjetasEsqueleto } from '../components/Estados';
 import NumeroAnimado from '../components/NumeroAnimado';
 import CaraTurno from '../identidad/CaraTurno';
 import ResumenVivo from '../identidad/criaturas/ResumenVivo';
-import TurnoVivo from '../identidad/produccion/TurnoVivo';
 import ProduccionAcumulada from '../components/ProduccionAcumulada';
 import ComparativoDias from '../components/ComparativoDias';
 function hoyISO() {
@@ -234,7 +233,6 @@ export default function Dashboard() {
             </section>
 
 
-            <TurnoVivo soloHoras actual={stats.actual} metaHoy={metaHoy} metaHora={stats.cfg.metaHora} horas={horasTurno} hoy={hoy} />
             <ProduccionAcumulada horas={horasTurno} metaHoy={metaHoy} />
             <ComparativoDias categorias={tendencia.categorias} valores={tendencia.valores} hoy={stats.actual.totalTallos} />
 

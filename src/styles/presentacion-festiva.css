@@ -71,7 +71,7 @@
 @media (prefers-reduced-motion:reduce){ .pf-intro, .pf-intro-emoji, .pf-hito-tarjeta{ animation:none; } .pf-confeti{ display:none; } }
 
 /* La flor en el estilo oscuro de Presentar y el botón de la decoración festiva */
-.flor-oscuro .flor-oscuro-centro{ display:flex; flex-direction:column; align-items:center; gap:2px; } .flor-oscuro-centro b{ font-size:30px; letter-spacing:-.04em; } .flor-oscuro-centro small{ font-size:10px; font-weight:700; opacity:.85; }
+.flor-oscuro .flor-oscuro-centro{ display:flex; flex-direction:column; align-items:center; gap:2px; } .flor-oscuro-centro b{ font-size:30px; letter-spacing:-.04em; } .flor-oscuro-centro small{ font-size:11.5px; font-weight:700; opacity:.85; }
 .pf-boton{ font-size:24px; } .pf-boton:not(.activo){ opacity:.55; filter:grayscale(.8); } .pf-boton.activo{ box-shadow:0 0 0 2px color-mix(in srgb, var(--gold) 80%, transparent); }
 
 /* Horizontal en el celular: el botón solo se ofrece en pantallas táctiles en vertical o ya girada */

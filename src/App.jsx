@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import SplashScreen from './components/SplashScreen';
 import { volarLogo } from './lib/vueloLogo';
@@ -31,13 +31,15 @@ const Seguridad = lazy(cargadores['/seguridad']);
 const Resumenes = lazy(cargadores['/resumenes']);
 const Ayuda = lazy(cargadores['/ayuda']);
 const Bonificaciones = lazy(cargadores['/bonificaciones']);
+const Empaque = lazy(cargadores['/empaque']);
 const Credencial = lazy(() => import('./pages/Credencial'));
 const Consulta = lazy(() => import('./pages/Consulta'));
 if (typeof window !== 'undefined') cargadores['/']();
 /* La presentación se ve en cada carga (también al recargar) ~3,3 s para apreciarla; la app se prepara DEBAJO, así que no se siente lenta:
    cuando termina el tiempo, la pantalla se cierra como un iris y la app ya está lista. Con «reducir movimiento» solo dura lo justo. */
 const reducirMovimiento = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
-const TIEMPO_SPLASH = () => (reducirMovimiento() ? 500 : 3300), TIEMPO_SALIDA = () => (reducirMovimiento() ? 0 : 750);
+const ligero = () => document.documentElement.dataset.gama === 'baja';
+const TIEMPO_SPLASH = () => (reducirMovimiento() ? 500 : ligero() ? 1100 : 3300), TIEMPO_SALIDA = () => (reducirMovimiento() ? 0 : ligero() ? 300 : 750);
 export default function App() {
   const { pathname } = useLocation();
   const [minimo, setMinimo] = useState(false), [fuera, setFuera] = useState(false);
@@ -56,7 +58,7 @@ export default function App() {
     if (habiaSesion.current === false && hay && fuera) {
       setFuera(false); setMinimo(false);
       clearTimeout(temporizadorEntrada.current);
-      temporizadorEntrada.current = setTimeout(() => setMinimo(true), reducirMovimiento() ? 500 : 2600);
+      temporizadorEntrada.current = setTimeout(() => setMinimo(true), reducirMovimiento() ? 500 : ligero() ? 900 : 2600);
     }
     habiaSesion.current = hay;
   }, [sesion, cargando, fuera]);
@@ -81,7 +83,7 @@ export default function App() {
   if (cargando || acceso === 'revisando') return <>{null}{splash}</>;       // misma posición que abajo: la presentación NO se vuelve a crear (antes se veía dos veces)
   const cuerpo = !sesion ? <Login /> : <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={sesion?.rol === 'formador_empaque' ? <Navigate to="/empaque" replace /> : <Dashboard />} />
         <Route path="/personas" element={<ProtectedRoute modulo="personas"><Personas /></ProtectedRoute>} />
         <Route path="/rendimientos" element={<ProtectedRoute modulo="rendimientos"><Rendimientos /></ProtectedRoute>} />
         <Route path="/reportes" element={<ProtectedRoute modulo="reportes"><Reportes /></ProtectedRoute>} />
@@ -99,6 +101,7 @@ export default function App() {
         <Route path="/seguridad" element={<ProtectedRoute modulo="seguridad"><Seguridad /></ProtectedRoute>} />
         <Route path="/resumenes" element={<ProtectedRoute modulo="resumenes"><Resumenes /></ProtectedRoute>} />
         <Route path="/bonificaciones" element={<ProtectedRoute modulo="bonificaciones"><Bonificaciones /></ProtectedRoute>} />
+        <Route path="/empaque" element={<ProtectedRoute modulo="empaque"><Empaque /></ProtectedRoute>} />
         <Route path="/ayuda" element={<ProtectedRoute modulo="ayuda"><Ayuda /></ProtectedRoute>} />
       </Route>
     </Routes>;

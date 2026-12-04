@@ -177,7 +177,7 @@ export default function DiaBon({ D, L, t, actualizar, soloLectura, fechaDia, set
           </select>
         </div>
         <div className="table-wrapper">
-          <table className="bon-tabla bon-personas-dia bon-movil" data-sin-tarjetas>
+          <table className="bon-tabla bon-personas-dia" data-sin-tarjetas>
             <thead><tr><th>Código</th><th>Nombre</th><th className="num">$ del día</th><th>Rol del día</th><th>Línea</th><th>Asistencia</th><th title="Aparece en la marcación de horas">Marca</th><th className="num">Calidad %</th><th className="num">Rend.</th></tr></thead>
             <tbody>
               {visibles.slice(0, pagina * POR_PAGINA).map(f => { const dp = D.diaPersona.get(clave(fecha, f.id)) || {}; return (

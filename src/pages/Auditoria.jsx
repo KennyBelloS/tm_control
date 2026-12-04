@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import PageHeader from '../components/PageHeader';
 import VaciarBaseDatos from '../components/auditoria/VaciarBaseDatos';
 import RespaldoBD from '../components/auditoria/RespaldoBD';
 import DepuracionSemestral from '../components/auditoria/DepuracionSemestral';
+import AlmacenamientoBon from '../components/auditoria/AlmacenamientoBon';
 import EstimacionEspacio from '../components/auditoria/EstimacionEspacio';
 import { getConfig, getAlmacenamientoUsadoMB, getHistoricoCompleto, getActualCompleto, getPersonasCompleto, getMetasDiariasCompleto, limpiarBloquesAntiguos } from '../lib/db';
 export default function Auditoria() {
@@ -14,6 +16,7 @@ export default function Auditoria() {
   const [generandoRespaldo, setGenerandoRespaldo] = useState(false);
   const [optimizando, setOptimizando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
   useEffect(() => {
     let activo = true;
     (async () => {
@@ -83,7 +86,7 @@ export default function Auditoria() {
       <PageHeader title="Auditoría" subtitle="Almacenamiento real de la base de datos y respaldo histórico." />
       <div className="page">
         {error && <div className="alert err"><i className="fa-solid fa-circle-exclamation"></i> {error}</div>}
-        {mensaje && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}><i className="fa-solid fa-circle-info"></i> {mensaje.texto}</div>}
+        {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}><i className="fa-solid fa-circle-info"></i> {mensaje.texto}</div>}
 
         <section className="panel">
           <div className="panel-header">
@@ -133,6 +136,8 @@ export default function Auditoria() {
               </p>
             </>}
         </section>
+
+        <AlmacenamientoBon limiteMB={limiteMB} />
 
         <VaciarBaseDatos porcentaje={porcentaje} usoMB={usoMB} limiteMB={limiteMB} onVaciada={recargarUso} />
         <EstimacionEspacio usoMB={usoMB} limiteMB={limiteMB} />

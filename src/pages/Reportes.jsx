@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import PageHeader from '../components/PageHeader';
 import PreviaRanking from '../components/PreviaRanking';
 import ClasificacionPanel from '../components/ClasificacionPanel';
@@ -54,6 +55,7 @@ export default function Reportes() {
   const [cargando, setCargando] = useState(true);
   const [exportando, setExportando] = useState(null);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
   const [tickTiempoReal, setTickTiempoReal] = useState(0);
   useRealtimeRefresco(['rendimiento_historico', 'rendimiento_actual'], () => setTickTiempoReal(t => t + 1));
 
@@ -248,7 +250,7 @@ export default function Reportes() {
             </div>
           )}
 
-          {mensaje && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}><i className="fa-solid fa-circle-info"></i> {mensaje.texto}</div>}
+          {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}><i className="fa-solid fa-circle-info"></i> {mensaje.texto}</div>}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
             <button className="btn-secondary" disabled={exportando === 'excel'} onClick={exportarExcel}>
               <i className="fa-solid fa-file-excel"></i> {exportando === 'excel' ? 'Generando...' : 'Descargar Excel'}

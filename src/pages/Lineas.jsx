@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import logo from '../assets/logo-icon.png';
 import { exportarElemento, vistaPreviaElemento } from '../lib/exportarElemento';
 import { ModalVistaImagen } from '../components/VistaPreviaImagen';
@@ -62,6 +63,7 @@ export default function Lineas() {
   const [formadoraDeLinea, setFormadoraDeLinea] = useState(new Map());
   const [cargando, setCargando] = useState(true);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
 
   const [metaTick, setMetaTick] = useState(0);
   const [codigosDerivados, setCodigosDerivados] = useState(new Map());   // código de cada persona sacado del turno/histórico
@@ -350,7 +352,7 @@ export default function Lineas() {
             <div><span>Formadoras</span><h2>{formadoras.filter(f => f.activa).length}</h2><small>activas</small></div></div>
         </section>
 
-        {mensaje && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}>
+        {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}>
           <i className={`fa-solid ${mensaje.tipo === 'ok' ? 'fa-circle-check' : 'fa-circle-exclamation'}`}></i>
           {mensaje.texto}
           <button onClick={() => setMensaje(null)} style={{ marginLeft: 'auto', background: 'none' }}><i className="fa-solid fa-xmark"></i></button>
@@ -643,7 +645,7 @@ export default function Lineas() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontWeight: 800, fontSize: 16 }}>{l.rendimientoPromedio}</div>
-                    <div style={{ fontSize: 10.5, color: 'var(--gray)' }}>tallos/h · {l.operarios} colaboradores</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--gray)' }}>tallos/h · {l.operarios} colaboradores</div>
                   </div>
                 </div>
               ))}

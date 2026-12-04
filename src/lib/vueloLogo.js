@@ -2,7 +2,7 @@
    Técnica FLIP: se mide el logo del splash (origen) y el de la barra (destino); una copia fija vuela entre los dos con transform
    (solo GPU, sin reflujo) y al aterrizar se le da paso al logo real. Nunca desaparece ni se cambia por otro.
    Con "reducir movimiento" o sin barra visible (celular, hasta la fase 2) el logo simplemente se desvanece. */
-const reducir = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reducir = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.gama === 'baja';   // equipo ligero: sin vuelo
 export function volarLogo({ duracion = 950 } = {}) {
   const origen = document.querySelector('.splash .sp-logo');
   const destino = [...document.querySelectorAll('[data-logo-destino]')].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right > 0; });   // el logo de la barra (escritorio) o el de la cabecera (celular)

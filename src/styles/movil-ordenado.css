@@ -1,0 +1,71 @@
+/* ============ v1.50 · CELULAR ORDENADO ============
+   1) MENÚ AL LADO IZQUIERDO, COMO ANTES. La barra inferior flotante se quitó (en algunos celulares se quedaba a media pantalla o tapaba botones).
+      El botón ☰ de la barra superior abre la barra lateral verde de siempre desde la izquierda; se cierra con la ✕, tocando afuera o al elegir un módulo.
+   2) Orden y lectura de cada pantalla en el celular (ver más abajo). Solo celular/tablet táctil o ventanas muy angostas: el computador no cambia. */
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
+  :root:not(#mv):not(#mo) .mv-barra, :root:not(#mv):not(#mo) .mv-fondo, :root:not(#mv):not(#mo) .mv-hoja{ display:none !important; }
+  :root:not(#mv):not(#mo) .main{ padding-bottom:calc(24px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv):not(#mo) .volver-arriba, :root:not(#mv):not(#mo) .indice-secciones{ bottom:calc(16px + var(--sa-bottom,0px)) !important; }
+  :root:not(#mv):not(#mo) .toasts{ bottom:calc(16px + var(--sa-bottom,0px)) !important; }
+
+  /* barra lateral como cajón */
+  :root:not(#mv):not(#mo) .rail{ display:flex !important; position:fixed !important; top:0; left:0; bottom:0; z-index:80 !important;
+    width:min(300px, 86vw) !important; height:100dvh; padding-top:var(--sa-top,0px); padding-bottom:var(--sa-bottom,0px); box-sizing:border-box;
+    transform:translateX(-104%); transition:transform .32s cubic-bezier(.22,1,.36,1); box-shadow:none; will-change:transform; }
+  :root:not(#mv):not(#mo) .rail.open{ transform:none; box-shadow:12px 0 40px rgba(5,28,15,.45); }
+  :root:not(#mv):not(#mo) .rail{ --rail-item:46px; --rail-ico:40px; }
+  :root:not(#mv):not(#mo) .rail .rail-nav{ overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  :root:not(#mv):not(#mo) .rail .rail-etq{ display:flex !important; opacity:1 !important; font-size:15.5px; }
+  :root:not(#mv):not(#mo) .rail .rail-marca{ display:block !important; }
+  :root:not(#mv):not(#mo) .rail .rail-colapsar{ display:none !important; }
+  :root:not(#mv):not(#mo) .rail .rail-cerrar{ display:flex !important; width:42px; height:42px; font-size:18px; }
+  :root:not(#mv):not(#mo) .overlay{ display:block !important; z-index:75 !important; opacity:0; pointer-events:none; transition:opacity .3s; background:rgba(8,26,16,.5); backdrop-filter:none; }
+  :root:not(#mv):not(#mo) .overlay.visible{ opacity:1; pointer-events:auto; }
+  :root:not(#mv):not(#mo) .topbar .menu-toggle{ display:flex !important; align-items:center; justify-content:center; width:44px !important; height:44px !important; flex:none; }
+  html.menu-abierto, html.menu-abierto body{ overflow:hidden; }
+}
+@media (prefers-reduced-motion:reduce){ .rail{ transition:none !important; } }
+
+/* ---- 2) Pantallas ordenadas en el celular ---- */
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
+  /* la pestaña flotante de accesos (lado derecho) tapaba el contenido en el celular: ahí no se muestra */
+  :root:not(#mv):not(#mo) .dock-escenas, :root:not(#mv):not(#mo) .dock-auto{ display:none !important; }
+
+  /* tarjetas de cifras (arriba de cada módulo): letra de la app, legible, sin la letra de máquina de escribir */
+  :root:not(#mv):not(#mo) .cards{ display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0 !important; }
+  :root:not(#mv):not(#mo) .cards .card{ padding:14px 14px 15px !important; border-top:1px solid var(--regla) !important; border-left:1px solid var(--regla) !important; min-width:0; }
+  :root:not(#mv):not(#mo) .cards .card:nth-child(2n+1){ border-left:0 !important; }
+  :root:not(#mv):not(#mo) .cards .card:nth-child(-n+2){ border-top:0 !important; }
+  :root:not(#mv):not(#mo) .cards .card:last-child:nth-child(odd){ grid-column:1 / -1; }
+  :root:not(#mv):not(#mo) .cards .card span:not(.numero-animado){ font-family:var(--f-ui) !important; font-size:12.5px !important; font-weight:700 !important; letter-spacing:.03em !important; text-transform:uppercase; color:#4a5a50 !important; line-height:1.25; }
+  :root:not(#mv):not(#mo) .cards .card small{ font-family:var(--f-ui) !important; font-size:13px !important; letter-spacing:0 !important; color:#5b6b61 !important; line-height:1.3; }
+  :root:not(#mv):not(#mo) .cards .card h2{ font-size:32px !important; margin-top:4px; white-space:nowrap; }
+  :root:not(#mv):not(#mo) .cards .card .icon{ font-size:17px; }
+
+  /* TABLAS: tal cual en el computador (mismas columnas, orden y colores); si no caben, se deslizan de lado con el dedo */
+  .tabla-desliza-caja{ overflow-x:auto !important; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; max-width:100%; }
+  table.tabla-desliza{ display:block !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; max-width:100%; }
+  .main table th{ white-space:nowrap; }
+  .main table td, .main table th{ font-size:14px; }
+  :root:not(#mv):not(#mo) .main table th, :root:not(#mv):not(#mo) .main table td{ padding:9px 10px !important; }
+  :root:not(#mv):not(#mo) .main table td input:not([type=checkbox]):not([type=radio]){ min-width:0; width:auto; max-width:96px; padding:6px 8px; font-size:15px; }
+  :root:not(#mv):not(#mo) .main table.tablero-tabla td input{ max-width:84px; }
+  :root:not(#mv):not(#mo) .main table td select{ max-width:180px; font-size:15px; }
+
+  /* pestañas de cada módulo (Empaque, Devoluciones…): una sola fila que se desliza de lado, en vez de 3 filas amontonadas */
+  :root:not(#mv):not(#mo) .fuente-toggle{ display:flex !important; flex-wrap:nowrap !important; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; gap:6px; padding:4px; scroll-snap-type:x proximity; max-width:100%; }
+  :root:not(#mv):not(#mo) .fuente-toggle::-webkit-scrollbar{ display:none; }
+  :root:not(#mv):not(#mo) .fuente-toggle > button{ flex:none !important; white-space:nowrap; scroll-snap-align:start; min-height:42px; padding:0 14px !important; font-size:14.5px !important; }
+
+  /* textos largos de explicación: se ven 3 líneas y «Leer más» (lib/textosLargos.js) */
+  .mv-largo{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .mv-largo-btn{ display:inline-flex; align-items:center; gap:4px; margin:4px 0 8px; padding:4px 0; border:0; background:none; color:var(--primary); font-weight:700; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  /* aire y tamaños de lectura */
+  :root:not(#mv):not(#mo) .page{ padding:12px max(12px,var(--sa-left,0px)) 12px max(12px,var(--sa-right,0px)) !important; }
+  :root:not(#mv):not(#mo) .panel, :root:not(#mv):not(#mo) .card-panel{ border-radius:18px; }
+  :root:not(#mv):not(#mo) .panel-header h2, :root:not(#mv):not(#mo) .panel-header h3{ font-size:19px !important; line-height:1.2; }
+  :root:not(#mv):not(#mo) input[type=file]{ font-size:14px; max-width:100%; }
+  :root:not(#mv):not(#mo) .hero-modulo{ display:none !important; }
+}
+@media (min-width:1024px), (min-width:641px) and (pointer:fine){ .mv-largo-btn{ display:none !important; } }

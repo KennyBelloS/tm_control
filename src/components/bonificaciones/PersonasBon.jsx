@@ -145,7 +145,7 @@ export default function PersonasBon({ D, t, actualizar, soloLectura }) {
           <select value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Filtrar"><option value="todos">Todas</option><option value="antiguos">Antiguos</option><option value="nuevos">Nuevos</option><option value="sinpaquete">Sin paquete</option><option value="retirados">Retirados</option><option value="restriccion">Con restricción</option></select>
         </div>
         <div className="table-wrapper">
-          <table className="bon-tabla bon-movil" data-sin-tarjetas>
+          <table className="bon-tabla" data-sin-tarjetas>
             <thead><tr><th>Código</th><th>Nombre</th><th>Documento</th><th>Estado</th><th>Rol</th><th>Línea</th><th className="num">Paquete</th><th title="Restricción médica">Restr.</th><th>Activo</th>{!soloLectura && <th></th>}</tr></thead>
             <tbody>{lista.slice(0, pagina * POR_PAGINA).map(p => { const paq = paqueteDe(p); return (
               <tr key={p.colaborador_id} className={p.activo === false || p.fecha_retiro ? 'bon-no-cobra' : ''}>

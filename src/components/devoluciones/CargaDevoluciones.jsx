@@ -1,4 +1,5 @@
 import { iniciarTarea } from '../../lib/actualizacionApp';
+import { useMensajeToast } from '../../lib/useMensajeToast';
 import { useRef, useState } from 'react';
 import { validarArchivoExcel } from '../../lib/seguridad';
 import { parsearDevoluciones, prepararCarga } from '../../lib/devolucionesExcel';
@@ -30,6 +31,7 @@ export default function CargaDevoluciones({ meta, hayDatos, puedeCargar, onGuard
   const [carga, setCarga] = useState(null);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
+  useMensajeToast(ok);
   const [arrastrando, setArrastrando] = useState(false);
 
   async function elegir(file) {
@@ -63,7 +65,7 @@ export default function CargaDevoluciones({ meta, hayDatos, puedeCargar, onGuard
   return (
     <div className="dev-carga">
       {puedeCargar && <input ref={entrada} type="file" accept=".xlsx,.xls" hidden onChange={e => e.target.files?.[0] && elegir(e.target.files[0])} />}
-      {ok && <div className="alert ok dev-aviso"><i className="fa-solid fa-circle-check"></i> {ok}</div>}
+      
       {error && <div className="alert err dev-aviso"><i className="fa-solid fa-circle-exclamation"></i> {error}</div>}
 
       {fase === 'inactiva' && puedeCargar && !hayDatos && (

@@ -11,7 +11,7 @@ import logoUrl from '../assets/logo-tm.svg';
 
 /** ¿Es una pantalla de celular o tablet pequeña? (el menú de tres líneas y la barra compacta). */
 function useMovil() {
-  const q = '(max-width:1023px)';
+  const q = '(max-width:1023px) and (pointer:coarse), (max-width:640px)';
   const [m, setM] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
   useEffect(() => { const mq = matchMedia(q), f = () => setM(mq.matches); mq.addEventListener?.('change', f); f(); return () => mq.removeEventListener?.('change', f); }, []);
   return m;

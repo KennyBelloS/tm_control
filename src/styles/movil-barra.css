@@ -1,5 +1,5 @@
 /* Celular y tablet pequeña: barra superior de UNA fila, con las tres líneas siempre visibles, y menús que respetan la zona segura del iPhone */
-@media (max-width:1023px){
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
   .topbar{ position:sticky !important; top:0 !important; z-index:60 !important; flex-wrap:nowrap !important; align-items:center !important; gap:6px !important; padding:calc(var(--sa-top, 0px) + 6px) max(10px, var(--sa-right, 0px)) 6px max(10px, var(--sa-left, 0px)) !important; min-height:0; }
   .topbar-title-group{ order:1 !important; flex:1 1 0 !important; min-width:0 !important; gap:8px !important; }
   .topbar-titulos{ min-width:0; }
@@ -14,7 +14,7 @@
   .menu-usuario-panel{ position:fixed !important; top:calc(var(--sa-top, 0px) + 58px) !important; right:max(10px, var(--sa-right, 0px)) !important; left:auto !important; width:min(300px, calc(100vw - 20px)) !important; max-height:calc(100dvh - var(--sa-top, 0px) - 76px); overflow:auto; }
   .notif-panel, .nt-panel{ position:fixed !important; left:max(8px, var(--sa-left, 0px)) !important; right:max(8px, var(--sa-right, 0px)) !important; top:calc(var(--sa-top, 0px) + 58px) !important; width:auto !important; max-height:calc(100dvh - var(--sa-top, 0px) - 76px) !important; }
 }
-@media (min-width:1024px){ .acciones-movil{ display:none; } }          /* en el celular el único logo es el de la barra, junto al ☰ */
+@media (min-width:1024px), (min-width:641px) and (pointer:fine){ .acciones-movil{ display:none; } }          /* en el celular el único logo es el de la barra, junto al ☰ */
 .topbar-logo{ display:none; }
-@media (max-width:1023px){ .topbar-logo{ display:block; flex-shrink:0; width:38px; height:38px; border-radius:50%; background:#fff; padding:3px; object-fit:contain; box-shadow:0 0 0 2px var(--primary), 0 6px 14px -6px rgba(15,61,34,.6); } }
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){ .topbar-logo{ display:block; flex-shrink:0; width:38px; height:38px; border-radius:50%; background:#fff; padding:3px; object-fit:contain; box-shadow:0 0 0 2px var(--primary), 0 6px 14px -6px rgba(15,61,34,.6); } }
 .horario-chip{ display:inline-flex; align-items:center; gap:7px; margin:2px 0 8px; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:700; color:#0F3D22; background:#FDF3DF; box-shadow:0 0 0 1px #E8C879 inset; } .horario-chip strong{ font-weight:900; }

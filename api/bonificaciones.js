@@ -14,12 +14,17 @@
 import { createClient } from '@supabase/supabase-js';
 import { prepararRespuesta, origenValido, excedeTasa, crearClienteAdmin, extraerToken, cuerpoObjeto } from './_comun.js';
 
-const TABLAS = ['bon_temporadas', 'bon_parametros', 'bon_personas', 'bon_dia_persona', 'bon_dia_linea', 'bon_dia', 'bon_cortes'];
+const TABLAS = ['bon_temporadas', 'bon_parametros', 'bon_personas', 'bon_dia_persona', 'bon_dia_linea', 'bon_dia', 'bon_cortes',
+  'emp_config', 'emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_calidad', 'emp_calidad_pendiente', 'emp_reporte', 'emp_reporte_pendiente'];
 const OPS = ['select', 'insert', 'upsert', 'update', 'delete'];
 const FILTROS = ['eq', 'in', 'gte', 'lte'];
 const COL = /^[a-z_]{1,40}$/;
 const SELECT = /^[a-z_*,\s]{1,400}$/;
 const EDITAN = ['administrador', 'ingeniero'];
+// Empaque (tablas emp_*): lo ven Administrador, Ingeniero, Supervisora de empaque y Formador de empaque. Lo de cada día (horas, tiempos muertos, rol del día, rol de la persona) también lo registra el Formador de empaque;
+// metas y calidad solo Administrador, Ingeniero y Supervisora de empaque.
+const EMP_VEN = ['administrador', 'ingeniero', 'super_empaque', 'formador_empaque'];
+const EMP_DIA = ['emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_reporte', 'emp_reporte_pendiente'];   // el Excel de empaque (PackingReport) también lo sube el Formador de empaque
 
 /** Lee las variables quitando espacios, comillas y saltos de línea que a veces quedan al pegarlas en Vercel. */
 const limpiarEnv = v => String(v || '').trim().replace(/^['"]|['"]$/g, '').trim();
@@ -50,13 +55,15 @@ function errorBon(error) {
 /** Sesión y rol en la base principal. Con la llave de servicio si está; si no, con la propia sesión del usuario. */
 async function quienLlama(req) {
   const token = extraerToken(req);
-  if (!token || token.length > 4096) return null;
+  if (!token || token.length > 4096) return { motivo: 'No llegó tu sesión al servidor. Cierra sesión y vuelve a entrar.' };
   const admin = crearClienteAdmin();
+  if (!admin && (!process.env.VITE_SUPABASE_URL || !process.env.VITE_SUPABASE_ANON_KEY)) return { motivo: 'Al servidor le faltan las variables de la base principal (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY) en Vercel → Settings → Environment Variables (marca Production). Después haz Redeploy.' };
   const cli = admin || createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data, error } = await cli.auth.getUser(token);
-  if (error || !data?.user) return null;
-  const { data: perfil } = await cli.from('perfiles').select('rol, activo').eq('id', data.user.id).single();
-  if (!perfil || !perfil.activo) return null;
+  if (error || !data?.user) return { motivo: admin ? 'El servidor no pudo validar tu sesión con la base principal. Revisa que SUPABASE_SERVICE_ROLE_KEY y VITE_SUPABASE_URL en Vercel sean del MISMO proyecto de la app (la base principal), o cierra sesión y vuelve a entrar.' : 'El servidor no pudo validar tu sesión. Cierra sesión y vuelve a entrar; si sigue, revisa VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en Vercel.' };
+  const { data: perfil, error: ep } = await cli.from('perfiles').select('rol, activo').eq('id', data.user.id).single();
+  if (!perfil) return { motivo: `El servidor no pudo leer tu perfil en la base principal${ep?.message ? ` (${ep.message})` : ''}.` };
+  if (!perfil.activo) return { motivo: 'Tu usuario está inactivo.' };
   return { id: data.user.id, rol: perfil.rol };
 }
 const limpioFila = o => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => COL.test(k));
@@ -68,7 +75,7 @@ export default async function handler(req, res) {
     if (!origenValido(req)) return res.status(403).json({ error: 'Origen no permitido.' });
     if (excedeTasa(req, 'bonificaciones', 600)) return res.status(429).json({ error: 'Demasiadas solicitudes. Espera un minuto.' });
     const yo = await quienLlama(req);
-    if (!yo) return res.status(401).json({ error: 'Sesión inválida o usuario inactivo.' });
+    if (!yo?.id) return res.status(401).json({ error: yo?.motivo || 'Sesión inválida o usuario inactivo.' });
     const b = cuerpoObjeto(req);
     const cfg = configBon();
     if (b?.op === 'diagnostico') {                                    // Configuración → «Revisar conexión» (solo Administrador)
@@ -82,12 +89,26 @@ export default async function handler(req, res) {
       }
       return res.status(200).json({ data: d });
     }
+    if (b?.op === 'almacenamiento') {                                 // Auditoría → «Almacenamiento de Bonificaciones» (Administrador e Ingeniero)
+      if (!EDITAN.includes(yo.rol)) return res.status(403).json({ error: 'Solo el Administrador y el Ingeniero ven el almacenamiento.' });
+      const bonA = clienteBon();
+      if (!bonA) return res.status(503).json({ error: `Falta conectar bien la base de datos de Bonificaciones: ${cfg.problemas.join(' ')}`, codigo: 'SIN_BASE' });
+      let r; try { r = await bonA.rpc('bon_almacenamiento'); } catch (e) { r = { error: e }; }
+      if (r.error) {
+        if (r.error.code === 'PGRST202' || r.error.code === '42883' || /schema cache|does not exist|Could not find/i.test(r.error.message || '')) return res.status(400).json({ error: 'Falta correr el SQL «bonificaciones_almacenamiento.sql» en el SQL Editor del proyecto de Bonificaciones.', codigo: 'SIN_SQL' });
+        return res.status(400).json(errorBon(r.error));
+      }
+      return res.status(200).json({ data: r.data });
+    }
     const bon = clienteBon();
     if (!bon) return res.status(503).json({ error: `Falta conectar bien la base de datos de Bonificaciones: ${cfg.problemas.join(' ')}`, codigo: 'SIN_BASE' });
 
     if (!b || !TABLAS.includes(b.tabla) || !OPS.includes(b.op)) return res.status(400).json({ error: 'Consulta no permitida.' });
     const lectura = b.op === 'select';
-    if (b.tabla === 'bon_temporadas') { if (!lectura && yo.rol !== 'administrador') return res.status(403).json({ error: 'Solo el Administrador puede activar, cambiar o cerrar la temporada.', codigo: '42501' }); }
+    if (b.tabla.startsWith('emp_')) {
+      if (!EMP_VEN.includes(yo.rol)) return res.status(403).json({ error: 'Tu usuario no tiene permiso para Empaque.', codigo: '42501' });
+      if (!lectura && !(EDITAN.includes(yo.rol) || yo.rol === 'super_empaque' || (yo.rol === 'formador_empaque' && EMP_DIA.includes(b.tabla)))) return res.status(403).json({ error: 'Tu usuario solo puede ver esta parte de Empaque.', codigo: '42501' });
+    } else if (b.tabla === 'bon_temporadas') { if (!lectura && yo.rol !== 'administrador') return res.status(403).json({ error: 'Solo el Administrador puede activar, cambiar o cerrar la temporada.', codigo: '42501' }); }
     else if (!EDITAN.includes(yo.rol)) return res.status(403).json({ error: 'Tu usuario no tiene permiso para Bonificaciones (solo Administrador e Ingeniero).', codigo: '42501' });
 
     const sel = typeof b.select === 'string' ? b.select : '*';

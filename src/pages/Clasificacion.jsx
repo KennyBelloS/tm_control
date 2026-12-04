@@ -1,4 +1,5 @@
 import { iniciarTarea } from '../lib/actualizacionApp';
+import { useMensajeToast } from '../lib/useMensajeToast';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PageHeader from '../components/PageHeader';
 import ClasificacionPanel from '../components/ClasificacionPanel';
@@ -28,6 +29,7 @@ export default function Clasificacion() {
   const [cargaExistente, setCargaExistente] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
+  useMensajeToast(mensaje);
   const [refresco, setRefresco] = useState(0);
   const [historico, setHistorico] = useState([]);
 
@@ -167,7 +169,7 @@ export default function Clasificacion() {
                 </div>
               </>
             )}
-            {mensaje && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`} style={{ marginTop: 14 }}><i className={`fa-solid ${mensaje.tipo === 'ok' ? 'fa-circle-check' : 'fa-circle-exclamation'}`}></i> {mensaje.texto}</div>}
+            {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`} style={{ marginTop: 14 }}><i className={`fa-solid ${mensaje.tipo === 'ok' ? 'fa-circle-check' : 'fa-circle-exclamation'}`}></i> {mensaje.texto}</div>}
           </section>
         )}
 

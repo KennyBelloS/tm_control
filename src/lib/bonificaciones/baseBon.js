@@ -46,3 +46,5 @@ class Consulta {
 export const bon = { from: tabla => new Consulta(tabla) };
 /** (Administrador) Revisa la conexión con la base de Bonificaciones: variables, que conecte y que existan las tablas. */
 export const diagnosticarBon = () => ejecutar({ op: 'diagnostico' });
+/** Espacio que usa la base de Bonificaciones y lo que ocupa cada tabla: { usado_mb, tablas: [{ tabla, bytes, filas }] }. */
+export const almacenamientoBon = () => ejecutar({ op: 'almacenamiento' });

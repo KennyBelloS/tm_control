@@ -38,7 +38,7 @@ export default function LiquidacionBon({ D, L, t, hasta, irA }) {
           <select value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Filtrar"><option value="todos">Todas</option><option value="pendiente">Con saldo pendiente</option><option value="revisar">Con días por revisar</option><option value="cero">En $0</option><option value="nopago">No se les paga (retiro / tope)</option></select>
         </div>
         <div className="table-wrapper">
-          <table className="bon-tabla bon-liq bon-movil" data-sin-tarjetas>
+          <table className="bon-tabla bon-liq" data-sin-tarjetas>
             <thead><tr><th>Código</th>{COLS.map(([k, n]) => <th key={k} className={k === 'nombre' || k === 'rol' ? '' : 'num'}><button className="bon-orden" onClick={() => ordenar(k)}>{n}{orden[0] === k && <i className={`fa-solid ${orden[1] > 0 ? 'fa-chevron-up' : 'fa-chevron-down'}`}></i>}</button></th>)}</tr></thead>
             <tbody>{filas.slice(0, pagina * POR_PAGINA).map(x => (
               <tr key={x.id} className={`bon-clic ${x.pagable <= 0 ? 'bon-no-cobra' : ''}`} onClick={() => setDetalle(x.id)} tabIndex={0} onKeyDown={e => e.key === 'Enter' && setDetalle(x.id)}>
@@ -63,7 +63,7 @@ export default function LiquidacionBon({ D, L, t, hasta, irA }) {
             <div className="bon-det-cifras"><span>Días que cobra <b>{det.diasCobra} de {det.dias}</b></span><span>Ganado <b>{fmt$(det.total)}</b></span><span>A pagar <b>{fmt$(det.pagable)}</b></span><span>Pagado en cortes <b>{fmt$(pagado.get(det.id) || 0)}</b></span></div>
             {det.motivoNoPago && <p className="bon-nota aviso"><i className="fa-solid fa-triangle-exclamation"></i> No se le paga: {det.motivoNoPago}.</p>}
             <div className="table-wrapper">
-              <table className="bon-tabla bon-movil" data-sin-tarjetas>
+              <table className="bon-tabla" data-sin-tarjetas>
                 <thead><tr><th>Día</th><th>Asistencia</th><th>Rol · línea</th><th className="num">Calidad</th><th className="num">Rend.</th><th className="num">Presentismo</th><th className="num">$ Calidad</th><th className="num">$ Rend.</th><th className="num">Meta global</th><th className="num">Total</th><th></th></tr></thead>
                 <tbody>{detFilas.map(f => (
                   <tr key={f.fecha} className={f.cobra ? '' : 'bon-no-cobra'}>

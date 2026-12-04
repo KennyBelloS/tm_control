@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fiestaDelDia, fiestaPorId } from './fiestas';
+import { esPC } from './gama';
 // (copia local: importarla de clasificacionCalculos arrastraba la librería de Excel al arranque)
 export function fechaLocalISO(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -14,7 +15,7 @@ export function fechaLocalISO(d = new Date()) {
  */
 const CLAVE = 'tm_efectos';
 const reducirMovimiento = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const defecto = () => ({ activo: false, modo: 'auto', tema: 'halloween', efectos: reducirMovimiento() ? 'apagado' : 'alto' });
+const defecto = () => ({ activo: false, modo: 'auto', tema: 'halloween', efectos: reducirMovimiento() && !esPC() ? 'apagado' : 'alto' });          // en PC la rosa sale siempre (salvo que la persona apague los efectos a mano)
 
 export function leerAjustesEfectos() {
   try {
@@ -51,7 +52,7 @@ function guardarColoresPrearranque(f, a) {
 export function aplicarAjustesEfectos() {
   const a = leerAjustesEfectos(), f = fiestaVigente(a), h = document.documentElement;
   if (f) { h.dataset.fiesta = f.id; h.style.setProperty('--fiesta-emoji', `"${f.emoji}"`); } else { delete h.dataset.fiesta; h.style.removeProperty('--fiesta-emoji'); }
-  h.dataset.efectos = a.efectos;
+  h.dataset.efectos = h.dataset.gama === 'baja' ? 'apagado' : a.efectos;       // equipo ligero: sin pétalos ni aurora
   guardarColoresPrearranque(f, a);
   window.dispatchEvent(new CustomEvent('tm-efectos', { detail: { ...a, fiesta: f } }));
   return a;

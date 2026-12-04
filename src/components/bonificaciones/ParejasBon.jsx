@@ -84,7 +84,7 @@ export default function ParejasBon(ctx) {
               <select value={linea} onChange={e => setLinea(e.target.value)} aria-label="Línea"><option value="">Todas las líneas</option>{lineas.map(n => <option key={n} value={n}>{lineaTxt(n)}</option>)}</select>
             </div>
             <div className="table-wrapper">
-              <table className="bon-tabla bon-parejas bon-movil" data-sin-tarjetas>
+              <table className="bon-tabla bon-parejas" data-sin-tarjetas>
                 <thead><tr><th>Línea</th><th>Bonchador</th><th>Clasificador</th><th className="num">Rendimiento</th><th className="num">Calidad B / C</th><th className="num">Gana hoy B</th><th className="num">Gana hoy C</th><th>Pareja</th></tr></thead>
                 <tbody>{visibles.map(p => (
                   <tr key={p.c.id} className={p.origen === 'mano' ? 'bon-cambiada' : ''}>
