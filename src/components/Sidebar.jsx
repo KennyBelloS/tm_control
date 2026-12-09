@@ -88,6 +88,14 @@ export const MODULOS_GESTION = [{
   key: 'bonificaciones',
   temporada: true
 }, {
+  to: '/formacion',
+  icon: 'fa-graduation-cap',
+  label: 'Formación',
+  sub: 'Temporada',
+  key: 'formacion',
+  temporada: true,
+  nuevo: true
+}, {
   to: '/indirectos',
   icon: 'fa-user-gear',
   label: 'Indirectos',
@@ -118,11 +126,6 @@ export const MODULOS_TECNICOS = [{
   icon: 'fa-lock',
   label: 'Seguridad',
   key: 'seguridad'
-}, {
-  to: '/resumenes',
-  icon: 'fa-file-lines',
-  label: 'Resúmenes',
-  key: 'resumenes'
 }];
 export default function Sidebar({
   open,

@@ -68,4 +68,15 @@
   :root:not(#mv):not(#mo) input[type=file]{ font-size:14px; max-width:100%; }
   :root:not(#mv):not(#mo) .hero-modulo{ display:none !important; }
 }
-@media (min-width:1024px), (min-width:641px) and (pointer:fine){ .mv-largo-btn{ display:none !important; } }
+@media (min-width:1024px), (min-width:641px) and (pointer:fine), (min-width:641px) and (pointer:none){ .mv-largo-btn{ display:none !important; } }
+
+/* ---- 3) Gráficas que se acercan con dos dedos (lib/zoomGraficos.js) ---- */
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
+  .zg-caja{ overflow:hidden !important; touch-action:pan-y; position:relative; }
+  .zg-caja.zg-zoom{ touch-action:none; }
+  .zg-obj{ transform-origin:0 0; }
+  .zg-caja::before{ content:"Pellizca para acercar"; position:absolute; right:8px; top:8px; z-index:3; padding:4px 10px; border-radius:999px; background:rgba(15,61,34,.82); color:#fff; font:700 12px/1.4 var(--f-ui); pointer-events:none; opacity:0; animation:zg-pista 4.2s ease 1.2s 1 both; }
+  .zg-caja.zg-zoom::before{ content:"Doble toque para volver"; animation:none; opacity:1; }
+  @keyframes zg-pista{ 0%{ opacity:0; } 12%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }
+}
+@media (prefers-reduced-motion:reduce){ .zg-caja::before{ animation:none; } }

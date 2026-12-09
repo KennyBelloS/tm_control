@@ -1,3 +1,4 @@
+import { contienePalabras } from '../../lib/personasUtil';
 import { useEffect, useMemo, useState } from 'react';
 import { buscarPersona, seguimientoPersona, normalizarNombre } from '../../lib/devolucionesCalculos';
 import { fmt, dec, fFecha } from './util';
@@ -16,7 +17,7 @@ export default function ColaboradorDev({ datos, periodos, minimos, razones, diaS
     const t = texto.trim();
     if (t.length < 2 || /^\d+$/.test(t)) return [];
     const q = normalizarNombre(t);
-    return [...datos.personas.values()].filter(p => normalizarNombre(p.nombre).includes(q)).slice(0, 6);
+    return [...datos.personas.values()].filter(p => normalizarNombre(p.nombre).includes(q) || contienePalabras(p.nombre, q)).slice(0, 6);
   }, [datos.personas, texto]);
   const sg = useMemo(() => (persona ? seguimientoPersona(datos, datos.personas, persona.id, periodos, minimos) : null), [persona, datos, periodos, minimos]);
   const nombreRazon = Object.fromEntries(razones.map(r => [r.k, r.n]));

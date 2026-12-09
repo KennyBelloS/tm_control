@@ -9,9 +9,8 @@ export const EVENTOS = [
   { id: 'turno', nombre: 'Turno hora a hora cargado', descripcion: 'Cuando se sube el rendimiento del Turno Actual', icono: 'fa-bolt', ruta: '/rendimientos' },
   { id: 'clasificacion', nombre: 'Clasificación cargada', descripcion: 'Cuando se sube la clasificación del día', icono: 'fa-boxes-stacked', ruta: '/clasificacion' },
   { id: 'devoluciones', nombre: 'Devoluciones cargadas', descripcion: 'Cuando se sube el Excel de devoluciones', icono: 'fa-rotate-left', ruta: '/devoluciones' },
-  { id: 'historico', nombre: 'Histórico cargado', descripcion: 'Cuando se carga el histórico de un día', icono: 'fa-calendar-days', ruta: '/rendimientos' },
-  { id: 'resumen_semanal', nombre: 'Resumen semanal listo', descripcion: 'Cuando ya está el último día laboral de la semana', icono: 'fa-file-lines', ruta: '/resumenes' },
-  { id: 'resumen_mensual', nombre: 'Resumen mensual listo', descripcion: 'Cuando ya está el último día laboral del mes', icono: 'fa-file-lines', ruta: '/resumenes' }
+  { id: 'historico', nombre: 'Histórico cargado', descripcion: 'Cuando se carga el histórico de un día', icono: 'fa-calendar-days', ruta: '/rendimientos' }
+  // v1.53.5: se quitaron los avisos «Resumen semanal/mensual listo» junto con el módulo Resúmenes.
 ];
 export const IDS_EVENTOS = EVENTOS.map(e => e.id);
 export const esEvento = id => IDS_EVENTOS.includes(String(id));
@@ -49,12 +48,7 @@ export function ultimoLaboralMes(iso, esFestivo = () => false) {
 export function eventosTrasHistorico(fechas, esFestivo = () => false) {
   const f = [...new Set((Array.isArray(fechas) ? fechas : []).map(x => String(x).slice(0, 10)).filter(fechaValida))].sort();
   if (!f.length) return [];
-  const out = [{ evento: 'historico', fecha: f.at(-1) }], vistos = new Set();
-  for (const x of f) {
-    if (ultimoLaboralSemana(x, esFestivo) === x && !vistos.has(`s${lunesDe(x)}`)) { vistos.add(`s${lunesDe(x)}`); out.push({ evento: 'resumen_semanal', fecha: x }); }
-    if (ultimoLaboralMes(x, esFestivo) === x && !vistos.has(`m${x.slice(0, 7)}`)) { vistos.add(`m${x.slice(0, 7)}`); out.push({ evento: 'resumen_mensual', fecha: x }); }
-  }
-  return out;
+  return [{ evento: 'historico', fecha: f.at(-1) }];               // v1.53.5: sin avisos de resumen semanal/mensual (se quitó el módulo Resúmenes)
 }
 
 const limpiar = (t, max = 120) => String(t ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);

@@ -26,7 +26,6 @@ import NumeroAnimado from '../components/NumeroAnimado';
 import CaraTurno from '../identidad/CaraTurno';
 import ResumenVivo from '../identidad/criaturas/ResumenVivo';
 import ProduccionAcumulada from '../components/ProduccionAcumulada';
-import ComparativoDias from '../components/ComparativoDias';
 function hoyISO() {
   return fechaLocalISO();
 }
@@ -234,7 +233,6 @@ export default function Dashboard() {
 
 
             <ProduccionAcumulada horas={horasTurno} metaHoy={metaHoy} />
-            <ComparativoDias categorias={tendencia.categorias} valores={tendencia.valores} hoy={stats.actual.totalTallos} />
 
             {stats.actual.bloques === 0 && <div className="alert warn">
                 <i className="fa-solid fa-triangle-exclamation"></i>

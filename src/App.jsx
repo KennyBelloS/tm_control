@@ -28,9 +28,9 @@ const TableroColaborador = lazy(cargadores['/colaborador']);
 const Usuarios = lazy(cargadores['/usuarios']);
 const Auditoria = lazy(cargadores['/auditoria']);
 const Seguridad = lazy(cargadores['/seguridad']);
-const Resumenes = lazy(cargadores['/resumenes']);
 const Ayuda = lazy(cargadores['/ayuda']);
 const Bonificaciones = lazy(cargadores['/bonificaciones']);
+const Formacion = lazy(cargadores['/formacion']);
 const Empaque = lazy(cargadores['/empaque']);
 const Credencial = lazy(() => import('./pages/Credencial'));
 const Consulta = lazy(() => import('./pages/Consulta'));
@@ -99,8 +99,9 @@ export default function App() {
         <Route path="/usuarios" element={<ProtectedRoute modulo="usuarios"><Usuarios /></ProtectedRoute>} />
         <Route path="/auditoria" element={<ProtectedRoute modulo="auditoria"><Auditoria /></ProtectedRoute>} />
         <Route path="/seguridad" element={<ProtectedRoute modulo="seguridad"><Seguridad /></ProtectedRoute>} />
-        <Route path="/resumenes" element={<ProtectedRoute modulo="resumenes"><Resumenes /></ProtectedRoute>} />
+        <Route path="/resumenes" element={<Navigate to="/" replace />} />
         <Route path="/bonificaciones" element={<ProtectedRoute modulo="bonificaciones"><Bonificaciones /></ProtectedRoute>} />
+        <Route path="/formacion" element={<ProtectedRoute modulo="formacion"><Formacion /></ProtectedRoute>} />
         <Route path="/empaque" element={<ProtectedRoute modulo="empaque"><Empaque /></ProtectedRoute>} />
         <Route path="/ayuda" element={<ProtectedRoute modulo="ayuda"><Ayuda /></ProtectedRoute>} />
       </Route>

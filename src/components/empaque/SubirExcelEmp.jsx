@@ -67,7 +67,7 @@ export default function SubirExcelEmp({ ctx }) {
 
   return (
     <div className="emp-bloque">
-      {D?.sinTablaReporte && <p className="bon-error" role="alert">Para guardar el Excel de empaque falta preparar la base: corre <b>supabase/empaque_reporte_excel_bonificaciones.sql</b> en la base de <b>BONIFICACIONES</b> (no en la principal).</p>}
+      {D?.problemaReporte && <p className="bon-error" role="alert">{D.problemaReporte.tipo === 'sin-tabla' ? <>Para guardar el Excel de empaque falta crear su tabla: corre <b>supabase/empaque_reporte_excel_bonificaciones.sql</b> en la base de <b>BONIFICACIONES</b> (la que tiene las tablas bon_ y emp_). Si ya lo corriste, espera un minuto y recarga.</> : D.problemaReporte.tipo === 'servidor' ? <>El servidor (Vercel) todavía tiene la versión anterior y no conoce esta tabla: sube esta versión (git push) y espera a que Vercel termine de publicar.</> : <>No se pudo leer el Excel de empaque: {D.problemaReporte.mensaje}</>}</p>}
 
       {puedeEscribir && <div className={`card emp-form emp-subir${arrastrando ? ' emp-arrastre' : ''}`}
         onDragOver={e => { e.preventDefault(); setArrastrando(true); }} onDragLeave={() => setArrastrando(false)} onDrop={soltar}>
@@ -112,7 +112,7 @@ export default function SubirExcelEmp({ ctx }) {
             </li>;
           })}</ul>
           <div className="emp-acciones">
-            <button className="btn-primary" disabled={guardando || D?.sinTablaReporte} onClick={guardar}>{guardando ? 'Guardando…' : tot.sin ? `Guardar (${tot.sin} quedan para asignar después)` : 'Guardar empaque'}</button>
+            <button className="btn-primary" disabled={guardando || !!D?.problemaReporte} onClick={guardar}>{guardando ? 'Guardando…' : tot.sin ? `Guardar (${tot.sin} quedan para asignar después)` : 'Guardar empaque'}</button>
             <button className="btn-secondary" disabled={guardando} onClick={() => setPlan(null)}>Descartar</button>
           </div>
         </div>}

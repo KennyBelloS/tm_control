@@ -15,7 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 import { prepararRespuesta, origenValido, excedeTasa, crearClienteAdmin, extraerToken, cuerpoObjeto } from './_comun.js';
 
 const TABLAS = ['bon_temporadas', 'bon_parametros', 'bon_personas', 'bon_dia_persona', 'bon_dia_linea', 'bon_dia', 'bon_cortes',
-  'emp_config', 'emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_calidad', 'emp_calidad_pendiente', 'emp_reporte', 'emp_reporte_pendiente'];
+  'emp_config', 'emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_calidad', 'emp_calidad_pendiente', 'emp_reporte', 'emp_reporte_pendiente', 'emp_registro', 'bon_formacion', 'ind_auditoria', 'ind_lista'];
 const OPS = ['select', 'insert', 'upsert', 'update', 'delete'];
 const FILTROS = ['eq', 'in', 'gte', 'lte'];
 const COL = /^[a-z_]{1,40}$/;
@@ -24,7 +24,13 @@ const EDITAN = ['administrador', 'ingeniero'];
 // Empaque (tablas emp_*): lo ven Administrador, Ingeniero, Supervisora de empaque y Formador de empaque. Lo de cada día (horas, tiempos muertos, rol del día, rol de la persona) también lo registra el Formador de empaque;
 // metas y calidad solo Administrador, Ingeniero y Supervisora de empaque.
 const EMP_VEN = ['administrador', 'ingeniero', 'super_empaque', 'formador_empaque'];
-const EMP_DIA = ['emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_reporte', 'emp_reporte_pendiente'];   // el Excel de empaque (PackingReport) también lo sube el Formador de empaque
+// Formación (bon_formacion, módulo de temporada): la LEEN todos (el Ranking y las alertas la usan para no contar a quien está en formación);
+// asignar, cambiar o cerrar: Administrador, Ingeniero, Digitador o quien tenga permiso de edición propio («editar»).
+const FORMACION_EDITAN = ['administrador', 'ingeniero', 'digitador'];
+// Indirectos · Aseguramiento (ind_*): lo ven los roles del módulo Indirectos; subir el Excel: Administrador, Ingeniero, Digitador o quien tenga edición propia («editar»).
+const IND_VEN = ['administrador', 'ingeniero', 'profesional', 'digitador'];
+const IND_EDITAN = ['administrador', 'ingeniero', 'digitador'];
+const EMP_DIA = ['emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_reporte', 'emp_reporte_pendiente', 'emp_registro'];   // el Excel de empaque (PackingReport) también lo sube el Formador de empaque
 
 /** Lee las variables quitando espacios, comillas y saltos de línea que a veces quedan al pegarlas en Vercel. */
 const limpiarEnv = v => String(v || '').trim().replace(/^['"]|['"]$/g, '').trim();
@@ -61,10 +67,11 @@ async function quienLlama(req) {
   const cli = admin || createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data, error } = await cli.auth.getUser(token);
   if (error || !data?.user) return { motivo: admin ? 'El servidor no pudo validar tu sesión con la base principal. Revisa que SUPABASE_SERVICE_ROLE_KEY y VITE_SUPABASE_URL en Vercel sean del MISMO proyecto de la app (la base principal), o cierra sesión y vuelve a entrar.' : 'El servidor no pudo validar tu sesión. Cierra sesión y vuelve a entrar; si sigue, revisa VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en Vercel.' };
-  const { data: perfil, error: ep } = await cli.from('perfiles').select('rol, activo').eq('id', data.user.id).single();
+  let { data: perfil, error: ep } = await cli.from('perfiles').select('rol, activo, edicion').eq('id', data.user.id).single();
+  if (!perfil && /edicion/i.test(ep?.message || '')) ({ data: perfil, error: ep } = await cli.from('perfiles').select('rol, activo').eq('id', data.user.id).single());
   if (!perfil) return { motivo: `El servidor no pudo leer tu perfil en la base principal${ep?.message ? ` (${ep.message})` : ''}.` };
   if (!perfil.activo) return { motivo: 'Tu usuario está inactivo.' };
-  return { id: data.user.id, rol: perfil.rol };
+  return { id: data.user.id, rol: perfil.rol, edicion: perfil.edicion || 'rol' };
 }
 const limpioFila = o => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => COL.test(k));
 
@@ -108,6 +115,13 @@ export default async function handler(req, res) {
     if (b.tabla.startsWith('emp_')) {
       if (!EMP_VEN.includes(yo.rol)) return res.status(403).json({ error: 'Tu usuario no tiene permiso para Empaque.', codigo: '42501' });
       if (!lectura && !(EDITAN.includes(yo.rol) || yo.rol === 'super_empaque' || (yo.rol === 'formador_empaque' && EMP_DIA.includes(b.tabla)))) return res.status(403).json({ error: 'Tu usuario solo puede ver esta parte de Empaque.', codigo: '42501' });
+    } else if (b.tabla === 'bon_formacion') {
+      const edita = yo.rol === 'administrador' || yo.edicion === 'editar' || (yo.edicion !== 'ver' && FORMACION_EDITAN.includes(yo.rol));
+      if (!lectura && !edita) return res.status(403).json({ error: 'Tu usuario no tiene permiso para cambiar la formación (solo quien puede editar).', codigo: '42501' });
+    } else if (b.tabla.startsWith('ind_')) {
+      if (!IND_VEN.includes(yo.rol) && yo.edicion !== 'editar') return res.status(403).json({ error: 'Tu usuario no tiene permiso para Indirectos.', codigo: '42501' });
+      const edita = yo.rol === 'administrador' || yo.edicion === 'editar' || (yo.edicion !== 'ver' && IND_EDITAN.includes(yo.rol));
+      if (!lectura && !edita) return res.status(403).json({ error: 'Tu usuario solo puede ver Indirectos (subir el Excel: Administrador, Ingeniero o Digitador).', codigo: '42501' });
     } else if (b.tabla === 'bon_temporadas') { if (!lectura && yo.rol !== 'administrador') return res.status(403).json({ error: 'Solo el Administrador puede activar, cambiar o cerrar la temporada.', codigo: '42501' }); }
     else if (!EDITAN.includes(yo.rol)) return res.status(403).json({ error: 'Tu usuario no tiene permiso para Bonificaciones (solo Administrador e Ingeniero).', codigo: '42501' });
 
@@ -120,7 +134,8 @@ export default async function handler(req, res) {
       const filas = Array.isArray(datos) ? datos : [datos];
       if (b.op !== 'delete') {
         if (!filas.length || filas.length > 1000 || !filas.every(limpioFila)) return res.status(400).json({ error: 'Datos no permitidos.' });
-        if (b.op === 'insert' && (b.tabla === 'bon_temporadas' || b.tabla === 'bon_cortes')) datos = filas.map(f => ({ ...f, creado_por: yo.id }));
+        if (b.op === 'insert' && (b.tabla === 'bon_temporadas' || b.tabla === 'bon_cortes' || b.tabla === 'bon_formacion')) datos = filas.map(f => ({ ...f, creado_por: yo.id }));
+        if ((b.op === 'insert' || b.op === 'upsert') && b.tabla === 'ind_auditoria') datos = filas.map(f => ({ ...f, cargado_por: yo.id }));
         if ((b.op === 'insert' || b.op === 'upsert') && b.tabla === 'bon_parametros') datos = filas.map(f => ({ ...f, actualizado_por: yo.id }));
       }
       if (b.op === 'insert') q = q.insert(datos);

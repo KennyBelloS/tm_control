@@ -1,3 +1,4 @@
+import { contienePalabras } from '../../lib/personasUtil';
 import { useMemo, useState } from 'react';
 import { TIPOS, ROL_PERSONA_LABEL, equipoEmpaque, agregarRegistrosHora, fmt, textoError } from '../../lib/empaque/datos';
 import { avisar } from '../../lib/avisos';
@@ -14,7 +15,7 @@ export default function HoraCompletaEmp({ ctx }) {
   const [busca, setBusca] = useState('');
   const unidad = TIPOS.find(t => t[0] === tipo)?.[2];
   const ya = useMemo(() => { const m = new Map(); D.horas.filter(r => Number(r.hora) === Number(hora) && r.tipo === tipo).forEach(r => m.set(Number(r.persona_id), (m.get(Number(r.persona_id)) || 0) + Number(r.cantidad))); return m; }, [D, hora, tipo]);
-  const lista = equipo.filter(p => !busca || p.nombre.toLowerCase().includes(busca.toLowerCase()));
+  const lista = equipo.filter(p => !busca || contienePalabras(p.nombre, busca));
   const n = Object.values(vals).filter(v => Number(v) > 0).length;
   const guardar = async () => {
     setGuardando(true);

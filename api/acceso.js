@@ -11,7 +11,6 @@ import { limpiarTexto, esUuid } from '../src/lib/seguridad.js';
 const ID = /^[A-Za-z0-9-]{16,64}$/;
 const ACCIONES = ['consultar', 'registrar', 'bloquear', 'permitir'];
 
-const decodificar = v => { try { return decodeURIComponent(String(v || '')); } catch { return String(v || ''); } };
 const primero = v => String(Array.isArray(v) ? v[0] : v || '').split(',')[0].trim();
 function pais(codigo) { try { return codigo ? new Intl.DisplayNames(['es'], { type: 'region' }).of(String(codigo).toUpperCase()) : null; } catch { return codigo || null; } }
 
@@ -81,7 +80,7 @@ export default async function handler(req, res) {
       const fila = {
         dispositivo_id: b.dispositivoId, usuario_id: usuario.id, usuario_nombre: limpiarTexto(perfil?.nombre || usuario.email || '', 80) || null,
         ip: limpiarTexto(primero(h['x-forwarded-for']) || req.socket?.remoteAddress || '', 64) || null,
-        ciudad: limpiarTexto(decodificar(h['x-vercel-ip-city']), 80) || null, region: limpiarTexto(decodificar(h['x-vercel-ip-country-region']), 40) || null,
+        ciudad: null, region: null,                                   // v1.53.5: la ciudad por IP casi nunca es la real (sale la de la empresa de internet): no se guarda
         pais: pais(h['x-vercel-ip-country']), tipo: d.tipo, sistema: d.sistema, navegador: d.navegador, ultima_vez: new Date().toISOString()
       };
       const { data: previo } = await admin.from('accesos_dispositivos').select('id, entradas').eq('dispositivo_id', fila.dispositivo_id).eq('usuario_id', fila.usuario_id).maybeSingle();

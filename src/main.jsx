@@ -80,6 +80,8 @@ import { aplicarModoRendimiento } from './lib/temporada';
 import './styles/bonificaciones-modo.css';     // v1.44: modo rendimiento en temporada (va después de fluidez.css)
 import './styles/legibilidad.css';           // letras pequeñas más grandes y claras
 import './styles/gama-baja.css';               // v1.48: modo ligero para televisores y equipos de pocos recursos (SIEMPRE el último)
+import { iniciarSinColorMix } from './lib/sinColorMix';
+iniciarSinColorMix();                                              // televisores con navegador viejo: resuelve color-mix() para que no salga todo en blanco
 aplicarAjustesIniciales();   // menú y densidad recordados, antes de dibujar (evita el parpadeo)
 aplicarAjustesEfectos();     // efectos y festividad recordados (también antes de dibujar)
 aplicarModoRendimiento();    // temporada de bonificaciones activa → modo rendimiento desde el primer cuadro

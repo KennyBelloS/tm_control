@@ -131,7 +131,7 @@ export async function ultimaFechaCargada() {
 }
 
 /** Todo el módulo de Devoluciones en un rango de fechas (solo lo necesario para sumar). */
-async function traerDevolucionesRango(desde, hasta) {
+export async function traerDevolucionesRango(desde, hasta) {
   const [dias, personas] = await Promise.all([
     paginar(() => supabase.from('devoluciones_dia').select('fecha, colaborador_id, total').gte('fecha', desde).lte('fecha', hasta).order('fecha').order('colaborador_id')),
     paginar(() => supabase.from('devoluciones_personas').select('colaborador_id, nombre, codigo').order('colaborador_id'))

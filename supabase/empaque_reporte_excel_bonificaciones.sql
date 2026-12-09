@@ -27,3 +27,4 @@ create table if not exists emp_reporte_pendiente (
 );
 alter table emp_reporte enable row level security;
 alter table emp_reporte_pendiente enable row level security;
+NOTIFY pgrst, 'reload schema';

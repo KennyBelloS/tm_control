@@ -110,8 +110,8 @@ export default function CurvaAprendizaje({ personas, persona, onElegir, sesion }
     const todos = [...base, ...puntosManualDia(delSujeto).filter(p => modo === 'manual' || !claves.has(p.clave))].filter(p => modo !== 'manual' || p.manual).sort((a, b) => a.clave.localeCompare(b.clave));
     const diaDe = new Map(todos.map((p, i) => [p.clave, i + 1]));
     const porDia = new Map(tablaDias.map(f => [f.dia, f]));
-    const mins = pts.map(p => { const d = diaDe.get(p.clave); const f = d && porDia.get(d); return d ? (f ? { dia: d, pct: pctDe(metaProc, f.tallos), calidad: f.calidad, min: f.tallos } : { dia: d }) : null; });
-    const filas = tablaDias.map(f => { const q = todos[f.dia - 1]; return { ...f, min: f.tallos, pct: pctDe(metaProc, f.tallos), real: q ? q.y : null, fecha: q?.clave || null }; });
+    const mins = pts.map(p => { const d = diaDe.get(p.clave); const f = d && porDia.get(d); return d ? (f ? { dia: d, pct: f.pct ?? pctDe(metaProc, f.tallos), calidad: f.calidad, min: f.tallos } : { dia: d }) : null; });
+    const filas = tablaDias.map(f => { const q = todos[f.dia - 1]; return { ...f, min: f.tallos, pct: f.pct ?? pctDe(metaProc, f.tallos), real: q ? q.y : null, fecha: q?.clave || null }; });
     const visibles = new Set(pts.map(p => p.clave));
     return { minimos: mins, filasTabla: filas, fueraDeVista: filas.some(f => f.fecha && !visibles.has(f.fecha)) };
   }, [nivel, tablaDias, metaProc, modo, datos, delSujeto, pts]);

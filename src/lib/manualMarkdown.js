@@ -135,3 +135,29 @@ export function novedades(md) {
   }
   return out;
 }
+
+/* ---------- Manual según el rol: cada quien lee solo lo de los módulos que puede usar ---------- */
+// Título de la sección (o nombre del módulo en la tabla) → clave del módulo en el menú. Lo que no está aquí lo ven todos.
+const MODULO_DE = [
+  [/^dashboard|^modo presentar|^presentar/, 'dashboard'], [/^personas/, 'personas'], [/^rendimientos/, 'rendimientos'], [/^reportes/, 'reportes'], [/^ranking/, 'ranking'],
+  [/^lineas/, 'lineas'], [/^clasificacion/, 'clasificacion'], [/^devoluciones/, 'devoluciones'], [/^curva de aprendizaje|^formacion/, 'formacion'], [/^tic\b|^hoy, hora a hora/, 'colaborador'],
+  [/^empaque/, 'empaque'], [/^bonificaciones/, 'bonificaciones'], [/^tableros/, 'tableros'], [/^indirectos/, 'indirectos'], [/^gerencia/, 'gerencia'], [/^configuracion/, 'configuracion'],
+  [/^usuarios/, 'usuarios'], [/^auditoria|^simulacro/, 'auditoria'], [/^seguridad/, 'seguridad']
+];
+export function moduloDeTitulo(titulo) {
+  const t = normalizar(sinMarcas(String(titulo || ''))).trim();
+  return MODULO_DE.find(([re]) => re.test(t))?.[1] || null;
+}
+/** Quita las secciones (### …) de módulos que el rol no ve y las filas de la tabla «Módulos incluidos» de esos módulos. */
+export function porRol(secs, puedeVer) {
+  return secs.map(s => {
+    const out = []; let saltar = false;
+    for (const b of s.bloques) {
+      if (b.tipo === 'h' && b.nivel >= 3) { const m = moduloDeTitulo(b.texto); saltar = b.nivel === 3 ? !!m && !puedeVer(m) : saltar; }
+      if (saltar) continue;
+      if (b.tipo === 'tabla' && normalizar(b.cabecera[0] || '').includes('modulo')) { out.push({ ...b, filas: b.filas.filter(f => { const m = moduloDeTitulo(f[0]); return !m || puedeVer(m); }) }); continue; }
+      out.push(b);
+    }
+    return { ...s, bloques: out };
+  });
+}

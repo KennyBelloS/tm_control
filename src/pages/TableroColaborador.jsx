@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import { EstadoVacio, BloqueCargando } from '../components/Estados';
 import SelectorColab, { guardarReciente, leerRecientes } from '../components/colaborador/SelectorColab';
@@ -23,7 +23,6 @@ import { mesaVisible } from '../lib/mesa';
 import { puedeEditar } from '../lib/roles';
 import { useSesion } from '../lib/useSesion';
 const CredencialQR = lazy(() => import('../components/colaborador/CredencialQR'));
-const CurvaAprendizaje = lazy(() => import('../components/colaborador/CurvaAprendizaje'));
 
 const leer = (clave, defecto) => { try { const v = JSON.parse(localStorage.getItem(clave)); return v ?? defecto; } catch { return defecto; } };
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -47,7 +46,9 @@ export default function TableroColaborador() {
   const [sugeridos, setSugeridos] = useState([]);
 
   const idParam = Number(params.get('id')) || null;
-  const vista = params.get('vista') === 'curva' ? 'curva' : 'tablero';
+  // La Curva de aprendizaje se pasó al módulo Formación: un enlace viejo (?vista=curva) lleva allá
+  const vista = 'tablero';
+  const viejaCurva = params.get('vista') === 'curva';
   const persona = useMemo(() => (idParam ? personas.find(p => p.id === idParam) || null : null), [personas, idParam]);
 
   // lista de personas y fecha de referencia (el último día con datos de boncheo)
@@ -86,12 +87,12 @@ export default function TableroColaborador() {
   }, [persona, ref, tipo]);
   useEffect(() => { setT(null); cargar(); }, [cargar]);
 
-  const elegir = p => { guardarReciente(p); setParams(vista === 'curva' ? { id: String(p.id), vista: 'curva' } : { id: String(p.id) }, { replace: false }); };
-  const cambiarVista = v => { const n = {}; if (idParam) n.id = String(idParam); if (v === 'curva') n.vista = 'curva'; setParams(n, { replace: false }); };
+  const elegir = p => { guardarReciente(p); setParams({ id: String(p.id) }, { replace: false }); };
   const dia = t?.dias.find(d => d.fecha === diaSel) || null;
   const razonesLista = t ? Object.entries(t.resumen.razones).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ etq: t.devolucion.razonesNombre[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()), valores: [v] })) : [];
   const recientes = leerRecientes();
 
+  if (viejaCurva) return <Navigate to={`/formacion?vista=curva${idParam ? `&id=${idParam}` : ''}`} replace />;
   return (
     <>
       <PageHeader title="Tablero Integrado del Colaborador" subtitle="TIC · productividad, calidad y presentismo de una persona, juntas en un solo lugar">
@@ -108,11 +109,6 @@ export default function TableroColaborador() {
           </div>
           <div className="tic-claves" aria-hidden="true"><span>Rendimiento</span><span>Devoluciones</span><span>Presentismo</span><span>Equipo</span></div>
         </section>
-        <nav className="tic-vistas" role="tablist" aria-label="Submódulos del TIC">
-          <button type="button" role="tab" aria-selected={vista === 'tablero'} className={vista === 'tablero' ? 'activo' : ''} onClick={() => cambiarVista('tablero')}><i className="fa-solid fa-id-card-clip"></i> Tablero</button>
-          <button type="button" role="tab" aria-selected={vista === 'curva'} className={vista === 'curva' ? 'activo' : ''} onClick={() => cambiarVista('curva')}><i className="fa-solid fa-chart-line"></i> Curva de aprendizaje</button>
-        </nav>
-        {vista === 'curva' && <Suspense fallback={<BloqueCargando alto={320} etiqueta="Abriendo la curva…" />}><CurvaAprendizaje personas={personas} persona={persona} onElegir={elegir} sesion={sesion} /></Suspense>}
         {vista === 'tablero' && <>
         <div className="colab-barra">
           <SelectorColab personas={personas} elegido={persona} onElegir={elegir} enfocar={!idParam} />

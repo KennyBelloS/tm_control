@@ -1,0 +1,71 @@
+/* ============ INDIRECTOS · ASEGURAMIENTO (usa la base visual de Formación: fo-*) ============ */
+.ind-pagina{ --ind-exc:#166534; --ind-bue:#2F9E4F; --ind-reg:#C9932B; --ind-cri:#A91D3A; }
+.ind-kpis{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+.ind-kpis-3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.ind-rango{ flex:1 1 100%; margin:2px 0 0; font-size:13.5px; color:var(--fo-suave); }
+.ind-nota{ margin:10px 2px 0; font-size:12.5px; line-height:1.5; color:var(--fo-suave); }
+.ind-var{ display:block; font-size:13px; color:var(--fo-suave); }
+.ind-sube{ color:var(--primary,#166534) !important; font-weight:700; }
+.ind-baja{ color:var(--vino,#A91D3A) !important; font-weight:700; }
+
+/* clasificación: icono + palabra + color */
+.fo-chip.ind-k-excelente{ background:var(--ind-exc); color:#fff; }
+.fo-chip.ind-k-bueno{ background:#CFEBD7; color:#14532d; }
+.fo-chip.ind-k-regular{ background:#F6E3B8; color:#6b4a0c; }
+.fo-chip.ind-k-critico{ background:#F5CFD6; color:#7d1029; }
+.fo-chip.ind-k-sin{ background:#ECEEE9; color:#3c4a41; }
+.ind-b-excelente{ background:var(--ind-exc); opacity:.85; } .ind-b-bueno{ background:#9fd3ae; } .ind-b-regular{ background:#ecc97a; } .ind-b-critico{ background:#e7a3b1; } .ind-b-sin{ background:#dfe5df; }
+.ind-r-excelente{ fill:var(--ind-exc); } .ind-r-bueno{ fill:var(--ind-bue); } .ind-r-regular{ fill:var(--ind-reg); } .ind-r-critico{ fill:var(--ind-cri); }
+.ind-r-sel{ stroke:#0F3D22; stroke-width:2; }
+
+/* tendencia */
+.ind-tend-caja{ overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.ind-tend-caja svg{ display:block; width:100%; min-width:480px; height:auto; touch-action:pan-x pan-y; }
+.ind-n{ font-weight:800; fill:#3c4a41; }
+.ind-tend-det{ margin:8px 2px 0; font-size:14.5px; color:var(--fo-tx); }
+
+/* decisiones: 3 columnas (icono · quién · qué) */
+.ind-decisiones li{ grid-template-columns:auto minmax(170px,1fr) minmax(0,2.2fr) !important; }
+.ind-d-reentrenar .fo-d-ico, .ind-d-critico .fo-d-ico{ color:var(--vino,#A91D3A); }
+.ind-d-empeora .fo-d-ico, .ind-d-calibrar .fo-d-ico{ color:#8a5f0f; }
+
+/* pareto de incumplimientos */
+.ind-pareto{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.ind-pareto > li{ border-radius:14px; background:#f7f8f4; box-shadow:inset 0 0 0 1px #e6e9e3; }
+.ind-pareto > li.ind-p-clave{ background:#fff; box-shadow:inset 4px 0 0 var(--vino,#A91D3A), inset 0 0 0 1px #ecd9dd; }
+.ind-pareto > li > button{ display:grid; grid-template-columns:minmax(0,2.2fr) minmax(140px,1.4fr) 92px 130px; gap:12px; align-items:center; width:100%; padding:10px 14px; border:0; background:none; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+.ind-p-nom{ display:flex; flex-direction:column; min-width:0; } .ind-p-nom b{ font-size:15px; } .ind-p-nom small{ font-size:12.5px; color:var(--fo-suave); }
+.ind-p-barra{ position:relative; height:24px; border-radius:7px; background:#eef1ec; overflow:hidden; }
+.ind-p-barra i{ position:absolute; inset:0; background:rgba(169,29,58,.55); transform-origin:left; transition:transform .6s cubic-bezier(.2,.8,.2,1); border-radius:7px; }
+.ind-p-barra b{ position:relative; padding:0 8px; line-height:24px; font-size:13px; }
+.ind-p-acum{ display:flex; flex-direction:column; font-weight:800; font-variant-numeric:tabular-nums; } .ind-p-acum small{ font-weight:500; font-size:12px; color:var(--fo-suave); }
+.ind-p-tend{ font-size:13px; font-weight:600; color:var(--fo-suave); }
+.ind-p-det{ padding:0 14px 12px; } .ind-p-det > small{ font-size:12.5px; color:var(--fo-suave); font-weight:700; }
+.ind-p-personas{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.ind-chip-p{ border:0; cursor:pointer; padding:5px 12px !important; font:inherit; font-size:13px; } .ind-chip-p b{ margin-left:4px; }
+.ind-mapa .fo-m-nombre{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13.5px !important; font-weight:700; }
+
+/* personas */
+.ind-orden{ display:flex; flex-direction:column; gap:4px; } .ind-orden span{ font-size:12.5px; font-weight:700; color:var(--fo-suave); } .ind-orden select{ min-height:40px; }
+.ind-clases{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.ind-clases button{ display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid #dfe5df; background:#fff; font:inherit; font-size:13.5px; cursor:pointer; color:var(--fo-tx); }
+.ind-clases button.on{ background:var(--primary,#166534); color:#fff; border-color:transparent; } .ind-clases small{ opacity:.75; font-weight:800; }
+.ind-tabla-op tbody th{ min-width:220px; }
+.ind-plegable summary{ cursor:pointer; color:var(--primary); }
+.ind-nunca{ columns:3 240px; margin:8px 0 0; padding-left:18px; font-size:13.5px; } .ind-nunca small{ color:var(--fo-suave); }
+.ind-top{ margin:0; padding-left:18px; display:grid; gap:4px; font-size:14.5px; }
+.ind-link{ border:0; background:none; padding:0; font:inherit; font-weight:700; color:var(--fo-tx); cursor:pointer; text-align:left; } .ind-link:hover{ text-decoration:underline; color:var(--primary); }
+.ind-check{ display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
+
+/* subir */
+.ind-subir{ display:inline-flex; position:relative; margin-top:6px; }
+.ind-subir input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+.ind-subir span{ display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 20px; border-radius:14px; background:var(--primary,#166534); color:#fff; font-weight:800; font-size:15px; }
+.ind-subir input:focus-visible + span{ outline:3px solid var(--gold,#C9932B); outline-offset:2px; }
+
+@media (max-width:1100px){ .ind-kpis{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:1023px) and (pointer:coarse), (max-width:640px){
+  .ind-kpis, .ind-kpis-3{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ind-decisiones li{ grid-template-columns:auto minmax(0,1fr) !important; } .ind-decisiones .fo-d-que{ grid-column:1 / -1; }
+  .ind-pareto > li > button{ grid-template-columns:minmax(0,1fr) 86px; } .ind-p-barra{ grid-column:1 / -1; grid-row:2; } .ind-p-tend{ grid-column:1 / -1; }
+}

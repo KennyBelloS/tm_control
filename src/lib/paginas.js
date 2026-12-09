@@ -19,9 +19,9 @@ export const cargadores = {
   '/usuarios': () => import('../pages/Usuarios'),
   '/auditoria': () => import('../pages/Auditoria'),
   '/seguridad': () => import('../pages/Seguridad'),
-  '/resumenes': () => import('../pages/Resumenes'),
   '/ayuda': () => import('../pages/Ayuda'),
   '/bonificaciones': () => import('../pages/Bonificaciones'),
+  '/formacion': () => import('../pages/Formacion'),
   '/empaque': () => import('../pages/Empaque')
 };
 const pedidas = new Map();
@@ -46,7 +46,7 @@ export const equipoLimitado = () => {
  */
 export function precargarEnSegundoPlano() {
   if (equipoLimitado()) return () => {};
-  const orden = ['/reportes', '/personas', '/rendimientos', '/ranking', '/devoluciones', '/clasificacion', '/lineas', '/colaborador', '/resumenes', '/ayuda'];
+  const orden = ['/reportes', '/personas', '/rendimientos', '/ranking', '/devoluciones', '/clasificacion', '/lineas', '/colaborador', '/ayuda'];
   let i = 0, t, parado = false, ultima = -1e9;
   const marcar = () => { ultima = performance.now(); };
   const eventos = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];

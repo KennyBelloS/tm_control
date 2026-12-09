@@ -351,7 +351,7 @@ tbody td button:not(.ev-accion):hover{ background:var(--primary); color:#fff; tr
 .overlay.visible{ display:block; }
 
 /* Escritorio: sidebar siempre visible, empuja el contenido */
-@media (min-width:1024px), (min-width:641px) and (pointer:fine){
+@media (min-width:1024px), (min-width:641px) and (pointer:fine), (min-width:641px) and (pointer:none){
   .menu-toggle{ display:none !important; }
   .overlay{ display:none !important; }
 }
@@ -1161,7 +1161,7 @@ input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--prim
 .paleta-pie span{ display:flex; align-items:center; gap:4px; }
 
 @media (prefers-reduced-motion:reduce){
-  *, *::before, *::after{ animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  html:not([data-presentando]) *, html:not([data-presentando]) *::before, html:not([data-presentando]) *::after{ animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }   /* en Presentar (televisor) sí se mueve */
 }
 
 /* Retoques */

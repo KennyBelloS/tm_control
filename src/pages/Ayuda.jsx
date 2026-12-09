@@ -4,9 +4,9 @@ import Texto from '../components/TextoMd';
 import Nuevo from '../components/Nuevo';
 import PageHeader from '../components/PageHeader';
 import manualMd from '../../MANUAL.md?raw';
-import { extraerBloque, parsear, secciones, filtrar, versiones, subseccion } from '../lib/manualMarkdown';
+import { extraerBloque, parsear, secciones, filtrar, versiones, subseccion, porRol } from '../lib/manualMarkdown';
 import { useSesion } from '../lib/useSesion';
-import { puedeVer, puedeEditar } from '../lib/roles';
+import { puedeVer, puedeEditar, ROL_LABEL } from '../lib/roles';
 import { armarPasos } from '../lib/recorrido';
 import Recorrido from '../components/recorrido/Recorrido';
 const Aprende = lazy(() => import('../components/aprende/Aprende'));          // las lecciones y simuladores se cargan al abrir la pestaña Manual
@@ -42,10 +42,11 @@ export default function Ayuda() {
   const tab = params.get('tab') === 'manual' ? 'manual' : 'recorrido';
   const texto = tab === 'manual' && params.get('ver') === 'texto';
   const [q, setQ] = useState('');
+  const [completo, setCompleto] = useState(false);              // el manual en texto muestra solo lo del rol; con este botón, todo
   const pasos = useMemo(() => armarPasos({ puedeVer: k => puedeVer(rol, k), puedeEditar: puedeEditar(sesion) }), [rol, sesion?.edicion]);
   const lecciones = useMemo(() => armarLecciones({ puedeVer: k => puedeVer(rol, k), puedeEditar: puedeEditar(sesion) }), [rol, sesion?.edicion]);
   const conLeccion = useMemo(() => new Set(lecciones.map(l => l.id)), [lecciones]);
-  const lista = useMemo(() => filtrar(SEC_USO, q), [q]);
+  const lista = useMemo(() => filtrar(completo || !rol ? SEC_USO : porRol(SEC_USO, k => puedeVer(rol, k)), q), [q, completo, rol]);
   const ir = id => document.getElementById(`ay-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const titulos = lista.filter(s => s.titulo);
   const leyendo = texto;
@@ -73,6 +74,7 @@ export default function Ayuda() {
               </nav>
             )}
             <div className="ay-contenido">
+              {rol && <div className="pe-rev-nota ay-rol"><i className="fa-solid fa-user-lock"></i> {completo ? <>Estás viendo el manual completo, con lo de todos los roles.</> : <>Ves solo lo que puede usar tu rol (<b>{ROL_LABEL[rol] || rol}</b>).</>} <button type="button" className="btn-secondary" style={{ marginLeft: 8, padding: '3px 10px', fontSize: 12.5 }} onClick={() => setCompleto(c => !c)}>{completo ? 'Ver solo lo de mi rol' : 'Ver el manual completo'}</button></div>}
               {lista.length === 0 && <div className="panel ay-vacio"><i className="fa-solid fa-magnifying-glass"></i><b>No encontré «{q}»</b><span>Prueba con otra palabra, por ejemplo el nombre de un módulo.</span></div>}
               {lista.map(s => (
                 <section key={s.id} id={`ay-${s.id}`} className="panel ay-seccion">

@@ -42,7 +42,7 @@ h1,h2,h3{ font-family:var(--f-display); font-variation-settings:'opsz' 36; font-
 /* ---------- 3) PAPEL ---------- */
 body{ background-color:var(--papel); background-image:var(--grano); background-size:180px; }
 .main{ position:relative; }
-@media (min-width:1024px), (min-width:641px) and (pointer:fine){
+@media (min-width:1024px), (min-width:641px) and (pointer:fine), (min-width:641px) and (pointer:none){
   .page{ position:relative; }
   .page::before{ content:''; position:absolute; left:13px; top:0; bottom:0; width:1px; background:linear-gradient(to bottom,transparent,var(--vino) 90px,var(--vino) calc(100% - 90px),transparent); opacity:.22; pointer-events:none; }
 }

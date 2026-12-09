@@ -15,6 +15,7 @@
     if (!c || !c.id || (c.dia !== '*' && c.dia !== hoy)) return;
     var h = document.documentElement;
     h.dataset.fiesta = c.id;
-    h.style.setProperty('--pre-a', c.a); h.style.setProperty('--pre-b', c.b); h.style.setProperty('--pre-c', c.c);
+    var mezcla = false; try { mezcla = !!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')); } catch (e2) { /* viejo */ }
+    h.style.setProperty('--pre-a', mezcla ? c.a : c.b); h.style.setProperty('--pre-b', c.b); h.style.setProperty('--pre-c', c.c);   /* televisores sin color-mix: sin mezcla */
   } catch (e) { /* sin almacenamiento */ }
 })();

@@ -38,8 +38,21 @@ Traen colores propios (solo mientras están activas), emoji real, partículas y 
 - Splash: en festividad toma los colores de la fecha (`--sp-a/b/c/oro` desde `--primary*`/`--gold`) y orbitan sus emojis; sin festividad, verde de marca. Solo transform/opacity.
 
 ## Bonificaciones (temporada)
-- Módulo `/bonificaciones` (Administrador e Ingeniero) visible solo con una temporada activa (`bon_temporadas.activa`, se activa en Configuración). Con temporada activa: `html[data-modo-rendimiento]` (sin CapaAmbiente; entradas de módulo se conservan).
+- Módulo `/bonificaciones` (Administrador e Ingeniero) visible solo con una temporada activa (`bon_temporadas.activa`, se activa en Configuración). Con temporada activa: `html[data-modo-rendimiento]` (sin aurora ni aura; si hay festividad activa, CapaAmbiente `ligero` con sus partículas; entradas de módulo se conservan).
 - Motor puro en `src/lib/bonificaciones/calculo.js`, validado contra el Excel MD 2026 (4.853 filas al centavo). Cambios al cálculo → `npm run probar-bonificaciones`.
 - Tablas `bon_*` en una BASE APARTE (segundo proyecto Supabase; SQL `supabase/bonificaciones_base_aparte.sql`, RLS sin políticas). El navegador NUNCA se conecta a ella: todo pasa por `/api/bonificaciones` (Vercel, verifica sesión/rol en la base principal; variables `BON_SUPABASE_URL` y `BON_SUPABASE_SERVICE_ROLE_KEY`). Cliente: `src/lib/bonificaciones/baseBon.js`.
 - Meta/ejecutado global se confirman a mano (la app solo sugiere).
 - Parejas: `bon_dia_persona.pareja` (fila del clasificador; null = la de Líneas, 0 = sin pareja). Rol del día automático por pareja solo para base BONCHADOR/CLASIFICADOR. Inactivos de `personas` (inactivo_desde) retiran de la temporada. Pruebas: `npm run probar-bonificaciones` (39) + comparación con el Excel (4.853 filas).
+
+## Formación (temporada)
+- Módulo `/formacion` visible con temporada activa (Administrador, Ingeniero, Profesional, Supervisor, Formador). Tabla `bon_formacion` en la BASE DE BONIFICACIONES (`supabase/formacion_bonificaciones.sql`), por `/api/bonificaciones` (lectura: todos; escritura: Administrador, Ingeniero, Digitador o edición «editar»).
+- Mientras alguien está en formación no cuenta en Ranking ni alertas de bajo rendimiento (`lib/db.js` → `sinFormacion`). La liquidación de Bonificaciones NO cambia (el usuario lo pidió así).
+- La Curva de aprendizaje vive en Formación (salió del TIC; `?vista=curva` del TIC redirige).
+
+## Indirectos · Aseguramiento
+- Módulo `/indirectos`: auditorías Cumple / No Cumple del personal indirecto, desde el Excel «Aseguramiento_Indirectos_TM» (hoja BD + listas OPERARIOS/SUPERVISORES). Tablas `ind_auditoria` e `ind_lista` en la BASE DE BONIFICACIONES (`supabase/indirectos_bonificaciones.sql`), por `/api/bonificaciones` (lectura: roles de Indirectos; escritura: Administrador, Ingeniero, Digitador o edición «editar»).
+- La conformidad es el % que trae el Excel (`conf_proceso`, con pesos de la app de auditoría). Análisis puro en `src/lib/indirectos/analisisInd.js` (reglas visibles en pantalla).
+
+## Presentar en televisor
+- Mientras Presentar está abierto, `html[data-presentando]`: `gama-baja.css` no aplica (todas sus reglas llevan `:not([data-presentando])`), así el carrusel de personas, las barras y la decoración festiva se mueven en el televisor. La regla global de `prefers-reduced-motion` tampoco aplica mientras se presenta.
+- Televisores: `public/tv-inicial.js` (después del meta viewport) marca `html[data-tv]` y fuerza ancho 1280 si el navegador reporta < 1024; las media queries de escritorio incluyen `(min-width:641px) and (pointer:none)`. `src/lib/sinColorMix.js` resuelve `color-mix()` solo en navegadores que no lo soportan (para probarlo en PC: `localStorage.tm_probar_colormix = '1'`).

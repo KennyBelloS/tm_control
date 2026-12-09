@@ -18,6 +18,14 @@ export const META_DE = { empaque: 'meta_empaque', encapuche: 'meta_encapuche', u
 export const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const lanzar = r => { if (r.error) throw new Error(r.error.message || 'Error de Empaque'); return r.data; };
+/** Por qué no se pudo leer una tabla nueva: 'sin-tabla' (falta el SQL), 'servidor' (Vercel tiene una versión anterior que no conoce la tabla) u 'otro'. */
+export function problemaTabla(e) {
+  if (!e) return null;
+  const m = String(e.message || ''), c = String(e.code || '');
+  if (['42P01', 'PGRST205'].includes(c) || /does not exist|schema cache|Could not find the table/i.test(m)) return { tipo: 'sin-tabla', mensaje: m };
+  if (c === 'SIN_API' || /Consulta no permitida/i.test(m)) return { tipo: 'servidor', mensaje: m };
+  return { tipo: 'otro', mensaje: m || 'No se pudo leer.' };
+}
 /** Mensaje claro si todavía no se corrió el SQL de Empaque. */
 export function textoError(e) {
   const m = String(e?.message || e || '');
@@ -49,16 +57,35 @@ export async function guardarDiaPersona(fecha, id, nombre, cambios) {
 
 /** Todo lo de un día. */
 export async function cargarDia(fecha) {
-  const [dp, hs, tm, ca, ro, rp] = await Promise.all([
+  const [dp, hs, tm, ca, ro, rp, rg] = await Promise.all([
     bon.from('emp_dia_persona').select('*').eq('fecha', fecha).range(0, 999),
     bon.from('emp_hora').select('*').eq('fecha', fecha).order('hora').order('id').range(0, 999),
     bon.from('emp_tiempo_muerto').select('*').eq('fecha', fecha).order('id').range(0, 999),
     bon.from('emp_calidad').select('*').eq('fecha', fecha).range(0, 999),
     leerRolesPersonas(),
-    bon.from('emp_reporte').select('*').eq('fecha', fecha).range(0, 999)
+    bon.from('emp_reporte').select('*').eq('fecha', fecha).range(0, 999),
+    bon.from('emp_registro').select('*').eq('fecha', fecha).order('id').range(0, 1999)
   ]);
   // emp_reporte (Excel de empaque) es nuevo: si su tabla aún no existe en la base, el día se sigue viendo con lo demás
-  return { fecha, diaPersona: lanzar(dp) || [], horas: lanzar(hs) || [], muertos: lanzar(tm) || [], calidad: lanzar(ca) || [], roles: ro, reporte: rp?.error ? [] : (rp?.data || []), sinTablaReporte: !!rp?.error };
+  return { fecha, diaPersona: lanzar(dp) || [], horas: lanzar(hs) || [], muertos: lanzar(tm) || [], calidad: lanzar(ca) || [], roles: ro, reporte: rp?.error ? [] : (rp?.data || []), problemaReporte: problemaTabla(rp?.error), registros: rg?.error ? [] : (rg?.data || []), problemaRegistro: problemaTabla(rg?.error) };
+}
+
+/** «Registrar rendimiento»: cantidad + tiempo (minutos, o de una hora a otra) de una persona en un tipo. */
+export async function agregarRendimiento({ fecha, persona, tipo, cantidad, minutos, desde, hasta, orden }) {
+  const fila = { fecha, persona_id: Number(persona.id), nombre: persona.nombre, tipo, cantidad: Number(cantidad), minutos: Math.round(Number(minutos)), desde: desde || null, hasta: hasta || null, orden: String(orden || '').trim().slice(0, 40) || null };
+  if (!TIPOS.some(t => t[0] === tipo)) throw new Error('Elige qué hizo: empaque, encapuche o UPC.');
+  if (!(fila.cantidad > 0)) throw new Error('Escribe una cantidad mayor que cero.');
+  if (!(fila.minutos > 0 && fila.minutos <= 1440)) throw new Error('El tiempo debe estar entre 1 minuto y 24 horas.');
+  return lanzar(await bon.from('emp_registro').insert([fila]).select('*'))?.[0];
+}
+export async function borrarRendimiento(id) { lanzar(await bon.from('emp_registro').delete().eq('id', id)); }
+/** Minutos entre dos horas «hh:mm» (si la salida es menor, se entiende que pasó la medianoche). */
+export function minutosEntre(desde, hasta) {
+  const a = /^(\d{1,2}):(\d{2})$/.exec(desde || ''), b = /^(\d{1,2}):(\d{2})$/.exec(hasta || '');
+  if (!a || !b) return 0;
+  let m = (Number(b[1]) * 60 + Number(b[2])) - (Number(a[1]) * 60 + Number(a[2]));
+  if (m < 0) m += 1440;
+  return m;
 }
 
 export async function agregarRegistroHora({ fecha, persona, hora, tipo, orden, cantidad, usuario }) {
@@ -114,26 +141,45 @@ export function resumenDia(D, personas, metas, cfg, hoy = hoyISO()) {
   D.diaPersona.forEach(r => { if (r.hora_inicio || r.hora_fin) ids.add(Number(r.persona_id)); });
   const rep = new Map((D.reporte || []).map(r => [Number(r.persona_id), r]));   // Excel de empaque: fules y minutos trabajados ya medidos por el sistema
   rep.forEach((_, id) => ids.add(id));
+  // «Registrar rendimiento»: cantidad y minutos propios de cada tipo (se suman los del día)
+  const reg = new Map();
+  for (const r of D.registros || []) { const id = Number(r.persona_id); ids.add(id); const m = reg.get(id) || {}; const t = m[r.tipo] || { cant: 0, min: 0, n: 0 }; t.cant += Number(r.cantidad || 0); t.min += Number(r.minutos || 0); t.n++; m[r.tipo] = t; reg.set(id, m); }
   const dpMap = new Map(D.diaPersona.map(r => [Number(r.persona_id), r]));
   const descansos = cfg?.descansosActivosActual === false ? [] : (cfg?.descansosActual || cfg?.descansos || []);
   const filas = [];
   for (const id of ids) {
-    const p = porId.get(id) || { id, nombre: rep.get(id)?.nombre || D.horas.find(r => Number(r.persona_id) === id)?.nombre || D.muertos.find(r => Number(r.persona_id) === id)?.nombre || `Persona ${id}` };
+    const p = porId.get(id) || { id, nombre: rep.get(id)?.nombre || (D.registros || []).find(r => Number(r.persona_id) === id)?.nombre || D.horas.find(r => Number(r.persona_id) === id)?.nombre || D.muertos.find(r => Number(r.persona_id) === id)?.nombre || `Persona ${id}` };
     const dp = dpMap.get(id) || {};
     const rol = dp.rol || D.roles.get(id) || null;
     const ini = dp.hora_inicio || cfg?.horaInicioDefault || '06:00';
     const fin = dp.hora_fin || (D.fecha === hoy ? hhmm() : (cfg?.horaFinDefault || '16:00'));
     const bruto = minutosEntreBloque(ini, fin), alm = minutosDescansoAplicable(ini, fin, descansos);
     const muerto = D.muertos.filter(r => Number(r.persona_id) === id).reduce((a, r) => a + Number(r.minutos || 0), 0);
-    const x = rep.get(id);
-    const minutos = x && Number(x.minutos) > 0 ? Number(x.minutos) : Math.max(0, bruto - alm - muerto), horas = Math.round(minutos / 60 * 100) / 100;
-    const cant = { empaque: 0, encapuche: 0, upc: 0 };
+    const x = rep.get(id), rg = reg.get(id) || {};
+    const conHorario = !!(dp.hora_inicio || dp.hora_fin) || D.horas.some(r => Number(r.persona_id) === id);
+    // tiempo y cantidad propios de cada tipo: lo del Excel (empaque) y lo de «Registrar rendimiento» se suman; ganan sobre el registro por hora de ese tipo
+    const propio = {};
+    for (const [t] of TIPOS) {
+      const e = { cant: 0, min: 0, fuentes: [] };
+      if (t === 'empaque' && x) { e.cant += Number(x.fules || 0); e.min += Number(x.minutos || 0); e.fuentes.push('excel'); }
+      if (rg[t]) { e.cant += rg[t].cant; e.min += rg[t].min; e.fuentes.push('manual'); }
+      if (e.fuentes.length) propio[t] = e;
+    }
+    const minPropios = Object.values(propio).reduce((a, e) => a + e.min, 0);
+    const minutosGen = Math.max(0, bruto - alm - muerto);
+    const minutos = !conHorario && minPropios > 0 ? minPropios : (x && Number(x.minutos) > 0 && !Object.keys(propio).some(t => t !== 'empaque') && !conHorario ? Number(x.minutos) : minutosGen);
+    const horas = Math.round(minutos / 60 * 100) / 100;
+    const cant = { empaque: 0, encapuche: 0, upc: 0 }, horasTipo = {}, fuente = {};
     D.horas.filter(r => Number(r.persona_id) === id).forEach(r => { cant[r.tipo] = (cant[r.tipo] || 0) + Number(r.cantidad || 0); });
-    if (x) cant.empaque = Number(x.fules || 0);              // con Excel, el empaque del día es el del Excel (no se suma lo escrito a mano)
     const rend = {}, pct = {};
-    for (const [t] of TIPOS) { rend[t] = horas > 0 ? cant[t] / horas : 0; pct[t] = cant[t] > 0 && metas[META_DE[t]] > 0 ? rend[t] / metas[META_DE[t]] : null; }
+    for (const [t] of TIPOS) {
+      if (propio[t]) { cant[t] = propio[t].cant; horasTipo[t] = propio[t].min / 60; fuente[t] = propio[t].fuentes; }
+      else { horasTipo[t] = horas; fuente[t] = cant[t] > 0 ? ['hora'] : []; }
+      rend[t] = horasTipo[t] > 0 ? cant[t] / horasTipo[t] : 0;
+      pct[t] = cant[t] > 0 && metas[META_DE[t]] > 0 ? rend[t] / metas[META_DE[t]] : null;
+    }
     const cal = D.calidad.filter(r => Number(r.persona_id) === id);
-    filas.push({ id, nombre: p.nombre, codigo: p.codigo_empleado || null, rol, inicio: ini, fin, horas, minutosMuertos: muerto, minutosAlmuerzo: alm, cant, rend, pct, calidad: cal.length ? cal.reduce((a, r) => a + Number(r.puntaje), 0) / cal.length : null, editadoRol: !!dp.rol, excel: x ? { fules: Number(x.fules || 0), minutos: Number(x.minutos || 0) } : null });
+    filas.push({ id, nombre: p.nombre, codigo: p.codigo_empleado || null, rol, inicio: ini, fin, horas, minutosMuertos: muerto, minutosAlmuerzo: alm, cant, rend, pct, calidad: cal.length ? cal.reduce((a, r) => a + Number(r.puntaje), 0) / cal.length : null, editadoRol: !!dp.rol, excel: x ? { fules: Number(x.fules || 0), minutos: Number(x.minutos || 0) } : null, horasTipo, fuente, manual: Object.keys(rg).length > 0 });
   }
   filas.sort((a, b) => (Math.max(...Object.values(b.pct).map(v => v || 0))) - (Math.max(...Object.values(a.pct).map(v => v || 0))) || a.nombre.localeCompare(b.nombre));
   return filas;

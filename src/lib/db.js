@@ -238,24 +238,32 @@ export async function getHorasTotalesPorPersona() {
   return resultado;
 }
 
-/** Sube (o actualiza) muchas personas de una vez desde el Excel de Activos Boncheo. */
+/**
+ * Excel de Activos Boncheo (o cualquier otro listado). v1.53.4: de quien YA existe solo se toma su código de boncheo (la mesa):
+ * no se le cambia nombre, rol ni si está activa/inactiva. Si la fila no trae código, a esa persona no se le toca nada.
+ * Quien no existe se crea (activa) con lo que trae la fila, para que todo lo cargado se vea.
+ */
 export async function insertarPersonasDesdeExcel(personas) {
-  if (!personas || personas.length === 0) return { insertados: 0 };
-  // Una persona INACTIVA no se reactiva al subir un listado: solo se puede activar a mano. Se conserva su estado.
-  const inactivas = new Set();
+  if (!personas || personas.length === 0) return { insertados: 0, nuevas: 0, codigos: 0, iguales: 0 };
+  const existentes = new Map();
   for (let i = 0; i < personas.length; i += 150) {
-    const { data, error } = await supabase.from('personas').select('id, activo').in('id', personas.slice(i, i + 150).map(p => p.id));
+    const { data, error } = await supabase.from('personas').select('id, mesa').in('id', personas.slice(i, i + 150).map(p => p.id));
     if (error) throw error;
-    for (const x of data || []) if (x.activo === false) inactivas.add(x.id);
+    for (const x of data || []) existentes.set(Number(x.id), x);
   }
-  personas = personas.map(p => (inactivas.has(p.id) ? { ...p, activo: false } : p));
-  let r = await supabase.from('personas').upsert(personas, { onConflict: 'id', count: 'exact' });
-  if (r.error && /mesa/i.test(r.error.message || '')) {
-    const sinMesa = personas.map(({ mesa, ...resto }) => resto); // aún no existe la columna "mesa"
-    r = await supabase.from('personas').upsert(sinMesa, { onConflict: 'id', count: 'exact' });
+  const nuevas = personas.filter(p => !existentes.has(Number(p.id)));
+  const conCodigo = personas.filter(p => existentes.has(Number(p.id)) && p.mesa != null && Number(existentes.get(Number(p.id)).mesa) !== Number(p.mesa));
+  for (let i = 0; i < conCodigo.length; i += 10) {
+    const res = await Promise.all(conCodigo.slice(i, i + 10).map(p => supabase.from('personas').update({ mesa: p.mesa }).eq('id', p.id)));
+    const fallo = res.find(r => r.error);
+    if (fallo) { if (/mesa/i.test(fallo.error.message || '')) break; throw fallo.error; }   // aún sin columna «mesa»: no hay código que guardar
   }
-  if (r.error) throw r.error;
-  return { insertados: r.count ?? personas.length };
+  if (nuevas.length) {
+    let r = await supabase.from('personas').upsert(nuevas.map(p => ({ ...p, activo: true })), { onConflict: 'id', ignoreDuplicates: true });
+    if (r.error && /mesa/i.test(r.error.message || '')) r = await supabase.from('personas').upsert(nuevas.map(({ mesa, ...resto }) => ({ ...resto, activo: true })), { onConflict: 'id', ignoreDuplicates: true });
+    if (r.error) throw r.error;
+  }
+  return { insertados: nuevas.length + conCodigo.length, nuevas: nuevas.length, codigos: conCodigo.length, iguales: personas.length - nuevas.length - conCodigo.length };
 }
 
 /**
@@ -272,18 +280,84 @@ export async function unirPersonas(origenId, destinoId) {
 }
 
 /**
- * Agrega al catálogo personas ACTIVAS de la nómina que no estaban (id = ID de nómina = Emp.Cod). Si alguna ya existe no se toca (ignoreDuplicates).
+ * Agrega al catálogo personas ACTIVAS de la nómina que no estaban (id = ID de nómina = Emp.Cod).
+ * v1.53.3: antes, si ya había una fila con ese id (p. ej. una ficha antigua oculta porque su Emp.Cod no coincidía con su id) se saltaba
+ * sin avisar y la persona nunca aparecía. Ahora: la que no existe se crea; la que existe pero estaba oculta se repara (Emp.Cod = id y
+ * el nombre de la nómina); la que ya existe y se ve no se toca. Nada falla en silencio: lo que no se pudo guardar vuelve con su motivo.
+ * No se reactiva a nadie: una inactiva sigue inactiva (activar es siempre a mano).
  */
 export async function agregarPersonasNomina(lista) {
-  const filas = (lista || []).map(f => ({ id: Number(f.id), nombre: String(f.nombre || '').replace(/\{\}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120), codigo_empleado: String(f.id), rol: null, activo: true }))
+  const limpiar = n => String(n || '').replace(/\{\}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const filas = [...new Map((lista || []).map(f => [Number(f.id), { id: Number(f.id), nombre: limpiar(f.nombre), activo: f.activo !== false }])).values()]
     .filter(f => Number.isInteger(f.id) && f.id > 0 && f.nombre);
-  let agregadas = 0;
-  for (let i = 0; i < filas.length; i += 500) {
-    const { data, error } = await supabase.from('personas').upsert(filas.slice(i, i + 500), { onConflict: 'id', ignoreDuplicates: true }).select('id');
+  const existentes = new Map();
+  for (let i = 0; i < filas.length; i += 150) {
+    const { data, error } = await supabase.from('personas').select('id, nombre, codigo_empleado, activo').in('id', filas.slice(i, i + 150).map(f => f.id));
     if (error) throw error;
-    agregadas += data?.length ?? 0;
+    for (const r of data || []) existentes.set(Number(r.id), r);
   }
-  return { agregadas };
+  const nuevas = filas.filter(f => !existentes.has(f.id));
+  const ocultas = filas.filter(f => { const r = existentes.get(f.id); return r && String(r.codigo_empleado ?? '') !== String(f.id); });
+  let agregadas = 0, reparadas = 0; const fallidas = [];
+  // Las del histórico (RETIRADO) entran INACTIVAS y marcadas «no eliminar»: vienen del libro y deben seguir viéndose.
+  const hoy = new Date().toISOString().slice(0, 10);
+  let conRetencion = true;
+  const fila = f => ({ id: f.id, nombre: f.nombre, codigo_empleado: String(f.id), rol: null, activo: f.activo, ...(!f.activo && conRetencion ? { inactivo_desde: hoy, no_eliminar: true } : {}) });
+  const insertar = async lote => {
+    let { data, error } = await supabase.from('personas').upsert(lote.map(fila), { onConflict: 'id', ignoreDuplicates: true }).select('id');
+    if (error && conRetencion && /inactivo_desde|no_eliminar/i.test(error.message || '')) {   // aún no se corrió el SQL de inactivas
+      conRetencion = false;
+      ({ data, error } = await supabase.from('personas').upsert(lote.map(fila), { onConflict: 'id', ignoreDuplicates: true }).select('id'));
+    }
+    if (error) throw error;
+    return data?.length ?? 0;
+  };
+  for (let i = 0; i < nuevas.length; i += 500) {
+    const lote = nuevas.slice(i, i + 500);
+    try { agregadas += await insertar(lote); }
+    catch (e) {                                                              // un dato raro no tumba a todas: se prueba una por una
+      for (const f of lote) { try { agregadas += await insertar([f]); } catch (e2) { fallidas.push({ ...f, motivo: e2.message || e.message }); } }
+    }
+  }
+  for (const f of ocultas) {
+    const { error } = await supabase.from('personas').update({ codigo_empleado: String(f.id), nombre: f.nombre }).eq('id', f.id);
+    if (error) fallidas.push({ ...f, motivo: error.message }); else reparadas++;
+  }
+  const inactivas = filas.filter(f => f.activo && existentes.get(f.id)?.activo === false).map(f => f.id);
+  return { agregadas, agregadasActivas: nuevas.filter(f => f.activo).length, reparadas, fallidas, inactivas, yaEstaban: filas.length - nuevas.length - ocultas.length };
+}
+
+/** v1.53.3: pone a cada persona el nombre que trae la nómina (mismo ID/Emp.Cod). No toca estado, rol ni mesa. */
+export async function renombrarPersonas(lista) {
+  let hechas = 0; const fallidas = [];
+  for (const f of lista || []) {
+    const nombre = String(f.nombre || '').replace(/\{\}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!nombre) continue;
+    const { error } = await supabase.from('personas').update({ nombre }).eq('id', Number(f.id));
+    if (error) fallidas.push({ ...f, motivo: error.message }); else hechas++;
+  }
+  return { hechas, fallidas };
+}
+
+/**
+ * v1.53.3: recupera una ficha antigua que estaba oculta (su Emp.Cod no coincide con su id). Si su Emp.Cod es un número y no existe
+ * nadie con ese id, se crea la persona con ese Emp.Cod como id (así queda como todas las demás); si no, se arregla la propia ficha.
+ */
+export async function recuperarFichaOculta(p) {
+  const cod = Number(p.codigo_empleado);
+  if (Number.isInteger(cod) && cod > 0 && cod !== Number(p.id)) {
+    const { data, error } = await supabase.from('personas').select('id').eq('id', cod).maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      const { error: e2 } = await supabase.from('personas').insert({ id: cod, nombre: p.nombre, codigo_empleado: String(cod), rol: p.rol ?? null, activo: p.activo !== false, ...(p.mesa != null ? { mesa: p.mesa } : {}) });
+      if (e2) throw e2;
+      return { creada: cod };
+    }
+    return { yaExiste: cod };
+  }
+  const { error } = await supabase.from('personas').update({ codigo_empleado: String(p.id) }).eq('id', p.id);
+  if (error) throw error;
+  return { reparada: p.id };
 }
 
 /**
@@ -832,10 +906,15 @@ export async function eliminarPersonaDeActual(colaboradorId) {
   } = await supabase.from('rendimiento_actual').delete().eq('colaborador_id', colaboradorId);
   if (error) throw error;
 }
+
+/** Personas en sus días de FORMACIÓN: no cuentan en el Ranking ni en las alertas de bajo rendimiento (módulo Formación). Si la tabla no existe, no se quita a nadie. */
+async function sinFormacion(filas, fecha) {
+  try { const { quitarEnFormacion } = await import('./formacion'); return await quitarEnFormacion(filas, { fecha }); } catch { return filas; }
+}
 export async function getRankingDia(fecha) {
-  const filas = await getHistorico({
+  const filas = await sinFormacion(await getHistorico({
     fecha
-  });
+  }), fecha);
   const lista = filas.map(r => ({
     colaborador_id: r.colaborador_id,
     colaborador: r.colaborador,
@@ -881,7 +960,7 @@ export async function getRankingRango(fechaInicio, fechaFin) {
     error
   } = await supabase.from('rendimiento_historico').select(SELECT_HISTORICO).gte('fecha', fechaInicio).lte('fecha', fechaFin);
   if (error) throw error;
-  const filas = (data || []).map(aplanar).map(conRendimientoReal);
+  const filas = await sinFormacion((data || []).map(aplanar).map(conRendimientoReal), r => r.fecha);
   const mapa = new Map();
   for (const r of filas) {
     if (!r.tiempo_trabajado_min) continue;
@@ -919,7 +998,7 @@ export async function getRankingHoraAHora(fecha) {
   const cfg = await getConfig();
   const descansos = cfg.descansosActivosActual ? cfg.descansosActual : [];
   const descansosPorFecha = await getDescansosDiariosRango([fecha], 'actual');
-  const agregado = agregarTurnoActualPorPersona(filas, descansos, descansosPorFecha);
+  const agregado = await sinFormacion(agregarTurnoActualPorPersona(filas, descansos, descansosPorFecha), fecha || filas[0]?.fecha || new Date().toISOString().slice(0, 10));
   const lista = agregado.map(a => ({
     colaborador_id: a.colaborador_id,
     colaborador: a.colaborador,
@@ -954,7 +1033,7 @@ export async function getAlertasBajoRendimiento({
     ascending: true
   });
   if (error) throw error;
-  const filas = (data || []).map(aplanar).map(conRendimientoReal).filter(r => r.tiempo_trabajado_min);
+  const filas = await sinFormacion((data || []).map(aplanar).map(conRendimientoReal).filter(r => r.tiempo_trabajado_min), r => r.fecha);
   const metaCfg = await getConfig();
   const porPersona = new Map();
   for (const r of filas) {

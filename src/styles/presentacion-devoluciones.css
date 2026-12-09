@@ -16,4 +16,4 @@
 .pres-dev-pie{ margin:0; text-align:center; font-size:16px; color:#5E6F65; } .pres-dev-pie b{ color:#1A2A20; font-size:19px; }
 @keyframes pres-dev-entra{ from{ opacity:0; transform:translateX(-16px); } to{ opacity:1; transform:none; } } @keyframes pres-dev-crece{ from{ width:0 !important; } }
 html[data-tema="oscuro"] .pres-dev-col{ background:#16221C !important; } html[data-tema="oscuro"] .pres-dev-codigo, html[data-tema="oscuro"] .pres-dev-nombre b, html[data-tema="oscuro"] .pres-dev-pie b{ color:#F1F4F2; } html[data-tema="oscuro"] .pres-dev-barra{ background:#2A1E1D; } html[data-tema="oscuro"] .pres-dev-fila{ border-color:#243229; }
-@media (prefers-reduced-motion:reduce){ .pres-dev-fila, .pres-dev-barra i{ animation:none; } }
+/* (en Presentar se anima siempre: es para el televisor) */

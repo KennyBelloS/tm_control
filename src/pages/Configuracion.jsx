@@ -372,7 +372,7 @@ export default function Configuracion() {
           <div className="panel-header">
             <div>
               <h2><i className="fa-solid fa-chart-line" style={{ color: 'var(--primary)', marginRight: 8 }}></i>Curva de aprendizaje — rendimiento mínimo por día</h2>
-              <p>Dos tablas: <b>bonchador</b> (Boncheo) y <b>clasificador</b> (Clasificación). Por cada día de experiencia (del 3 al 10), el % mínimo de calidad y los tallos mínimos esperados, que son fijos; el % de rendimiento se calcula solo frente a la meta por hora de cada proceso. Todo se puede cambiar y aplica para todos.</p>
+              <p>Dos tablas: <b>bonchador</b> (Boncheo) y <b>clasificador</b> (Clasificación). Por cada día de experiencia (del 3 al 10), el % mínimo de calidad, el % mínimo de rendimiento y el rendimiento mínimo esperado en tallos por hora. El % y los tallos van amarrados a la meta de cada proceso: cambia uno y el otro se recalcula. Todo aplica para todos.</p>
             </div>
           </div>
           <ParametrosCurva metaGeneral={cfg.metaHora} />

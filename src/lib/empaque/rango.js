@@ -16,22 +16,22 @@ async function todo(tabla, desde, hasta, orden = 'fecha', opcional = false) {
   return out;
 }
 export async function cargarRango(desde, hasta) {
-  const [horas, muertos, diaPersona, calidad, roles, metas, reporte] = await Promise.all([todo('emp_hora', desde, hasta), todo('emp_tiempo_muerto', desde, hasta), todo('emp_dia_persona', desde, hasta), todo('emp_calidad', desde, hasta), leerRolesPersonas(), leerMetas(), todo('emp_reporte', desde, hasta, 'fecha', true)]);
-  return { desde, hasta, horas, muertos, diaPersona, calidad, roles, metas, reporte };
+  const [horas, muertos, diaPersona, calidad, roles, metas, reporte, registros] = await Promise.all([todo('emp_hora', desde, hasta), todo('emp_tiempo_muerto', desde, hasta), todo('emp_dia_persona', desde, hasta), todo('emp_calidad', desde, hasta), leerRolesPersonas(), leerMetas(), todo('emp_reporte', desde, hasta, 'fecha', true), todo('emp_registro', desde, hasta, 'fecha', true)]);
+  return { desde, hasta, horas, muertos, diaPersona, calidad, roles, metas, reporte, registros };
 }
 /** Cuenta por persona en todo el rango: { id → { rol, dias, tipos:{t:{cant,horas,rend,pct}}, calidad:{labor:{pct,n}}, muertos } }. */
 export function resumenRango(R, personas, cfg) {
-  const fechas = [...new Set([...R.horas, ...R.muertos, ...R.diaPersona, ...(R.reporte || [])].map(r => String(r.fecha).slice(0, 10)))].sort();
+  const fechas = [...new Set([...R.horas, ...R.muertos, ...R.diaPersona, ...(R.reporte || []), ...(R.registros || [])].map(r => String(r.fecha).slice(0, 10)))].sort();
   const acc = new Map();
   for (const f of fechas) {
-    const D = { fecha: f, roles: R.roles, diaPersona: R.diaPersona.filter(r => String(r.fecha).slice(0, 10) === f), horas: R.horas.filter(r => String(r.fecha).slice(0, 10) === f), muertos: R.muertos.filter(r => String(r.fecha).slice(0, 10) === f), reporte: (R.reporte || []).filter(r => String(r.fecha).slice(0, 10) === f), calidad: [] };
+    const D = { fecha: f, roles: R.roles, diaPersona: R.diaPersona.filter(r => String(r.fecha).slice(0, 10) === f), horas: R.horas.filter(r => String(r.fecha).slice(0, 10) === f), muertos: R.muertos.filter(r => String(r.fecha).slice(0, 10) === f), reporte: (R.reporte || []).filter(r => String(r.fecha).slice(0, 10) === f), registros: (R.registros || []).filter(r => String(r.fecha).slice(0, 10) === f), calidad: [] };
     for (const x of resumenDia(D, personas, R.metas, cfg, hoyISO())) {
       const a = acc.get(x.id) || { id: x.id, nombre: x.nombre, roles: {}, dias: 0, muertos: 0, tipos: Object.fromEntries(TIPOS.map(([t]) => [t, { cant: 0, horas: 0, dias: 0 }])), porDia: [] };
       if (x.rol) a.roles[x.rol] = (a.roles[x.rol] || 0) + 1;
       const trabajo = TIPOS.some(([t]) => x.cant[t] > 0);
       if (trabajo) a.dias++;
       a.muertos += x.minutosMuertos;
-      for (const [t] of TIPOS) if (x.cant[t] > 0) { a.tipos[t].cant += x.cant[t]; a.tipos[t].horas += x.horas; a.tipos[t].dias++; }
+      for (const [t] of TIPOS) if (x.cant[t] > 0) { a.tipos[t].cant += x.cant[t]; a.tipos[t].horas += (x.horasTipo?.[t] ?? x.horas); a.tipos[t].dias++; }
       a.porDia.push({ fecha: f, cant: x.cant, horas: x.horas });
       acc.set(x.id, a);
     }

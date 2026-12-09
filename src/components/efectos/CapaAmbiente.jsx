@@ -11,7 +11,7 @@ const PETALOS = ['#F6C9D0', '#FFFFFF', '#F9E3A8', '#C8E6C9', '#F4B6C2'];
  * un brillo que sigue al mouse y las celebraciones de confeti. Va DETRÁS del contenido y no recibe clics.
  * Se pausa con la pestaña oculta y baja sola la cantidad de partículas si el equipo va justo.
  */
-export default function CapaAmbiente() {
+export default function CapaAmbiente({ ligero = false }) {   // ligero: en temporada (modo rendimiento) solo las partículas de la festividad, menos cantidad
   const { ajustes, fiesta } = useEfectos();
   const cv = useRef(null), aura = useRef(null);
   const nivel = ajustes.efectos;
@@ -38,7 +38,7 @@ export default function CapaAmbiente() {
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const objetivo = () => Math.round(clamp((W * H) / (alto ? 62000 : 130000), alto ? 10 : 6, alto ? 26 : 11)) * (W < 700 ? 0.6 : 1);
+    const objetivo = () => Math.round(clamp((W * H) / (alto ? 62000 : 130000), alto ? 10 : 6, alto ? 26 : 11)) * (W < 700 ? 0.6 : 1) * (ligero ? 0.55 : 1);
     const nueva = inicial => {
       const z = rand(0.45, 1.25);
       return {
@@ -121,7 +121,7 @@ export default function CapaAmbiente() {
       window.removeEventListener('resize', medir); window.removeEventListener('pointermove', alMover); document.removeEventListener('pointerleave', alSalir);
       window.removeEventListener('tm-celebrar', alCelebrar); window.removeEventListener('tm-rafaga', alRafaga); document.removeEventListener('visibilitychange', alVisible);
     };
-  }, [nivel, fiesta?.id]);
+  }, [nivel, fiesta?.id, ligero]);
 
   // brillo que sigue al cursor (solo con mouse y en el nivel "alto")
   useEffect(() => {
@@ -140,9 +140,9 @@ export default function CapaAmbiente() {
   if (nivel === 'apagado') return null;
   return (
     <>
-      <div className="aurora" aria-hidden="true"><i></i></div>
+      {!ligero && <div className="aurora" aria-hidden="true"><i></i></div>}
       <canvas ref={cv} className="ambiente-canvas" aria-hidden="true" />
-      {nivel === 'alto' && <div ref={aura} className="aura-cursor" aria-hidden="true" />}
+      {nivel === 'alto' && !ligero && <div ref={aura} className="aura-cursor" aria-hidden="true" />}
     </>
   );
 }

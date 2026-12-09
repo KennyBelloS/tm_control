@@ -40,6 +40,6 @@
   /* elementos flotantes que estorbaban la barra inferior */
   .volver-arriba, .indice-secciones{ bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important; }
 }
-@media (min-width:1024px), (min-width:641px) and (pointer:fine){ .mv-barra, .mv-fondo, .mv-hoja{ display:none !important; } }
+@media (min-width:1024px), (min-width:641px) and (pointer:fine), (min-width:641px) and (pointer:none){ .mv-barra, .mv-fondo, .mv-hoja{ display:none !important; } }
 @media (prefers-reduced-motion:reduce){ .mv-marca, .mv-ic, .mv-hoja, .mv-fondo, .mv-mosaico{ transition:none !important; } }
 html[data-tema="oscuro"] .mv-hoja{ background:#121B16; }

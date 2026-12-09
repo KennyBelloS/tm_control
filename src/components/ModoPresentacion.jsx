@@ -444,13 +444,20 @@ function AjusteVertical({ children, reinicio, crecer = false }) {
 }
 
 export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaHoy, cumplimiento, onCerrar, horaTurno}) {
+  useEffect(() => {                                                 // v1.55.0: en Presentar (televisor) se anima todo aunque el equipo esté en modo ligero
+    const h = document.documentElement; h.dataset.presentando = '1';
+    const efectosAntes = h.dataset.efectos; let elegido = null; try { elegido = JSON.parse(localStorage.getItem('tm_efectos'))?.efectos; } catch { /* nada */ }
+    if (h.dataset.efectos === 'apagado' && elegido !== 'apagado') h.dataset.efectos = 'alto';
+    return () => { delete h.dataset.presentando; if (efectosAntes != null) h.dataset.efectos = efectosAntes; };
+  }, []);
   const [estilo, setEstilo] = useState('clasico');
   const { ajustes, fiesta } = useEfectos();
-  const quieto = ajustes.efectos === 'apagado';
+  // v1.55.1: en el televisor el «apagado» venía solo por defecto (equipo sin mouse); en Presentar solo se apaga si alguien lo eligió a propósito.
+  const quieto = ajustes.efectos === 'apagado' && (() => { try { return JSON.parse(localStorage.getItem('tm_efectos'))?.efectos === 'apagado'; } catch { return false; } })();
   // Decoración festiva de Presentar: se puede apagar con el botón o con la tecla F (se recuerda)
   const [festivo, setFestivo] = useState(() => { try { return localStorage.getItem('tm_pres_festivo') !== '0'; } catch { return true; } });
   const alternarFestivo = () => setFestivo(f => { const n = !f; try { localStorage.setItem('tm_pres_festivo', n ? '1' : '0'); } catch { /* sin almacenamiento */ } return n; });
-  const [intro, setIntro] = useState(() => !!fiesta && !quieto && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const [intro, setIntro] = useState(() => !!fiesta && !quieto);
   const [hito, setHito] = useState(null);
   const [guiaTeclas, setGuiaTeclas] = useState(true);
   useEffect(() => { const t = setTimeout(() => setGuiaTeclas(false), 7600); return () => clearTimeout(t); }, []);

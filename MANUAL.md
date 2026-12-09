@@ -23,7 +23,7 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 | Módulo | Qué hace | Quién lo ve |
 |---|---|---|
 | **Dashboard** | Resumen del Turno Actual en vivo, avance contra la meta, último Histórico, clasificación y formadoras, tendencia. Botón *Presentar* | Todos |
-| **Personas** | Catálogo de colaboradores: Emp.Cod, mesa (código) y nombre. Carga desde el Excel o el PDF de Activos | Todos ven · editan solo Administrador, Ingeniero y Digitador |
+| **Personas** | Catálogo de colaboradores: Emp.Cod, mesa (código) y nombre. Carga desde el libro de nómina, el Excel o el PDF de Activos, con cuadre automático | Todos ven · editan solo Administrador, Ingeniero y Digitador |
 | **Rendimientos** | Sube el *Reporte Consolidado Boncheo* y consulta el Turno Actual (hora a hora) y el Histórico | Todos ven · suben los que editan |
 | **Empaque** | Rendimiento de empaque (Excel PackingReport o por hora), encapuche y UPC, tiempos muertos, calidad (Excel) y metas | Administrador, Ingeniero, Supervisora de empaque y Formador de empaque |
 | **Reportes** | Filtra, mira la vista previa de la foto y descarga en PNG, JPG, PDF o Excel | Todos |
@@ -33,14 +33,14 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 | **Devoluciones** | Calidad: resumen, Top 5, causas, tendencia, por colaborador y por formadora | Todos |
 | **TIC** | Tablero Integrado del Colaborador: productividad, calidad y presentismo de una persona | Todos |
 | **Tableros** | Tableros externos integrados dentro de la app (con nota de la clave) | Todos |
-| **Indirectos** | Personal indirecto: supervisión, calidad, logística, mantenimiento | Administrador, Ingeniero, Profesional, Digitador |
+| **Indirectos** | Aseguramiento del personal indirecto: auditorías Cumple / No Cumple, conformidad, incumplimientos frecuentes y qué hacer | Administrador, Ingeniero, Profesional, Digitador (suben el Excel: Administrador, Ingeniero y Digitador) |
 | **Gerencia** | Vista ejecutiva con herramientas conectadas (ej. Costo por Tallo), protegida con clave | Administrador, Ingeniero, Profesional, Digitador |
 | **Bonificaciones** | Bonificación de temporada (San Valentín, Día de la Madre…): datos del día, liquidación por persona, parámetros y cortes de pago. Solo existe con una temporada activa | Administrador e Ingeniero |
+| **Formación** | Personas en sus días de formación (10 por defecto) por formadora, línea y persona: día a día contra lo esperado, quién va en riesgo, quién ya llegó al estándar y qué decidir; incluye la Curva de aprendizaje. Solo existe con una temporada activa | Administrador, Ingeniero, Profesional, Supervisor y Formador (asignar y cerrar: quien puede editar) |
 | **Configuración** | Metas, jornada, fin de semana del Ranking, descuentos de tiempo y la **temporada de bonificaciones** | Administrador y Digitador |
 | **Usuarios** | Crea cuentas y asigna roles | Administrador y Digitador |
-| **Auditoría** | Espacio de la base de datos, copias de seguridad, vaciar y depuración semestral | Solo Administrador |
+| **Auditoría** | Espacio de las dos bases (principal y Bonificaciones) y cuándo se llenarían, copias de seguridad, vaciar y depuración semestral | Solo Administrador |
 | **Seguridad** | Índice de seguridad, cuentas con su último acceso, mapa de permisos y actividad reciente | Solo Administrador |
-| **Resúmenes** | Resumen ejecutivo de todo (finca y equipos), con forma de correo, para descargar en imagen o PDF | Administrador, Ingeniero y Supervisor |
 | **Cómo se usa** | Recorrido animado, manual interactivo con lecciones y simuladores, y las novedades de cada versión | Todos |
 
 ## Primeros pasos
@@ -66,16 +66,23 @@ Es la pantalla de inicio: el saludo del día y, debajo, **Turno Actual (en vivo)
 
 ### Modo Presentar
 
-Pensado para mostrar en una pantalla o televisor: diapositivas a pantalla completa con el **Top 3 de hoy**, el **Rendimiento hora a hora de todo el equipo**, la **Clasificación por línea** y el **Resumen por formadora**; las devoluciones aparecen cuando ya están cargadas para ese día. En temporada, trae decoración festiva. Controles: `←` y `→` cambian de diapositiva, la **barra espaciadora** pausa o reanuda, `+` y `-` cambian el tamaño, `F` apaga o enciende la decoración festiva y el botón **Salir** (arriba a la derecha) cierra la presentación.
+Pensado para mostrar en una pantalla o televisor (en el televisor todo se mueve aunque el equipo esté en modo ligero: la lista de personas, las barras y la decoración festiva): diapositivas a pantalla completa con el **Top 3 de hoy**, el **Rendimiento hora a hora de todo el equipo**, la **Clasificación por línea** y el **Resumen por formadora**; las devoluciones aparecen cuando ya están cargadas para ese día. En temporada, trae decoración festiva. Controles: `←` y `→` cambian de diapositiva, la **barra espaciadora** pausa o reanuda, `+` y `-` cambian el tamaño, `F` apaga o enciende la decoración festiva y el botón **Salir** (arriba a la derecha) cierra la presentación.
 
 ### Personas
 
-El catálogo que une todo: el **Emp.Cod** une a la persona con el boncheo y la **mesa** es su código corto.
+El catálogo que une todo: el **Emp.Cod** (el ID de nómina) une a la persona con el boncheo y la **mesa** es su código corto.
 
-1. Para cargar muchas personas, usa **Cargar Activos (Excel o PDF)**. Con el **PDF** del reporte (columnas Mesa, Nombre, Emp.Cod, Rol) solo se guarda la **mesa** de quien ya existe y quien falta se crea; las filas incompletas se ignoran sin avisar. Con el Excel se actualiza todo. **El listado que subes se toma como el de las personas activas**: quien no aparece pasa a **inactiva** y quien reaparece vuelve a **activa**. Antes de aplicar, la app te muestra quiénes son (y avisa si un código ahora trae otro nombre, o si se inactivaría más del 40 % de las activas). Con el PDF no se inactiva a las personas sin código, porque el PDF no las trae. Puedes elegir **a la vez** el reporte y el libro de nómina «ACTIVOS TM» (.xlsm): quien figura RETIRADO en la nómina también pasa a inactivo.
-   Las inactivas se **guardan 7 meses** (la columna Estado dice cuánto falta). Al cumplirse, la app **no borra sola**: avisa y pide confirmar la eliminación; con el escudo de cada fila, o con «Cancelar: conservar todas», se conservan para siempre. Las que ya tienen registros en el Histórico no se pueden eliminar sin borrar ese historial, y se conservan.
-2. Para agregar o corregir una, llena **Emp.Cod**, **Mesa (código)** y **Nombre completo** y pulsa **Guardar**.
-3. Mantén este catálogo al día: si una persona no está aquí, no aparece bien en los demás módulos.
+1. **Buscar:** escribe el nombre en cualquier orden y sin tildes («lorena bustos»), la mesa, el Emp.Cod o el ID. **Al buscar se busca en todas** (activas e inactivas), aunque esté elegido «Activas»; la columna Estado dice cuál es. Si lo que buscas coincide con una **ficha antigua oculta** (guardada con la mesa como id), sale un recuadro con el botón **Recuperar**.
+2. **Cargar Activos (Excel o PDF):** puedes elegir a la vez el libro de nómina «ACTIVOS TM» (.xlsm) y el listado de Boncheo.
+   - **Libro de nómina:** se lee toda la hoja BASE NOMINA, también las filas ocultas por el filtro del Excel. Quien figura **ACTIVO** y no está, **se agrega**; quien está inactivo en la app y el libro dice ACTIVO **se activa** (casilla marcada por defecto); quien tiene su ID con **otro nombre** recibe el de la nómina; el **histórico** (RETIRADO/TRASLADO) entra como **inactivo** y marcado para no borrarse; quien figura RETIRADO en manufactura, empaque o formación pasa a inactivo. Cada lista se puede desmarcar en la revisión antes de aplicar.
+   - **Listado de Boncheo u otro Excel:** de quien ya existe **solo toma el código de boncheo (la mesa)**: no cambia nombre, rol ni estado; si la fila no trae código, no se toca nada. Quien no existe se crea. Nunca inactiva a nadie por no aparecer.
+   - **PDF:** solo guarda la mesa de quien ya existe y crea a quien falta.
+3. **Cuadre del libro con la app:** después de subir el libro, la app compara persona por persona y muestra cuántas ACTIVAS del libro se ven activas en la app, cuáles faltan, cuáles están inactivas y cuáles siguen activas aunque el libro diga RETIRADO. Toca un nombre para buscarlo. No hacen falta consultas a la base de datos.
+4. **Agregar una persona a mano:** Emp.Cod, mesa y nombre, y **Guardar**. Para cambiar su mesa, rol o rol de empaque, o activarla/desactivarla, usa los botones de su fila.
+5. **Inactivas:** se guardan **7 meses** (la columna Estado dice cuánto falta). La app no borra sola: avisa y pide confirmar; con el escudo de la fila se conservan para siempre. Las que tienen registros en el Histórico no se eliminan.
+6. **En formación:** con la temporada activa, quien está en formación sale con la etiqueta **En formación · día X/10** y hay un filtro para verlas.
+
+La tabla muestra 300 filas y un botón **Mostrar más**. Solo Administrador, Ingeniero y Digitador cargan y editan; los demás roles solo buscan y ven.
 
 ### Rendimientos
 
@@ -137,11 +144,10 @@ La calidad de lo que se devuelve. Se alimenta con el Excel de devoluciones; al c
 
 Las imágenes se pueden ver antes con **Vista previa** y bajar con **Descargar imagen**. La foto del *Top 5* trae el gráfico de barras y la tabla, como en la app. En el *Top 5* y en el *Top 3 por causa* eliges **Imagen con**: solo código (para mostrar en grupo), solo nombre (para verificar) o código y nombre. Los *mínimos de días trabajados* del Top 5 los fija el Administrador.
 
-### TIC — Curva de aprendizaje
+### Curva de aprendizaje (pestaña de Formación)
 
-Dentro del TIC, la pestaña **Curva de aprendizaje** muestra cómo evoluciona el rendimiento de una persona. Elige **Con código** (toma sus datos de Personas y su rendimiento del Histórico) o **Manual** (tú escribes los puntos: fecha, tallos y horas, o directamente tallos por hora; la hora es opcional). Cambia la escala entre **hora a hora, día a día, semana a semana y mes a mes**. La curva dorada es el ajuste de aprendizaje (necesita al menos 5 puntos) y se proyecta hasta la meta.
+Dentro de **Formación** (antes estaba en el TIC), la pestaña **Curva de aprendizaje** muestra cómo evoluciona el rendimiento de una persona. Elige **Con código** (toma sus datos de Personas y su rendimiento del Histórico) o **Manual** (tú escribes los puntos: fecha, tallos y horas, o directamente tallos por hora; la hora es opcional). Cambia la escala entre **hora a hora, día a día, semana a semana y mes a mes**. La curva dorada es el ajuste de aprendizaje (necesita al menos 5 puntos) y se proyecta hasta la meta.
 Arriba de la curva puedes fijar **lo esperado** de esa persona (tallos por hora y, opcional, una fecha): es distinto de la meta general, y la lectura te dice si va en ruta y cuándo llegaría. Debajo de la curva aparece **Más sobre esta curva**: fase (aprendiendo, estable o bajando), constancia, rachas sobre la meta, primera vez que llegó a la meta, horas acumuladas y el rendimiento por día de la semana. Arriba puedes **comparar con el promedio del equipo** o con **otra persona**, y bajar los puntos en **CSV**.
-
 
 ### TIC — Tablero Integrado del Colaborador
 
@@ -154,7 +160,35 @@ La ficha completa de una persona: **productividad, calidad y presentismo** junta
 
 ### Empaque
 
-Rendimiento, calidad y visualización del empaque. Lo ven **Administrador, Ingeniero, Supervisora de empaque y Formador de empaque**. Pestañas: *Hoy* (por persona: rol del día, empaque, encapuche, UPC, horas y calidad), *Subir Excel* (el reporte «PackingReport» del sistema de empaque: fules, minutos trabajados y rendimiento de cada persona; cada nombre se busca en Personas y lo que no se reconoce se asigna a mano), *Registro por hora*, *Tiempos muertos*, *Calidad* (subir el Excel) y *Metas*. El rol de cada persona se elige en **Personas**. También aparece en la presentación y en el QR general.
+Rendimiento, calidad y visualización del empaque: **Empaque**, **Encapuche** y **UPC**. Lo ven **Administrador, Ingeniero, Supervisora de empaque y Formador de empaque**. El rol de empaque de cada persona se elige en **Personas**.
+
+1. **Hoy:** cifras por tipo (lo del Excel más lo registrado a mano), **Para decidir hoy**, el **ranking del día** por tipo con la meta y el promedio, hora a hora y cada persona. Las gráficas se acercan con dos dedos en el celular (doble toque para volver).
+2. **Registrar rendimiento** (3 pasos): qué hizo (Empaque, Encapuche o UPC), quién, y cuánto en cuánto tiempo (minutos, o de una hora a otra descontando el almuerzo). El rendimiento sale al instante contra la meta.
+3. **Subir Excel:** el reporte «PackingReport» del sistema de empaque (fules, minutos trabajados y rendimiento de cada persona). Cada nombre se busca en Personas y lo que no se reconoce se asigna a mano.
+4. **Por hora**, **Tiempos muertos** (se restan de las horas trabajadas, junto con el almuerzo), **Calidad** (se sube el Excel; si una persona tiene dos evaluaciones el mismo día y labor, se promedian) y **Metas** (empaque 12, encapuche 140 y UPC 1.000 por hora, editables).
+
+El **Formador de empaque** registra lo del día (horas, tiempos muertos, rendimientos y el Excel PackingReport); metas y calidad las manejan Administrador, Ingeniero y Supervisora de empaque. Los datos se guardan en la base de **Bonificaciones**. También aparece en la presentación y en el QR general.
+
+### Formación (temporada)
+
+**Aparece junto con Bonificaciones cuando se activa la temporada.** Sirve para decidir, día a día, cómo van las personas nuevas en su formación.
+
+1. **Poner en formación** (pestaña *Personas en formación*): busca una o varias personas, elige **formadora**, **línea**, **proceso** (Boncheo o Clasificación), la **fecha de inicio** (día 1) y los **días de formación** (10 por defecto). En *Personas* esa persona sale como **En formación · día X/10**.
+2. **Mientras está en formación no cuenta en el Ranking ni en las alertas de bajo rendimiento** (para no bajar ni mezclar los promedios del resto). Su producción sí queda en el Histórico y en sus totales.
+3. **Seguimiento** (filtros: formadora, línea, persona —por **nombre, código, ID o mesa**, ej. «m5» o «mesa 5»—, proceso y estado):
+   - **Panorama de hoy:** el anillo con el % del grupo que va en camino, una frase que resume el día y los hallazgos (quién está lista para aprobar, quién terminó sin llegar, quién está en riesgo, quién tiene días sin registro y la diferencia entre formadoras), con el reparto por estado.
+   - **Matriz de decisión:** cada persona es un punto. Hacia la derecha produce más de lo esperado para su día; hacia arriba sube más rápido de lo que pide la curva. Cuatro cuadrantes: *Adelantadas* (aprobar antes), *Van bien pero se frenan* (vigilar), *Atrasadas pero aprenden rápido* (darles tiempo) y *Ni llegan ni suben* (reforzar o decidir).
+   - **Tarjetas por persona:** día en que va (anillo), su curva contra lo esperado, último día, proyección al final con barra contra el estándar, código, mesa, formadora y qué hacer. También está la vista **Mapa de días**.
+   - **Cifras para decidir:** cuántas están en formación, cuántas van en camino, en atención o en riesgo, el % de lo esperado, cuántas ya llegaron al estándar de salida (y en qué día, en promedio) y cuántas terminan hoy o mañana.
+   - **Qué hacer hoy:** lista automática: *aprobar* (ya produce al estándar o terminó bien), *decidir* (terminó sin llegar: extender o no continúa), *verificar asistencia*, *reforzar con la formadora*, *revisar calidad*. Con botones para aprobar, extender 3 días o marcar que no continúa.
+   - **Día a día de cada persona:** una fila por persona y una columna por día (D1…D10) con los tallos por hora; el color dice cuánto de lo esperado hizo ese día. Incluye la **proyección** al último día y las **devoluciones**.
+   - **Curva del grupo:** todas las personas alineadas desde su día 1, la mediana del grupo y lo esperado.
+   - **¿Cómo va cada formadora / línea?:** % de lo esperado, cuántas van en camino, en riesgo, cuántas llegan al estándar y en qué día, y % de aprobación.
+4. Toca a una persona para ver su **detalle**: por qué tiene ese color, tendencia, proyección, su tabla día a día y los botones para **aprobar, extender, no continúa, cancelar**, cambiar formadora, línea, inicio o días.
+
+**Reglas:** los días de formación son **días hábiles** desde el inicio (el domingo no cuenta). Lo esperado de cada día sale de *Configuración → Curva de aprendizaje* (días 3 a 10); los días 1 y 2 son de adaptación, sin mínimo. Colores: **≥110 %** destacado, **90–110 %** en camino, **75–90 %** atención, **<75 %** en riesgo. También queda **en riesgo** con 2 días seguidos bajo el 90 %, con 2 o más días sin registro, o si la proyección al último día no llega al 75 % del estándar. El día de hoy aparece cuando se carga al Histórico.
+
+**Base de datos:** tabla `bon_formacion` en la base de **BONIFICACIONES** (`supabase/formacion_bonificaciones.sql`), como el resto de la temporada; la app la lee y escribe por el servidor `/api/bonificaciones`. No afecta la liquidación de Bonificaciones: quien está en formación cobra normal.
 
 ### Bonificaciones (temporada)
 
@@ -169,11 +203,12 @@ Reemplaza el Excel de bonificaciones de poscosecha. **Solo aparece cuando el Adm
 **Dónde se guarda:** en una **base de datos aparte** (un segundo proyecto de Supabase, solo para Bonificaciones), para no llenar la base principal en temporada. El navegador nunca se conecta a ella: la app le pide los datos a la función del servidor `/api/bonificaciones`, que revisa tu sesión y tu rol en la base principal y recién ahí lee o escribe. Rendimientos, parejas, líneas y clasificación se siguen leyendo de la base principal.
 
 **Pestañas:**
+0b. **Diario (todo):** el resumen de absolutamente todo, como la hoja DIARIO del Excel: por persona y día su código, nombre, **área**, **rol**, descripción y número de **paquete**, si es **nueva o antigua**, **línea** (o *Sin línea*), **asistencia** (A1 = vino, o la novedad), presentismo, **calidad**, **rendimiento**, $ calidad, $ bonificación de rendimiento, $ meta global, **$ bonificación** total y horas extras. Un día o *Toda la temporada*, con filtros (rol, línea, nuevo/antiguo, área, asistencia, por revisar), totales, resumen **por rol** y descarga en Excel.
 0. **Inicio:** por qué está activo el módulo, cómo se gana (valores de la temporada y tabla de paquetes), **¿Qué falta?** con botón Ir, la rutina diaria y de dónde sale cada dato.
 1. **Resumen:** total a pagar, pagado en cortes, pendiente, días completos, la bonificación de cada día (verde = completo, amarillo = falta algo) y lo que está **por revisar**.
 2. **Día a día:** confirma la meta y el ejecutado global (la app los sugiere), escribe la meta de cada línea (el ejecutado lo trae Clasificación), las cajas de empaque y el rendimiento general. Sube los Excel de **marcación**, **ausencias** y **calidad** (pueden traer varios días). Abajo corriges cada persona: rol o línea de ese día, asistencia, marcación, calidad y rendimiento.
 2b. **Parejas:** bonchador–clasificador de cada día (vienen de Líneas): línea, rendimiento, asistencia, calidad y cuánto gana cada uno; se cambian en la columna Pareja (otro bonchador, sin pareja o volver a la de Líneas) solo para Bonificaciones. La pareja gana lo mismo por rendimiento. Resumen por día y descarga en Excel.
-2c. **Asistencia:** por día, activos, vinieron, faltaron (por tipo y con el rol del día), sin marcación, llegaron y se fueron; subir marcación y ausencias (con plantilla) y corregir a mano. Toda la temporada: día por día, movimientos y días trabajados/ausencias por persona.
+2c. **Asistencia (cada día):** activos, vinieron, faltaron (por tipo y con el rol del día), sin marcación, llegaron y se fueron. Se **sube en Excel** (marcación, ausencias y **horas extras**, con plantilla, uno o varios días) o se **corrige a mano**: en cada persona eliges su **rol del día** y si **vino (Sí / No)** o su novedad. La lista **«No vinieron o no cobran»** dice quiénes faltaron, con su rol, línea y por qué. Toda la temporada: día por día, movimientos y días trabajados/ausencias por persona.
 2d. **Calidad:** subir el Excel o escribir el %; quiénes quedan bajo el mínimo por día; promedio por persona.
 2e. **Horas extras:** subir la marcación (hours) o el reporte de incidencias; horas por día y por persona (no cambian el pago).
 3. **Personas:** la base de la temporada (como la hoja BASE INICIAL): antiguo/nuevo, rol, línea, restricción y retiro. Se sube en Excel o se suma desde Personas.
@@ -181,10 +216,22 @@ Reemplaza el Excel de bonificaciones de poscosecha. **Solo aparece cuando el Adm
 5. **Parámetros:** todos los montos, escalones, paquetes y roles son editables; también el % de calidad, la meta global, el divisor de empaque, el tope de ausencias y si se paga a retirados. Hay un botón para multiplicar todos los montos por un % (de San Valentín a Día de la Madre = 65 %).
 6. **Cortes de pago:** cada corte paga lo ganado hasta una fecha menos lo ya pagado, y guarda una foto que no cambia. Se descarga en Excel.
 
-### Tableros e Indirectos
+### Tableros
 
-- **Tableros:** tableros conectados de toda la operación dentro de la app. Quienes tienen la **nota de la clave** la ven enmascarada (`••••`) y pueden mostrarla u ocultarla.
-- **Indirectos:** el personal indirecto (supervisión, calidad, logística, mantenimiento).
+Tableros conectados de toda la operación dentro de la app. Quienes tienen la **nota de la clave** la ven enmascarada (`••••`) y pueden mostrarla u ocultarla. Si una herramienta no abre, usa **Reintentar**.
+
+### Indirectos · Aseguramiento
+
+Lo ven Administrador, Ingeniero, Profesional y Digitador. Son las auditorías (checklist Cumple / No Cumple) que hacen las supervisoras al personal indirecto: patinador de flor, nacional, recepción, guillotina, hidratación, despacho…
+
+1. **Subir Excel** (Administrador, Ingeniero y Digitador): el libro «Aseguramiento_Indirectos_TM». Se lee la hoja **BD** y las listas **OPERARIOS** y **SUPERVISORES**, se muestra qué trae y al confirmar se guarda en la base de **Bonificaciones**. Subirlo otra vez actualiza las auditorías con el mismo ID: no duplica ni borra nada.
+2. **Panorama:** conformidad del período con su cambio frente al período anterior, auditorías, % al 100 %, incumplimientos, **Qué hacer ahora** (reentrenar a quien reincide, acompañar a quien está en Crítico, el ítem que más baja, los que empeoran, supervisoras con criterio distinto y a quién auditar), la conformidad semana a semana y por labor.
+3. **Incumplimientos:** los ítems de mayor a menor, cuáles suman el 80 %, si mejoran o empeoran y quién los incumple (tócalo), más el mapa ítem por semana.
+4. **Personas:** la calificación de cada persona (Excelente 95 % o más, Bueno 85 %, Regular 75 %, Crítico menos de 75 %), su tendencia, lo que más incumple y hace cuánto no se audita. Tocar a una persona abre todas sus auditorías y qué hacer con ella.
+5. **Supervisoras:** cuánto audita cada una, a cuántas personas, en qué % encuentra fallas y si califica más alto o más bajo que las demás en las mismas labores; y sus auditorías por semana.
+6. **Auditorías:** una por una, con el motivo de la baja.
+
+**Filtros:** período (4 u 8 semanas, 3 meses, todo o fechas), labor, supervisora y persona (nombre en cualquier orden o código). La conformidad es el % que trae el Excel en cada auditoría.
 
 ### Gerencia
 
@@ -196,7 +243,10 @@ Solo Administrador y Digitador. Aquí están:
 
 - **Meta de tallos de HOY** y la **meta por hora / persona**.
 - **Jornada** (hora de inicio y fin por defecto) y el día en que **termina la semana del Ranking**.
+- **Curva de aprendizaje — rendimiento mínimo por día:** dos tablas, **bonchador** (Boncheo) y **clasificador** (Clasificación). Para cada día de experiencia (del 3 al 10) se fijan el **% mínimo de calidad**, el **% mínimo de rendimiento** y el **rendimiento mínimo esperado** en tallos por hora, que vienen de las tablas oficiales (Boncheo con meta 450: 10 % a 78 % y 44 a 350 tallos; Clasificación con meta 550: 10 % a 82 % y 56 a 450 tallos). El % y los tallos van **amarrados a la meta** del proceso: si cambias los tallos se recalcula el %, si cambias el % se recalculan los tallos y si cambias la meta se recalcula el % de cada día. **Volver a la tabla original** deja otra vez las tablas oficiales. Es lo que usa **Formación** para decir si cada persona va en camino o en riesgo (los días 1 y 2 son de adaptación, sin mínimo).
 - **Descuentos de tiempo** (Histórico y Turno Actual): por hora de corte y minutos a descontar, o para corregir una fecha.
+- **Temporada de bonificaciones:** activarla hace aparecer Bonificaciones y Formación (solo el Administrador la activa o la cierra).
+- **Límite de almacenamiento:** el de tu plan de Supabase; lo usan las estimaciones de espacio de Auditoría.
 
 ### Usuarios
 
@@ -204,16 +254,19 @@ Solo Administrador y Digitador. En **Crear nueva cuenta** pones nombre completo,
 
 **Permiso por persona:** en la columna **Permiso** el Administrador decide, cuenta por cuenta, si la persona **solo ve**, **puede editar** o vale **según su rol**. El Administrador siempre edita. Cada cambio avisa qué quedó («Ana ahora solo puede VER»). Nadie puede cambiarse el permiso a sí mismo.
 
+**Equipos de cada cuenta:** desde qué equipos entra cada persona (tipo, navegador, IP, cuántas veces y cuándo), con **Denegar entrada** para un equipo. Del lugar solo se muestra el **país**: la ciudad que da internet suele ser la de la empresa de internet, no la del equipo.
+
 ### Auditoría (solo Administrador)
 
-El cuidado de la base de datos:
+El cuidado de las dos bases de datos:
 
-1. **Almacenamiento:** cuánto espacio usa la base.
-2. **¿Cuándo se llena la base de datos?:** una estimación con el ritmo real de los últimos 60 días, qué tablas la llenan y consejos para no quedarse sin espacio.
-3. **Copia de seguridad (`.tmbackup`):** **exporta** una copia de toda la información o **importa** una (combinando con lo actual, o reemplazando). Cada copia lleva una huella por tabla: si alguien la altera, se rechaza.
-4. **Copias automáticas:** una vez al mes se guarda sola una copia con el nombre *Backup TMControl* y las fechas del primer y último registro (ej. `Backup TMControl 12-10-26_6-2-27`). Se conservan las últimas 12.
-5. **Depuración semestral:** cuando hay datos de más de 6 meses, descarga **dos respaldos** (Excel y `.tmbackup`) y, escribiendo una frase de seguridad, elimina lo anterior al corte.
-6. **Vaciar datos operativos:** borra lo que se acumula día a día (conserva usuarios, personas, líneas y configuración). Exige una frase y haber descargado antes el respaldo.
+1. **Almacenamiento:** cuánto espacio usa la base principal.
+2. **Almacenamiento de Bonificaciones:** el espacio de la otra base (temporadas, formación, empaque e indirectos) y cuánto ocupa cada tabla.
+3. **¿Cuándo se llena la base de Bonificaciones?** y **¿Cuándo se llena la base de datos?** (la principal): una estimación con el ritmo real de datos nuevos de los últimos 60 días, MB usados, libres y que entran cada mes, qué tablas la llenan y consejos.
+4. **Copia de seguridad (`.tmbackup`):** **exporta** una copia de toda la información o **importa** una (combinando con lo actual, o reemplazando). Cada copia lleva una huella por tabla: si alguien la altera, se rechaza.
+5. **Copias automáticas:** una vez al mes se guarda sola una copia con el nombre *Backup TMControl* y las fechas del primer y último registro (ej. `Backup TMControl 12-10-26_6-2-27`). Se conservan las últimas 12.
+6. **Depuración semestral:** cuando hay datos de más de 6 meses, descarga **dos respaldos** (Excel y `.tmbackup`) y, escribiendo una frase de seguridad, elimina lo anterior al corte.
+7. **Vaciar datos operativos:** borra lo que se acumula día a día (conserva usuarios, personas, líneas y configuración). Exige una frase y haber descargado antes el respaldo.
 
 ### Seguridad (solo Administrador)
 
@@ -227,18 +280,6 @@ El tablero de seguridad dice **qué tan protegido está el sistema**, con cosas 
 6. **Mapa de permisos**, **actividad reciente** (copias, importaciones y borrados) y **Este equipo**: conexión cifrada, vencimiento de tu sesión y los datos guardados para ver sin internet, que puedes borrar.
 
 Si el servicio de cuentas no está configurado, Seguridad te lo dice y te da los pasos (están también en «Instalación y mantenimiento»). Las revisiones de último acceso, errores y entradas se activan al completar la configuración de la base de datos.
-
-### Resúmenes (Administrador, Ingeniero y Supervisor)
-
-El **resumen ejecutivo** de todo, con forma de correo: sale solo al abrir la pantalla, sin tocar nada. Trae:
-
-1. **Encabezado y titular:** el logo, «Sistema Integrado de Gestión» y una banda verde con el período y cómo fue (*Se cumplió la meta*, *Muy cerca de la meta*, *Por debajo de la meta*…).
-2. **Indicadores y panorama:** seis indicadores con su tendencia contra el período anterior y un texto redactado con los números reales (producción, meta, equipos, calidad, clasificación y destacados).
-3. **Producción por día** (toca una barra para ver el detalle), **desempeño de cada equipo** (toca uno para desplegarlo), causas de devolución, clasificación por línea y los destacados.
-4. **Conclusiones y recomendaciones**, y el **estado del sistema y pendientes** (lo mismo que avisa la campana).
-5. Una nota, «Cordialmente,» y tu **firma**.
-
-Arriba eliges **semana anterior**, **mes anterior**, **últimos 7 días** o fechas a elección. Puedes **Descargar imagen**, **Descargar PDF** (un documento continuo) o **Copiar texto**. En *Firma del resumen* editas tu nombre, cargo, ubicación y, si quieres, correo y teléfono; se guarda en tu equipo.
 
 ### Cómo se usa (este manual)
 
@@ -331,18 +372,22 @@ Arriba a la derecha. **Solo lo crítico interrumpe** (un aviso flotante, una vez
 
 ## Fotos: vista previa, pantalla completa y descarga
 
-Todo lo que se puede descargar como imagen se puede **ver antes**, igual a como saldrá: ranking de Reportes, Top 5 y Top 3 por causa, Clasificación, tablero de formadoras y Resúmenes. Pulsa **Pantalla completa** para verla más grande y `Esc` para cerrar. Lo que ves y lo que se descarga salen del mismo dibujo, así que no pueden diferir. La vista previa se ajusta al ancho de tu pantalla (se ve entera, sin mover nada) y se **agranda o achica** con los botones **− / Ajustada / +**, pellizcando con dos dedos o con `Ctrl` + rueda. Las fotos de rendimientos dicen arriba el **horario** que cubren (ej. *6:00 a. m. – 11:00 p. m.*).
+Todo lo que se puede descargar como imagen se puede **ver antes**, igual a como saldrá: ranking de Reportes, Top 5 y Top 3 por causa, Clasificación, tablero de formadoras. Pulsa **Pantalla completa** para verla más grande y `Esc` para cerrar. Lo que ves y lo que se descarga salen del mismo dibujo, así que no pueden diferir. La vista previa se ajusta al ancho de tu pantalla (se ve entera, sin mover nada) y se **agranda o achica** con los botones **− / Ajustada / +**, pellizcando con dos dedos o con `Ctrl` + rueda. Las fotos de rendimientos dicen arriba el **horario** que cubren (ej. *6:00 a. m. – 11:00 p. m.*).
 
 ## Roles y permisos
 
 | Rol | Qué puede hacer |
 |---|---|
-| **Administrador** | Todo, incluida Auditoría, Seguridad, Resúmenes, Configuración y Usuarios |
-| **Ingeniero** | Ver todo y cargar/editar datos, incluidos los Resúmenes; ve Gerencia con su clave |
+| **Administrador** | Todo, incluida Auditoría, Seguridad, Configuración y Usuarios |
+| **Ingeniero** | Ver todo y cargar/editar datos; ve Gerencia con su clave |
 | **Profesional** | Solo visualización: ve todo, no edita nada |
 | **Digitador** | Cargar/editar datos; además Configuración y Usuarios |
-| **Supervisor** | Solo **ver** (sin botones de subir, editar ni borrar); además ve y descarga los **Resúmenes** |
-| **Formador** | Solo **ver**, igual que el Supervisor pero sin los Resúmenes |
+| **Supervisor** | Solo **ver** (sin botones de subir, editar ni borrar) |
+| **Formador** | Solo **ver**, igual que el Supervisor |
+| **Supervisora de empaque** | Ve la operación y **Empaque** completo (incluidas metas y calidad) |
+| **Formador de empaque** | Solo **Empaque**: registra lo del día (horas, tiempos muertos, rendimientos y el Excel PackingReport) |
+
+**Cómo se usa muestra solo lo que tu rol puede usar:** el recorrido, las lecciones y el manual en texto se arman con los módulos de tu rol (con el botón **Ver el manual completo** puedes leer también lo de los demás).
 
 ## Flujo recomendado del día
 
@@ -350,7 +395,7 @@ Todo lo que se puede descargar como imagen se puede **ver antes**, igual a como 
 2. Revisa el **Dashboard** durante el día; usa **Presentar** en la pantalla del equipo.
 3. Carga la **clasificación** y la **asignación diaria** (y los clasificadores, si hay).
 4. Al cerrar el día, guarda lo del día en **Histórico** y carga las **Devoluciones**.
-5. Cada semana, mira el **Ranking**, los **Resúmenes** y el **TIC** de quien necesites.
+5. Cada semana, mira el **Ranking** y el **TIC** de quien necesites.
 6. Cada mes, el Administrador confirma que se hizo la **copia automática** (*Auditoría*).
 
 ## Sin conexión a internet
@@ -394,7 +439,6 @@ La app sigue abriendo sin internet y te muestra **lo último que viste**; para g
 
 - La **copia mensual automática** depende de que la tarea programada de Vercel esté configurada; si no, la campana avisa desde el día 3 que falta.
 - El **PDF** y el **Excel** de Reportes no tienen vista previa propia (las imágenes sí).
-- **Resúmenes** lo ven el Administrador, el Ingeniero y el Supervisor porque muestra cifras de todo el personal; el Supervisor lo ve y lo descarga, pero no edita nada.
 - Lo que **no** está probado en dispositivos reales (iPhone/Android) ni en una base de Supabase con Storage real se indica en las notas de cada versión.
 
 <!-- USO:FIN -->
@@ -523,6 +567,121 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.55.1 — 09/12/2026 · Televisor, curva amarrada a la meta y quitar de formación (≈ 1 día)
+
+- **Curva de aprendizaje (Configuración):** el % y los tallos van **amarrados a la meta** de cada proceso. Si cambias los tallos, el % se recalcula; si cambias el %, los tallos; si cambias la meta, se recalcula el % de todos los días. *Volver a la tabla original* deja las tablas oficiales (Boncheo con meta 450, Clasificación con 550).
+- **Formación → Personas en formación:** cada fila tiene **Quitar** y se pueden **marcar varias** para quitarlas de formación a la vez (no se borra la persona ni su producción).
+- **Televisor:**
+  - El navegador del televisor no entiende una función de colores que usa la app (`color-mix`); con la festividad activa casi todo quedaba **en blanco**. Ahora, solo en esos navegadores, la app calcula esos colores y los aplica.
+  - Si el televisor pide «moverse menos» (opción de accesibilidad que traen algunos), Presentar igual se anima: la lista de personas sube, las luces brillan y los adornos caen.
+  - El televisor siempre muestra la versión de **computador** (menú a la izquierda), nunca la de celular, aunque su navegador diga que la pantalla es angosta o que no tiene mouse.
+- No requiere cambios en la base de datos.
+
+### Versión 1.55.0 — 07/12/2026 · Bonificaciones: Diario de todo, asistencia por día y festividades que se mueven (≈ 2 días)
+
+- **Bonificaciones → Diario (todo):** una pestaña nueva con el resumen de todo, como la hoja DIARIO del Excel: código, nombre, área, rol, descripción y paquete, nuevo o antiguo, línea (o *Sin línea*), asistencia, presentismo, calidad, rendimiento, lo que gana por cada concepto, la bonificación total y las horas extras. Un día o toda la temporada, con filtros, totales, resumen por rol y descarga en Excel.
+- **Asistencia, cada día:** en cada persona se elige su **rol del día** y si **vino (Sí / No)**; la lista **«No vinieron o no cobran»** dice quiénes faltaron, con su rol y por qué; y en el mismo lugar se suben los Excel de **marcación, ausencias y horas extras**.
+- **Presentar en el televisor:** los televisores entraban en *modo ligero* y eso frenaba todo: la lista de personas ya no subía y las luces y adornos de Navidad no se movían ni brillaban. Mientras se presenta, el modo ligero ya no se aplica.
+- **Festividades en temporada:** con una temporada de bonificaciones activa la app quitaba también las partículas de la festividad. Ahora siguen cayendo (menos cantidad, sin la aurora ni el brillo del cursor, para que siga rápida).
+- No requiere cambios en la base de datos.
+
+### Versión 1.54.3 — 05/12/2026 · Curva de aprendizaje tal cual las tablas oficiales (≈ 0,5 días)
+
+- **Configuración → Curva de aprendizaje:** las dos tablas quedan **tal cual las tablas oficiales** de Boncheo y Clasificación, con las columnas en el mismo orden (Día, % mín. calidad, % mín. rendimiento, Rendimiento mín. esperado). El **% mínimo de rendimiento** ya no se calcula con la meta (por eso Boncheo salía 8 %, 16 %…): se guarda como está en la tabla (Boncheo 10 %, 19 %, 29 %, 39 %, 49 %, 58 %, 68 %, 78 %; Clasificación 10 %, 20 %, 31 %, 41 %, 51 %, 61 %, 72 %, 82 %) y se puede editar.
+- Lo que ya estaba guardado toma esos % solo (no hay que volver a escribir nada).
+- No requiere cambios en la base de datos.
+
+### Versión 1.54.2 — 05/12/2026 · Cómo se usa al día y según tu rol (≈ 1 día)
+
+- **Cómo se usa** quedó al día con todo lo nuevo: **Personas** (libro de nómina, cuadre automático, búsqueda en activas e inactivas, otro Excel solo toma el código de boncheo, Recuperar fichas ocultas), **Empaque** (registrar en 3 pasos, Subir Excel PackingReport, ranking y gráficas que se acercan), **Indirectos · Aseguramiento** (paso del recorrido, lección con reto y guía propios), **Configuración** (Curva de aprendizaje por día para bonchador y clasificador, temporada y límite de espacio), **Usuarios** (equipos de cada cuenta, solo el país) y **Auditoría** (espacio y «¿Cuándo se llena?» de las dos bases).
+- **Cada rol ve solo lo suyo:** el recorrido, las lecciones y ahora también el **manual en texto** muestran solo los módulos que tu rol puede usar (por ejemplo, el Formador de empaque ve Empaque y lo general). Con **Ver el manual completo** se lee todo.
+- Roles y permisos ahora incluye a la **Supervisora de empaque** y al **Formador de empaque**.
+- No requiere cambios en la base de datos.
+
+### Versión 1.54.1 — 05/12/2026 · ¿Cuándo se llena la base de Bonificaciones? (≈ 0,5 días)
+
+- **Auditoría** ahora trae, debajo de *Almacenamiento de Bonificaciones*, la misma tarjeta **«¿Cuándo se llena?»** de la base principal, pero para la base de **Bonificaciones**: cuándo se llenaría al ritmo real de datos nuevos de los últimos 60 días, MB usados y libres, MB que entran cada mes, qué tablas la llenan (con cuánto crece cada una) y consejos.
+- *Almacenamiento de Bonificaciones* ahora muestra **todas** las tablas de esa base (temporadas, formación, empaque e indirectos), con su nombre en español.
+- **Requiere volver a correr `supabase/bonificaciones_almacenamiento.sql` en la base de BONIFICACIONES** (la versión nueva mide las filas nuevas de cada tabla). Mientras no se corra, la tarjeta lo avisa.
+
+### Versión 1.54.0 — 05/12/2026 · Indirectos: aseguramiento con el Excel y para decidir (≈ 3 días)
+
+- **Indirectos ya funciona:** se sube el Excel «Aseguramiento_Indirectos_TM» y las auditorías se guardan en la base de **Bonificaciones** (tablas nuevas `ind_auditoria` e `ind_lista`).
+- Pestañas **Panorama** (con *Qué hacer ahora*), **Incumplimientos** (los que suman el 80 % y el mapa ítem por semana), **Personas** (calificación, tendencia y detalle de cada una), **Supervisoras** (cuánto auditan y con qué criterio), **Auditorías** (motivo de cada baja) y **Subir Excel**.
+- Cada regla (reincidencia, Crítico, empeora, calibrar, días sin auditar) está escrita en la pantalla.
+- **Requiere un SQL en la base de BONIFICACIONES:** `supabase/indirectos_bonificaciones.sql`.
+
+### Versión 1.53.5 — 05/12/2026 · Menos información repetida y lugares de acceso honestos (≈ 1 día)
+
+- **Se quitó el módulo Resúmenes** (menú, pantalla, lección y avisos de «Resumen semanal/mensual listo»). Quien entre a la dirección vieja llega al Inicio.
+- **Reportes:** se quitó el índice de arriba (Resumen del turno, Ranking, Boncheo por línea…), que repetía lo que ya está en la misma página.
+- **Inicio:** se quitó el recuadro «Hoy frente a los días anteriores», que repetía lo que ya muestra la gráfica de tendencia de tallos.
+- **Usuarios y Seguridad · equipos:** salían ciudades que no tenían nada que ver (Barranquilla, Suesca…), porque la ubicación que da internet es la de la empresa de internet y no la del equipo. Ahora solo se muestra el **país**, y la ciudad ya no se guarda. Para reconocer un equipo se usan el tipo de equipo, el navegador y la IP.
+- No requiere cambios en la base de datos.
+
+### Versión 1.53.4 — 05/12/2026 · La app cuadra el libro de nómina con Personas, sola (≈ 1 día)
+
+- **Cuadre automático al subir el libro «ACTIVOS TM»:** después de aplicar, la app compara persona por persona el libro con lo que hay en Personas y muestra el recuadro *Cuadre del libro con la app*: cuántas ACTIVAS del libro se ven activas, cuántas faltan, cuáles están inactivas en la app y cuáles siguen activas en la app aunque el libro diga RETIRADO. Tocar un nombre lo busca en la tabla. Ya no hace falta ninguna consulta a la base.
+- **Todo lo del libro se ve:** se lee la hoja BASE NOMINA completa, incluidas las filas ocultas por el filtro del Excel. Por defecto se agregan las ACTIVAS de todas las áreas (no solo manufactura, empaque y formación) y el **histórico** (RETIRADO/TRASLADO) entra como **inactivo**, marcado para no borrarse. Cada casilla se puede desmarcar en la revisión.
+- **Quien está ACTIVO en el libro y estaba inactivo en la app se activa** (casilla «Activarlas», marcada por defecto). El libro de nómina manda.
+- **Otro Excel (Activos Boncheo u otro listado) solo toma el código de boncheo (la mesa)** de quien ya existe: no le cambia nombre, rol ni estado, y si la fila no trae código no se toca nada. Quien no existe se crea.
+- **Corregido:** al unir una ficha «sin código» con la que tiene su Emp.Cod, si la ficha sin código estaba inactiva, la persona quedaba inactiva. Ya no: conserva el estado que tenía.
+- En Personas la tabla muestra 300 filas y un botón «Mostrar más» (con el histórico pueden ser miles).
+- No requiere cambios en la base de datos.
+
+### Versión 1.53.3 — 05/12/2026 · Nadie ACTIVO en nómina se queda sin aparecer (≈ 1 día)
+
+- **Al buscar se busca en todas las personas (activas e inactivas)**, aunque esté elegido «Activas». Antes, si la persona estaba inactiva en la app (por ejemplo Lorena Bustos), con el filtro en «Activas» no salía nunca. La columna Estado dice si está activa o inactiva.
+- **Fichas antiguas ocultas:** si lo que buscas coincide con una ficha vieja que no se mostraba (guardada con la mesa como id), aparece un recuadro con su nombre y un botón **Recuperar** que la deja visible con su Emp.Cod.
+- **Al subir el libro de Activos, la revisión ahora muestra dos listas nuevas:** quienes están ACTIVO en nómina pero **inactivas en la app** (casilla «Activarlas ahora»: solo se activan si la marcas) y quienes tienen **su ID en la app con otro nombre** (casilla «Ponerles el nombre de la nómina»), que era la razón por la que no salían al buscar su nombre.
+- **Antes se saltaba sin avisar** a quien ya tenía una fila con su ID (aunque estuviera oculta). Ahora esa ficha se repara y se ve, y si algo no se pudo guardar se dice quién y por qué.
+- **Comprobación al terminar:** después de aplicar, la app revisa que cada persona ACTIVA de la nómina (manufactura, empaque y formación) esté en Personas, y si falta alguna dice su nombre e ID.
+- No requiere cambios en la base de datos.
+
+### Versión 1.53.2 — 05/12/2026 · Buscar personas con el nombre en cualquier orden (≈ 1 día)
+
+- **El buscador encuentra el nombre en cualquier orden y sin tildes:** «lorena bustos» o «lorena bus» encuentra a «BUSTOS SALINAS LORENA ROCIO». Antes había que escribirlo en el mismo orden del catálogo (apellidos primero). Vale en Personas, Rendimientos, Formación, Empaque, Devoluciones y Evolución del turno. En Personas también busca por ID.
+- **La carga de Activos agrega también a quien está ACTIVO en el área FORMACIÓN** de la nómina (además de manufactura y empaque), para poder ponerlas en el módulo Formación.
+- No requiere cambios en la base de datos.
+
+### Versión 1.53.1 — 04/12/2026 · Aviso claro cuando falta la tabla o falta publicar en Vercel (≈ 1 día)
+
+- En *Registrar rendimiento* y *Subir Excel*, el aviso rojo ahora dice la causa real: **falta correr el SQL** en la base de Bonificaciones, o **Vercel todavía tiene la versión anterior** (hay que subir esta versión y esperar a que publique), o el error exacto si es otra cosa. Antes cualquier error decía que faltaba el SQL.
+- Los SQL de Empaque ahora terminan con `NOTIFY pgrst, 'reload schema';` para que la tabla nueva se vea al instante.
+
+### Versión 1.53.0 — 04/12/2026 · Empaque: registrar rendimiento en 3 pasos, para decidir y gráficas que se acercan (≈ 3 días)
+
+- **Registrar rendimiento (nueva pestaña):** 1) qué hizo: **Empaque** (fules), **Encapuche** o **UPC**; 2) quién (búsqueda por nombre, código, ID o mesa, o toque rápido al equipo); 3) cuánto y en cuánto tiempo: **minutos** (con atajos 30 min a 8 h) o **de una hora a otra** (descuenta el almuerzo). El rendimiento por hora y el % de la meta salen al instante antes de guardar. Se pueden anotar varios en el día; se suman.
+- **Empaque por Excel o a mano:** el Excel PackingReport sigue igual; también se pueden escribir los fules a mano con su tiempo. Si hay las dos cosas el mismo día, se suman.
+- **Hoy, para decidir:** bloque *Para decidir hoy* (quién va bajo el 80 % de la meta en cada tipo, quién la cumple, tiempos muertos altos, calidad baja y quién del equipo no tiene registro) y **ranking del día** por tipo con la línea de la meta y el promedio del equipo.
+- **Gráficas en el celular:** con dos dedos se acercan (hasta 4 veces), con un dedo se mueven ya acercadas y con doble toque vuelven. Sirve en todas las gráficas de la app.
+- El registro por hora sigue en la pestaña *Por hora*.
+- **SQL:** `supabase/empaque_registro_bonificaciones.sql` en la base de **BONIFICACIONES**.
+
+### Versión 1.52.0 — 04/12/2026 · Formación más visual y pensada para decidir (≈ 3 días)
+
+- **Filtro de persona por nombre, código, ID o mesa** («m5», «mesa 5»), en el seguimiento y al poner en formación.
+- **Panorama de hoy:** anillo con el % del grupo en camino, frase del día, hallazgos automáticos y reparto por estado.
+- **Matriz de decisión:** cada persona ubicada por cuánto produce frente a lo esperado y qué tan rápido sube; cuatro cuadrantes con qué hacer y los nombres de cada uno.
+- **Tarjetas por persona:** día en que va, su curva contra lo esperado, último día, proyección contra el estándar, código y mesa. El mapa de días sigue como segunda vista.
+- El % de lo esperado de las cifras es la mediana del último día (igual que en el panorama). No requiere SQL nuevo.
+
+### Versión 1.51.1 — 04/12/2026 · Formación se guarda en la base de Bonificaciones (≈ 1 día)
+
+- **Formación se guarda en la base de BONIFICACIONES** (tabla `bon_formacion`), igual que el resto de la temporada, y pasa por el servidor `/api/bonificaciones`. La base principal no se toca.
+- Todos pueden leerla (así el Ranking y las alertas saben a quién no contar); asignar, cambiar o cerrar formaciones: Administrador, Ingeniero, Digitador o quien tenga permiso de edición propio.
+- **La liquidación de Bonificaciones no cambia:** quien está en formación cobra normal.
+- **SQL:** `supabase/formacion_bonificaciones.sql` en la base de **BONIFICACIONES**. El SQL de la 1.51.0 para la base principal ya no hace falta.
+
+### Versión 1.51.0 — 04/12/2026 · Nuevo módulo Formación (con la temporada) y la Curva de aprendizaje pasa ahí (≈ 5 días)
+
+- **Formación:** aparece con la temporada junto a Bonificaciones. Se pone a personas específicas en formación (formadora, línea, proceso, inicio y días; 10 por defecto) y desde ese día se ve cómo les va **cada día** contra lo esperado de la Curva de aprendizaje.
+- **Para decidir:** cifras del grupo, lista *Qué hacer hoy* (aprobar, extender, no continúa, reforzar, asistencia, calidad), mapa día a día con colores, proyección al último día, curva del grupo alineada por día de formación y comparación por formadora y por línea. Filtros por formadora, línea, persona, proceso y estado.
+- **Estado en Personas:** Activa, Inactiva o **En formación · día X/10**, con su filtro.
+- **Mientras alguien está en formación no cuenta en el Ranking ni en las alertas de bajo rendimiento.**
+- **La Curva de aprendizaje sale del TIC y pasa a Formación** (los enlaces viejos llevan allá).
+- **SQL:** correr `supabase/formacion_bonificaciones.sql` en la base de **BONIFICACIONES** (no en la principal). La liquidación de Bonificaciones no cambia.
 
 ### Versión 1.50.1 — 04/12/2026 · En el celular, la información igual que en el computador (≈ 1 día)
 

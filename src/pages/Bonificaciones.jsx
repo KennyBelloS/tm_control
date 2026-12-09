@@ -8,6 +8,7 @@ import { cargarTemporada, asegurarParametros, hoyISO } from '../lib/bonificacion
 import { liquidar } from '../lib/bonificaciones/calculo';
 import InicioBon from '../components/bonificaciones/InicioBon';
 import ResumenBon from '../components/bonificaciones/ResumenBon';
+import DiarioBon from '../components/bonificaciones/DiarioBon';
 import ParejasBon from '../components/bonificaciones/ParejasBon';
 import AsistenciaBon from '../components/bonificaciones/AsistenciaBon';
 import CalidadBon from '../components/bonificaciones/CalidadBon';
@@ -20,7 +21,7 @@ import CortesBon from '../components/bonificaciones/CortesBon';
 import { fFecha } from '../components/bonificaciones/util';
 import '../styles/bonificaciones.css';
 
-const TABS = [['inicio', 'Inicio', 'fa-house'], ['resumen', 'Resumen', 'fa-chart-column'], ['dia', 'Día a día', 'fa-calendar-days'], ['parejas', 'Parejas', 'fa-people-arrows'],
+const TABS = [['inicio', 'Inicio', 'fa-house'], ['diario', 'Diario (todo)', 'fa-table-list'], ['resumen', 'Resumen', 'fa-chart-column'], ['dia', 'Día a día', 'fa-calendar-days'], ['parejas', 'Parejas', 'fa-people-arrows'],
   ['asistencia', 'Asistencia', 'fa-user-check'], ['calidad', 'Calidad', 'fa-clipboard-check'], ['extras', 'Horas extras', 'fa-stopwatch'], ['personas', 'Personas', 'fa-users'],
   ['liquidacion', 'Liquidación', 'fa-calculator'], ['parametros', 'Parámetros', 'fa-sliders'], ['cortes', 'Cortes de pago', 'fa-flag-checkered']];
 
@@ -108,6 +109,7 @@ export default function Bonificaciones() {
             {D && L && (
               <>
                 {tab === 'inicio' && <InicioBon {...ctx} />}
+                {tab === 'diario' && <DiarioBon {...ctx} />}
                 {tab === 'resumen' && <ResumenBon {...ctx} />}
                 {tab === 'dia' && <DiaBon {...ctx} />}
                 {tab === 'parejas' && <ParejasBon {...ctx} />}

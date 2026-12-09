@@ -14,7 +14,9 @@ const hace = iso => {
   const d = Math.round(h / 24); return d < 30 ? `hace ${d} ${d === 1 ? 'día' : 'días'}` : new Date(iso).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: '2-digit' });
 };
 const esLocal = ip => !ip || /^(::1|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|f[cd][0-9a-f]{2}:|fe80:)/i.test(String(ip));   // red propia: no se puede ubicar (pasa al probar en tu computador)
-const lugar = r => [r.ciudad, r.region && r.region !== r.ciudad ? r.region : null, r.pais].filter(Boolean).join(', ') || null;
+// v1.53.5: la ciudad que da la conexión casi nunca es la real (los celulares salen a internet por Barranquilla, Bogotá…), así que solo se muestra el país.
+const PAISES = { CO: 'Colombia', US: 'Estados Unidos', EC: 'Ecuador', PE: 'Perú', VE: 'Venezuela', MX: 'México', ES: 'España' };
+const lugar = r => (r.pais ? PAISES[String(r.pais).toUpperCase()] || r.pais : null);
 
 /** Seguridad → quién entra, desde dónde y con qué dispositivo; y desde aquí mismo se le puede denegar la entrada a una persona. */
 export default function AccesosDispositivos({ usuarios = [] }) {
@@ -112,7 +114,7 @@ export default function AccesosDispositivos({ usuarios = [] }) {
               ))}
             </ul>
           )}
-          <p className="seg-nota">El lugar es aproximado (sale de la conexión) y puede ser el de la empresa de internet. Si denegas la entrada, el equipo deja de ver hasta el inicio de sesión; si la persona borra los datos del navegador o usa otro equipo, «cerrar su cuenta» es lo que le impide entrar.</p>
+          <p className="seg-nota">Solo se muestra el país: la ciudad que entrega la conexión suele ser la de la empresa de internet (por eso salían ciudades que no tenían nada que ver). Para reconocer un equipo, fíjate en el tipo de equipo, el navegador y la IP. Si denegas la entrada, el equipo deja de ver hasta el inicio de sesión; si la persona borra los datos del navegador o usa otro equipo, «cerrar su cuenta» es lo que le impide entrar.</p>
         </>)}
     </section>
   );

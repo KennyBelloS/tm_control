@@ -22,12 +22,17 @@ export default function EstimacionEspacio({ usoMB, limiteMB }) {
   }, [usoMB, limiteMB]);
   if (error) return <section className="panel esp"><p className="rbd-nada">{error}</p></section>;
   if (!r) return <section className="panel esp"><p className="rbd-nada"><i className="fa-solid fa-spinner fa-spin"></i> Calculando cuándo se llenaría la base de datos…</p></section>;
-  const p = r.proyeccion, top = p.tablas.slice(0, 6), resto = p.tablas.slice(6).reduce((s, t) => s + t.pct, 0);
+  return <VistaEspacio p={r.proyeccion} consejos={r.consejos} ir={ir} />;
+}
+
+/** La tarjeta en sí (la usa también la base de Bonificaciones). */
+export function VistaEspacio({ p, consejos, ir, titulo = '¿Cuándo se llena la base de datos?', nota, aria = 'Estimación de espacio' }) {
+  const top = p.tablas.slice(0, 6), resto = p.tablas.slice(6).reduce((s, t) => s + t.pct, 0);
   return (
-    <section className={`panel esp esp-${p.nivel}`} aria-label="Estimación de espacio">
+    <section className={`panel esp esp-${p.nivel}`} aria-label={aria}>
       <div className="panel-header"><div>
-        <h2><i className="fa-solid fa-hourglass-half" style={{ color: 'var(--primary)', marginRight: 8 }}></i>¿Cuándo se llena la base de datos?</h2>
-        <p>Se calcula con el ritmo real de datos nuevos de los últimos 60 días{p.aproximada ? ' (aproximado: falta la sección 31 del SQL para el detalle por tabla)' : ''}.</p>
+        <h2><i className="fa-solid fa-hourglass-half" style={{ color: 'var(--primary)', marginRight: 8 }}></i>{titulo}</h2>
+        <p>{nota ?? <>Se calcula con el ritmo real de datos nuevos de los últimos 60 días{p.aproximada ? ' (aproximado: falta la sección 31 del SQL para el detalle por tabla)' : ''}.</>}</p>
       </div></div>
       <div className="esp-cabeza">
         <div className="esp-titular">
@@ -51,7 +56,7 @@ export default function EstimacionEspacio({ usoMB, limiteMB }) {
       )}
       <div className="esp-consejos">
         <h3>Consejos para no quedarse sin espacio</h3>
-        {r.consejos.map(c => (
+        {consejos.map(c => (
           <article key={c.titulo} className={`esp-consejo p${c.prioridad}`}>
             <span className="esp-consejo-icono"><i className={`fa-solid ${c.icono}`}></i></span>
             <div><strong>{c.titulo}</strong><p>{c.texto}</p></div>

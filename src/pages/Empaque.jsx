@@ -10,9 +10,10 @@ import RegistroEmp from '../components/empaque/RegistroEmp';
 import MuertosEmp from '../components/empaque/MuertosEmp';
 import CalidadEmp from '../components/empaque/CalidadEmp';
 import SubirExcelEmp from '../components/empaque/SubirExcelEmp';
+import RegistrarEmp from '../components/empaque/RegistrarEmp';
 import '../styles/empaque.css';
 
-const TABS = [['hoy', 'Hoy', 'fa-chart-simple'], ['excel', 'Subir Excel', 'fa-file-arrow-up'], ['registro', 'Registro por hora', 'fa-pen-to-square'], ['muertos', 'Tiempos muertos', 'fa-hourglass-half'], ['calidad', 'Calidad', 'fa-clipboard-check'], ['metas', 'Metas', 'fa-bullseye']];
+const TABS = [['hoy', 'Hoy', 'fa-chart-simple'], ['registrar', 'Registrar rendimiento', 'fa-circle-plus'], ['excel', 'Subir Excel', 'fa-file-arrow-up'], ['registro', 'Por hora', 'fa-clock'], ['muertos', 'Tiempos muertos', 'fa-hourglass-half'], ['calidad', 'Calidad', 'fa-clipboard-check'], ['metas', 'Metas', 'fa-bullseye']];
 
 /**
  * EMPAQUE — rendimiento, calidad y visualización del empaque (fules por hora, encapuchados por hora, UPC/LBON pegados por hora).
@@ -54,7 +55,7 @@ export default function Empaque() {
   useEffect(() => { if (fecha !== hoyISO()) return undefined; const t = setInterval(() => { if (document.visibilityState === 'visible') cargar(true); }, document.documentElement.dataset.gama === 'baja' ? 120000 : 60000); return () => clearInterval(t); }, [fecha, cargar]);   // hoy se refresca solo
   const mover = n => { const d = new Date(`${fecha}T12:00:00`); d.setDate(d.getDate() + n); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (iso <= hoyISO()) setFecha(iso); };
   const descargar = async () => { try { const { exportarDia } = await import('../lib/empaque/exportar'); exportarDia(fecha, filas, D, metas); avisar('Excel del día descargado'); } catch (e) { avisar(e.message || 'No se pudo descargar.', 'error'); } };
-  const ctx = { personas, D, filas, metas, fecha, recargar: cargar, puedeEscribir, puedeEscribirCalidad: puedeAjustar, irA: setTab, irAFecha: setFecha };
+  const ctx = { personas, D, filas, metas, fecha, recargar: cargar, puedeEscribir, puedeEscribirCalidad: puedeAjustar, irA: setTab, irAFecha: setFecha, cfg };
 
   return (
     <>
@@ -72,6 +73,7 @@ export default function Empaque() {
         </div>
         {!D ? <BloqueCargando alto={240} etiqueta="Leyendo Empaque…" /> : <>
           {tab === 'hoy' && <HoyEmp ctx={ctx} />}
+          {tab === 'registrar' && <RegistrarEmp ctx={ctx} />}
           {tab === 'excel' && <SubirExcelEmp ctx={ctx} />}
           {tab === 'registro' && <RegistroEmp ctx={ctx} />}
           {tab === 'muertos' && <MuertosEmp ctx={ctx} />}

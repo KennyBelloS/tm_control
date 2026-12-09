@@ -66,13 +66,14 @@ export const MODULOS = {
     // Tablero de seguridad: cuentas, accesos y protecciones → solo Administrador.
     roles: ['administrador']
   },
-  resumenes: {
-    // Resúmenes de la finca (con cifras de todo el personal) → Administrador, Ingeniero y Supervisor (el Supervisor los ve y los descarga; no edita nada).
-    roles: ['administrador', 'ingeniero', 'supervisor', 'super_empaque']
-  },
   bonificaciones: {
     // Bonificaciones de temporada (montos de pago): solo Administrador e Ingeniero, y solo mientras hay una temporada activa (ver lib/temporada.js).
     roles: ['administrador', 'ingeniero']
+  },
+  formacion: {
+    // Formación (solo con temporada activa): personas en sus días de formación, por formadora, línea y persona. Lo ven quienes siguen la operación;
+    // asignar o cerrar formaciones solo quien puede editar (la base lo impide con puede_editar()).
+    roles: ['administrador', 'ingeniero', 'profesional', 'supervisor', 'formador']
   },
   empaque: {
     // Empaque: rendimientos, calidad y presentación del empaque. Administrador, Ingeniero, Supervisora de empaque y Formador de empaque.

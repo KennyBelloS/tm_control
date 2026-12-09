@@ -1,0 +1,129 @@
+import { contienePalabras } from '../lib/personasUtil';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import PageHeader from '../components/PageHeader';
+import { EstadoVacio, BloqueCargando } from '../components/Estados';
+import { useSesion } from '../lib/useSesion';
+import { useTemporada } from '../lib/temporada';
+import { puedeEditar } from '../lib/roles';
+import { listarPersonasModulo } from '../lib/db';
+import { listarFormadoras, listarLineas } from '../lib/lineas';
+import { mesaVisible } from '../lib/mesa';
+import { listarFormaciones, cargarAnalisis, analizarFormacion, SEMAFORO, hoyISO, fLarga } from '../lib/formacion';
+import ResumenForm from '../components/formacion/ResumenForm';
+import AsignarForm from '../components/formacion/AsignarForm';
+import DetalleForm from '../components/formacion/DetalleForm';
+import '../styles/formacion.css';
+
+const CurvaAprendizaje = lazy(() => import('../components/colaborador/CurvaAprendizaje'));
+const TABS = [['resumen', 'Seguimiento', 'fa-gauge'], ['asignar', 'Personas en formación', 'fa-user-plus'], ['curva', 'Curva de aprendizaje', 'fa-chart-line']];
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const restar = (iso, d) => { const x = new Date(`${iso}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - d); return x.toISOString().slice(0, 10); };
+
+/**
+ * FORMACIÓN (solo con temporada activa). Personas asignadas a formación por sus primeros días (10 por defecto) con su formadora y línea:
+ * cómo les va CADA DÍA contra lo esperado de la Curva de aprendizaje, quién va en riesgo, quién ya llegó al estándar y qué decidir.
+ * Filtros: formadora, línea, persona, proceso y estado. La Curva de aprendizaje (antes en el TIC) vive aquí.
+ */
+export default function Formacion() {
+  const { sesion } = useSesion();
+  const { temporada } = useTemporada();
+  const editar = puedeEditar(sesion);
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.some(t => t[0] === params.get('vista')) ? params.get('vista') : 'resumen';
+  const irA = (v, extra = {}) => { const n = { ...Object.fromEntries(params) }; if (v === 'resumen') delete n.vista; else n.vista = v; Object.assign(n, extra); setParams(n, { replace: true }); };
+
+  const [personas, setPersonas] = useState([]);
+  const [formadoras, setFormadoras] = useState([]);
+  const [lineas, setLineas] = useState([]);
+  const [lista, setLista] = useState(null);           // { filas, sinTabla }
+  const [base, setBase] = useState(null);
+  const [avance, setAvance] = useState('');
+  const [error, setError] = useState('');
+  const [filtro, setFiltro] = useState({ formadora: '', linea: '', persona: '', proceso: '', estado: 'curso' });
+  const [detalle, setDetalle] = useState(null);       // id de formación abierta en el panel
+
+  const recargar = useCallback(async () => {
+    setError('');
+    try {
+      const [ps, fs, ls, fm] = await Promise.all([listarPersonasModulo(), listarFormadoras().catch(() => []), listarLineas().catch(() => []), listarFormaciones()]);
+      setPersonas(ps); setFormadoras(fs); setLineas(ls); setLista(fm);
+      // se analizan las abiertas y las cerradas de los últimos 120 días (para comparar formadoras y ver resultados)
+      const desde = restar(hoyISO(), 120);
+      const analizar = fm.filas.filter(f => f.estado === 'formacion' || String(f.fecha_inicio) >= desde);
+      setAvance('Leyendo el rendimiento…');
+      setBase({ ...(await cargarAnalisis(analizar, ps, setAvance)), ids: new Set(analizar.map(f => f.id)) });
+    } catch (e) { setError(e.message || 'No se pudo leer la formación.'); } finally { setAvance(''); }
+  }, []);
+  useEffect(() => { if (temporada) recargar(); }, [temporada, recargar]);
+
+  const porId = useMemo(() => new Map(personas.map(p => [Number(p.id), p])), [personas]);
+  const nombreFormadora = useMemo(() => new Map(formadoras.map(f => [Number(f.id), f.nombre])), [formadoras]);
+  const nombreLinea = useMemo(() => new Map(lineas.map(l => [Number(l.id), l.nombre])), [lineas]);
+
+  const todos = useMemo(() => {
+    if (!lista || !base) return [];
+    return lista.filas.filter(f => base.ids.has(f.id)).map(f => {
+      const a = analizarFormacion(f, base), p = porId.get(Number(f.persona_id));
+      return { ...a, persona: p || { id: f.persona_id, nombre: `Código ${f.persona_id}` }, formadora: nombreFormadora.get(Number(f.formadora_id)) || 'Sin formadora', linea: nombreLinea.get(Number(f.linea_id)) || 'Sin línea' };
+    });
+  }, [lista, base, porId, nombreFormadora, nombreLinea]);
+
+  const visibles = useMemo(() => {
+    // Persona: por nombre (sin importar tildes), código de empleado, ID o mesa («m5», «mesa 5» o «5»)
+    const q = norm(filtro.persona.trim());
+    const qMesa = (q.match(/^(?:m|mesa)\s*(\d+)$/) || [])[1];
+    const coincide = p => !q || contienePalabras(p.nombre, q) || String(p.codigo_empleado || '').includes(q) || String(p.id) === q || String(p.id).includes(q) && q.length >= 3
+      || (qMesa ? String(mesaVisible(p.mesa) ?? '') === qMesa : /^\d{1,3}$/.test(q) && String(mesaVisible(p.mesa) ?? '') === q);
+    return todos.filter(a => (!filtro.formadora || String(a.f.formadora_id || '') === filtro.formadora)
+      && (!filtro.linea || String(a.f.linea_id || '') === filtro.linea)
+      && (!filtro.proceso || a.f.proceso === filtro.proceso)
+      && (filtro.estado === 'todas' || (filtro.estado === 'curso' ? a.f.estado === 'formacion' : a.f.estado !== 'formacion'))
+      && coincide(a.persona))
+      .sort((x, y) => SEMAFORO[x.semaforo].orden - SEMAFORO[y.semaforo].orden || x.persona.nombre.localeCompare(y.persona.nombre));
+  }, [todos, filtro]);
+
+  const abierto = detalle != null ? todos.find(a => a.f.id === detalle) : null;
+  const personaCurva = params.get('id') ? porId.get(Number(params.get('id'))) || null : null;
+  const ctx = { sesion, editar, personas, formadoras, lineas, recargar, abrir: setDetalle, irA, nombreFormadora, nombreLinea, hayDevoluciones: !!base?.hayDevoluciones, curva: base?.curva };
+
+  if (!temporada) return (
+    <><PageHeader title="Formación" subtitle="Se activa con la temporada" />
+      <div className="page"><EstadoVacio icono="fa-graduation-cap" titulo="No hay una temporada activa" texto={sesion?.rol === 'administrador' ? 'Formación aparece junto con Bonificaciones cuando activas la temporada en Configuración.' : 'El Administrador activa la temporada en Configuración; ahí aparece este módulo.'} /></div></>
+  );
+
+  const nCurso = todos.filter(a => a.f.estado === 'formacion').length;
+  return (
+    <>
+      <PageHeader title="Formación" subtitle={`${temporada.nombre || 'Temporada'} · ${nCurso} ${nCurso === 1 ? 'persona' : 'personas'} en formación`}>
+        {editar && <button className="btn-primary" onClick={() => irA('asignar')}><i className="fa-solid fa-user-plus"></i> Poner en formación</button>}
+      </PageHeader>
+      <div className="page fo-pagina">
+        {lista?.sinTabla && <div className="alert err" role="alert"><i className="fa-solid fa-circle-exclamation"></i> Falta preparar la base: corre <b>supabase/formacion_bonificaciones.sql</b> en la base de <b>BONIFICACIONES</b> (la que tiene las tablas bon_ y emp_; no en la principal). Hasta entonces no se puede asignar a nadie.</div>}
+        {error && <div className="alert err" role="alert"><i className="fa-solid fa-circle-exclamation"></i> {error}</div>}
+
+        <nav className="fuente-toggle fo-tabs" role="tablist" aria-label="Formación">
+          {TABS.map(([k, t, i]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'activo' : ''} onClick={() => irA(k)}><i className={`fa-solid ${i}`}></i> {t}</button>)}
+        </nav>
+
+        {tab !== 'curva' && <div className="fo-filtros" role="group" aria-label="Filtros">
+          <label><span>Formadora</span><select value={filtro.formadora} onChange={e => setFiltro(f => ({ ...f, formadora: e.target.value }))}><option value="">Todas</option>{formadoras.map(f => <option key={f.id} value={String(f.id)}>{f.nombre}</option>)}</select></label>
+          <label><span>Línea</span><select value={filtro.linea} onChange={e => setFiltro(f => ({ ...f, linea: e.target.value }))}><option value="">Todas</option>{lineas.map(l => <option key={l.id} value={String(l.id)}>{l.nombre}</option>)}</select></label>
+          <label className="fo-f-persona"><span>Persona</span><input type="search" placeholder="Nombre, código, ID o mesa (ej. m5)" value={filtro.persona} onChange={e => setFiltro(f => ({ ...f, persona: e.target.value }))} /></label>
+          <label><span>Proceso</span><select value={filtro.proceso} onChange={e => setFiltro(f => ({ ...f, proceso: e.target.value }))}><option value="">Todos</option><option value="boncheo">Boncheo</option><option value="clasificacion">Clasificación</option></select></label>
+          <label><span>Estado</span><select value={filtro.estado} onChange={e => setFiltro(f => ({ ...f, estado: e.target.value }))}><option value="curso">En formación</option><option value="cerradas">Terminadas (120 días)</option><option value="todas">Todas</option></select></label>
+          {(filtro.formadora || filtro.linea || filtro.persona || filtro.proceso || filtro.estado !== 'curso') && <button className="btn-secondary fo-limpiar" onClick={() => setFiltro({ formadora: '', linea: '', persona: '', proceso: '', estado: 'curso' })}>Quitar filtros</button>}
+        </div>}
+
+        {tab !== 'curva' && !base && !error && !lista?.sinTabla && <BloqueCargando alto={420} etiqueta={avance || 'Leyendo la formación…'} />}
+        {tab === 'resumen' && base && <ResumenForm lista={visibles} todos={todos} filtro={filtro} ctx={ctx} />}
+        {tab === 'asignar' && (base || lista?.sinTabla) && <AsignarForm lista={visibles} todos={todos} ctx={ctx} sinTabla={!!lista?.sinTabla} />}
+        {tab === 'curva' && <Suspense fallback={<BloqueCargando alto={320} etiqueta="Abriendo la curva…" />}>
+          <CurvaAprendizaje personas={personas} persona={personaCurva} onElegir={p => irA('curva', { id: String(p.id) })} sesion={sesion} />
+        </Suspense>}
+        {abierto && <DetalleForm a={abierto} ctx={ctx} onCerrar={() => setDetalle(null)} />}
+        <p className="fo-pie">Días de formación = días hábiles desde el inicio (sin domingos). Lo esperado de cada día sale de Configuración → Curva de aprendizaje. Mientras alguien está en formación no cuenta en el Ranking ni en las alertas de bajo rendimiento. Datos al {fLarga(hoyISO())}; el día de hoy aparece cuando se carga al Histórico. {editar ? '' : 'Asignar o cerrar formaciones lo hace quien puede editar.'} <Link to="/configuracion">Ver la curva esperada</Link></p>
+      </div>
+    </>
+  );
+}

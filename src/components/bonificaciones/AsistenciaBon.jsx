@@ -8,6 +8,7 @@ import { iniciarTarea } from '../../lib/actualizacionApp';
 import { fmtN, fFecha, lineaTxt, guardarCambioDia, nombreTipo } from './util';
 
 const COLS = ['asistencia', 'marcacion'];
+const COLS_ROL = ['rol'];
 const POR_PAGINA = 80;
 const NOVEDADES = ['AUS', 'INC', 'LIC', 'PERMISO', 'NO'];
 
@@ -32,6 +33,8 @@ export default function AsistenciaBon(ctx) {
       .sort((a, b) => Number(a.cobra) - Number(b.cobra) || a.nombre.localeCompare(b.nombre));
   }, [filasDia, q, filtro]);
 
+  const roles = useMemo(() => Object.keys(D.params.roles || {}).sort(), [D.params.roles]);
+  const noVinieron = useMemo(() => filasDia.filter(f => !f.cobra).sort((a, b) => (a.rol || '').localeCompare(b.rol || '') || a.nombre.localeCompare(b.nombre)), [filasDia]);
   const cambiar = (id, cambios) => guardarCambioDia(ctx, fecha, id, cambios, COLS.concat(Object.keys(cambios).filter(k => !COLS.includes(k))));
   async function todosPresentes() {
     const sin = filasDia.filter(f => !f.marcacion && !D.diaPersona.get(`${fecha}|${f.id}`)?.asistencia);
@@ -93,11 +96,21 @@ export default function AsistenciaBon(ctx) {
 
           {!soloLectura && (
             <section className="panel">
-              <div className="panel-header"><div><h2><i className="fa-solid fa-file-import"></i> Subir asistencia (uno o varios días)</h2><p>La <b>marcación</b> dice quién vino; las <b>ausencias</b>, quién faltó y por qué. Descarga la plantilla si no tienes el formato.</p></div></div>
-              <div className="bon-cargas">{['marcacion', 'ausencias'].map(k => <CargaArchivoBon key={k} tipo={k} D={D} t={t} actualizar={actualizar} fechaPlantilla={fecha} />)}</div>
+              <div className="panel-header"><div><h2><i className="fa-solid fa-file-import"></i> Subir asistencia y horas extras (uno o varios días)</h2><p>La <b>marcación</b> dice quién vino; las <b>ausencias</b>, quién faltó y por qué; las <b>horas extras</b>, cuántas hizo cada persona. Descarga la plantilla si no tienes el formato.</p></div></div>
+              <div className="bon-cargas">{['marcacion', 'ausencias', 'extras'].map(k => <CargaArchivoBon key={k} tipo={k} D={D} t={t} actualizar={actualizar} fechaPlantilla={fecha} />)}</div>
               <div className="bon-acciones"><button className="btn btn-secondary btn-sm" onClick={todosPresentes}><i className="fa-solid fa-user-check"></i> Marcar presentes a quienes no tienen marcación ni novedad</button></div>
             </section>
           )}
+
+          <section className="panel">
+            <details className="bon-plegable" open={noVinieron.length > 0 && noVinieron.length <= 40}>
+              <summary><i className="fa-solid fa-user-slash"></i> No vinieron o no cobran el {fFecha(fecha, true)} ({noVinieron.length})</summary>
+              {noVinieron.length ? <div className="table-wrapper"><table className="bon-tabla" data-sin-tarjetas>
+                <thead><tr><th>Código</th><th>Nombre</th><th>Rol del día</th><th>Línea</th><th>Por qué</th></tr></thead>
+                <tbody>{noVinieron.map(f => <tr key={f.id}><td>{f.id}</td><td className="bon-nombre">{f.nombre}</td><td>{f.rol || 'Sin rol'}</td><td>{lineaTxt(f.linea)}</td><td><span className="bon-chip mal">{f.motivo || nombreTipo(f.asistencia)}</span></td></tr>)}</tbody>
+              </table></div> : <p className="bon-vacio">Todos los de la base vinieron y cobran este día.</p>}
+            </details>
+          </section>
 
           <section className="panel">
             <div className="panel-header"><div><h2><i className="fa-solid fa-list-check"></i> Presentismo del {fFecha(fecha, true)}</h2><p>Corrige a mano: elige la novedad o marca la casilla de marcación. Se guarda al cambiarlo. El <b>rol</b> es el de ese día (en temporada cambia mucho).</p></div></div>
@@ -112,12 +125,16 @@ export default function AsistenciaBon(ctx) {
             </div>
             <div className="table-wrapper">
               <table className="bon-tabla" data-sin-tarjetas>
-                <thead><tr><th>Código</th><th>Nombre</th><th>Rol del día</th><th>Línea</th><th>Novedad</th><th title="Aparece en la marcación de horas">Marcó</th><th>Estado</th></tr></thead>
+                <thead><tr><th>Código</th><th>Nombre</th><th>Rol del día</th><th>Línea</th><th>¿Vino?</th><th>Novedad</th><th title="Aparece en la marcación de horas">Marcó</th><th>Estado</th></tr></thead>
                 <tbody>{visibles.slice(0, pagina * POR_PAGINA).map(f => { const dp = D.diaPersona.get(`${fecha}|${f.id}`) || {}; return (
                   <tr key={f.id} className={f.cobra ? '' : 'bon-no-cobra'}>
                     <td>{f.id}</td><td className="bon-nombre">{f.nombre}</td>
-                    <td>{f.rol || '—'}{f.rolOrigen === 'pareja' && <small className="bon-origen">por su pareja</small>}{f.rolOrigen === 'mano' && <small className="bon-origen">cambiado ese día</small>}</td>
+                    <td><select disabled={soloLectura} value={dp.rol || ''} onChange={e => guardarCambioDia(ctx, fecha, f.id, { rol: e.target.value || null }, COLS_ROL)} aria-label="Rol del día"><option value="">{dp.rol ? 'Volver al automático' : `${f.rol || 'Sin rol'}${f.rolOrigen === 'pareja' ? ' (por su pareja)' : ''}`}</option>{roles.map(r => <option key={r} value={r}>{r}</option>)}</select></td>
                     <td>{lineaTxt(f.linea)}</td>
+                    <td><span className="bon-vino" role="group" aria-label={`¿Vino ${f.nombre}?`}>
+                      <button type="button" className={`si ${f.cobra ? 'on' : ''}`} disabled={soloLectura} onClick={() => cambiar(f.id, { asistencia: 'PRESENTE' })}>Sí</button>
+                      <button type="button" className={`no ${!f.cobra && f.asistencia !== 'SIN MARCACIÓN' ? 'on' : ''}`} disabled={soloLectura} onClick={() => cambiar(f.id, { asistencia: dp.asistencia && dp.asistencia !== 'PRESENTE' ? dp.asistencia : 'NO' })}>No</button>
+                    </span></td>
                     <td><select disabled={soloLectura} className={dp.asistencia && dp.asistencia !== 'PRESENTE' ? 'bon-sel-mal' : ''} value={dp.asistencia || ''} onChange={e => cambiar(f.id, { asistencia: e.target.value || null })} aria-label="Novedad"><option value="">Sin novedad</option>{Object.entries(ASISTENCIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></td>
                     <td className="centro"><input type="checkbox" disabled={soloLectura} checked={!!dp.marcacion} onChange={e => cambiar(f.id, { marcacion: e.target.checked })} aria-label="Marcó" /></td>
                     <td>{f.cobra ? <span className="bon-chip bien">Cobra</span> : <span className="bon-chip mal">{f.motivo || nombreTipo(f.asistencia)}</span>}</td>

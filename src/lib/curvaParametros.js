@@ -1,16 +1,16 @@
 /**
  * Parámetros de la CURVA DE APRENDIZAJE por proceso (Boncheo = bonchador, Clasificación = clasificador).
  * Cada tabla: meta de tallos por hora del proceso y, por día de experiencia, el % mínimo de calidad y el rendimiento mínimo esperado EN TALLOS (fijo, el de la tabla).
- * El «% mínimo de rendimiento» no se guarda: se calcula = tallos esperados ÷ meta por hora × 100 (redondeado). Si cambia la meta, cambia el % y los tallos siguen igual.
+ * v1.54.3: el «% mínimo de rendimiento» se guarda TAL CUAL la tabla oficial (fotos de Boncheo y Clasificación) y se puede editar; ya no se recalcula con la meta.
  * Se guarda en configuracion.curva_aprendizaje (JSON). Si la columna aún no existe, queda en este navegador y se avisa.
  */
 import { supabase } from './supabaseClient';
 
 export const PROCESOS_CURVA = [['boncheo', 'Boncheo', 'bonchador'], ['clasificacion', 'Clasificación', 'clasificador']];
-const filas = tallos => tallos.map((t, i) => ({ dia: i + 3, calidad: 90, tallos: t }));     // del día 3 al día 10
+const filas = (tallos, pcts) => tallos.map((t, i) => ({ dia: i + 3, calidad: 90, pct: pcts[i], tallos: t }));     // del día 3 al día 10, tal cual la tabla oficial
 export const CURVA_POR_DEFECTO = {
-  boncheo: { metaHora: 450, filas: filas([44, 87, 131, 175, 218, 262, 306, 350]) },
-  clasificacion: { metaHora: 550, filas: filas([56, 112, 169, 225, 281, 337, 393, 450]) },
+  boncheo: { metaHora: 450, filas: filas([44, 87, 131, 175, 218, 262, 306, 350], [10, 19, 29, 39, 49, 58, 68, 78]) },
+  clasificacion: { metaHora: 550, filas: filas([56, 112, 169, 225, 281, 337, 393, 450], [10, 20, 31, 41, 51, 61, 72, 82]) },
 };
 const LOCAL = 'tm_curva_parametros';
 const num = (v, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : null; };
@@ -24,7 +24,12 @@ export function normalizarCurva(v) {
     const fs = nueva ? p.filas : base.filas;
     out[k] = {
       metaHora: !nueva || p?.metaHora == null || p.metaHora === '' ? base.metaHora : num(p.metaHora, 1, 100000),
-      filas: fs.map(f => ({ dia: num(f.dia, 1, 365) ?? 1, calidad: num(f.calidad, 0, 100) ?? 0, tallos: num(f.tallos, 0, 100000) ?? 0 })).sort((a, b) => a.dia - b.dia),
+      filas: fs.map(f => {
+        const dia = num(f.dia, 1, 365) ?? 1, tallos = num(f.tallos, 0, 100000) ?? 0;
+        const oficial = base.filas.find(x => x.dia === dia && x.tallos === tallos);      // misma fila de la tabla oficial: su % tal cual
+        const pct = f.pct != null && f.pct !== '' ? num(f.pct, 0, 1000) : oficial ? oficial.pct : Math.round(tallos / base.metaHora * 100);
+        return { dia, calidad: num(f.calidad, 0, 100) ?? 0, pct: pct ?? 0, tallos };
+      }).sort((a, b) => a.dia - b.dia),
     };
   }
   return out;

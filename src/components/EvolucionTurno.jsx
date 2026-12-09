@@ -1,3 +1,4 @@
+import { contienePalabras } from '../lib/personasUtil';
 import { useEffect, useMemo, useState } from 'react';
 import { getHorasTurno } from '../lib/db';
 import { evaluarTodos, fusionarHoras, resumenGrupo } from '../lib/evolucionHoras';
@@ -33,7 +34,7 @@ export default function EvolucionTurno({ filas, metaHora = 470 }) {
     return evaluarTodos(fusionarHoras(filas, guardadas.filter(g => !fechas.size || fechas.has(g.fecha))), metaHora);
   }, [filas, guardadas, metaHora]);
   const g = useMemo(() => resumenGrupo(lista), [lista]);
-  const vista = useMemo(() => lista.filter(x => (filtro === 'todas' || x.tendencia === filtro) && (!q.trim() || `${x.nombre} ${x.mesa ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()))), [lista, filtro, q]);
+  const vista = useMemo(() => lista.filter(x => (filtro === 'todas' || x.tendencia === filtro) && (!q.trim() || contienePalabras(`${x.nombre} ${x.mesa ?? ''}`, q))), [lista, filtro, q]);
   if (!lista.length) return null;
   const visibles = vista.slice(0, limite), todasAbiertas = visibles.length > 0 && visibles.every(x => abiertas.has(x.id));
   const alternarUna = id => setAbiertas(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });

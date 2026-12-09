@@ -176,3 +176,12 @@ html[data-tema="oscuro"] .cv-esperado{ background:var(--panel,#1c2a22) }
 
 .cv-asociar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:6px 0 10px; padding:9px 14px; border-left:4px solid #C9932B; background:rgba(201,147,43,.10); border-radius:8px; font-size:13px; }
 .cv-asociar .btn-secondary{ margin-left:auto; }
+
+/* v1.53.4 · Personas: cuadre del libro con la app */
+.pe-cuadre{ background:var(--white); border-radius:16px; padding:16px 18px; margin:0 0 14px; box-shadow:0 2px 10px rgba(15,61,34,.08); }
+.pe-cuadre.ok{ border-left-color:var(--primary); }
+.pe-cuadre.alerta{ border-left-color:#C9932B; }
+.pe-cuadre h3{ font-size:16px; color:var(--primary-dark); display:flex; gap:8px; align-items:center; }
+.pe-cuadre.ok h3 i{ color:var(--primary); } .pe-cuadre.alerta h3 i{ color:#C9932B; }
+.pe-cuadre-item{ background:none; border:0; padding:2px 0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.pe-cuadre-item:hover, .pe-cuadre-item:focus-visible{ color:var(--primary); text-decoration:underline; }

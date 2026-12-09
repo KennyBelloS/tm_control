@@ -10,7 +10,7 @@
 .pev-texto small{ display:block; font-size:clamp(14px, 1.7vw, 24px); font-weight:900; letter-spacing:.16em; text-transform:uppercase; color:var(--c); margin-bottom:8px; } .pev-texto h2{ margin:0; font-size:clamp(30px, 4.6vw, 72px); font-weight:900; line-height:1.05; text-shadow:0 4px 24px rgba(0,0,0,.5); } .pev-texto p{ margin:14px 0 0; font-size:clamp(16px, 2.1vw, 32px); font-weight:600; line-height:1.35; color:rgba(255,255,255,.88); }
 .pev-barra{ position:absolute; left:0; bottom:0; height:8px; width:100%; background:var(--c); transform-origin:left; animation:pev-barra 7s linear both; } @keyframes pev-barra{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
 @media (max-width:760px){ .pev-tarjeta{ flex-direction:column; text-align:center; padding:28px 24px; gap:14px; } }
-@media (prefers-reduced-motion:reduce){ .pev, .pev-tarjeta, .pev-icono, .pev-barra{ animation:none !important; } }
+/* (en Presentar se anima siempre: es para el televisor) */
 /* rótulo de la hora que se está viendo (diapositiva de clasificación) */
 .pres-hora-chip{ display:flex; align-items:center; justify-content:center; gap:10px; width:fit-content; margin:-10px auto 18px; padding:9px 22px; border-radius:26px; font-size:18px; font-weight:700; color:#0F3D22; background:linear-gradient(135deg, #FFE08A, #F4B93A); box-shadow:0 8px 24px -10px rgba(244,185,58,.8); } .pres-hora-chip b{ font-weight:900; font-size:21px; } .pres-hora-chip i{ font-size:17px; }
 

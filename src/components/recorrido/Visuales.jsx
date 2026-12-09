@@ -110,11 +110,11 @@ const Config = () => (
     <div className="rv-roles">{['Administrador', 'Digitador', 'Formador'].map((t, i) => <span key={t} style={d(i, 1.2, .25)}>{t}</span>)}</div>
   </Marco>
 );
-const Resumenes = () => (
-  <Marco titulo="Resúmenes" clase="rv-res">
+const Indirectos = () => (
+  <Marco titulo="Indirectos" clase="rv-res">
     <div className="rv-tarjeta">
-      <div className="rv-cab"><img src={logoUrl} alt="" /><div><b>Resumen semanal</b><small>26/10 al 01/11</small></div></div>
-      <div className="rv-kpis">{[['Tallos', 478536, '▼ 3%'], ['Cumpl.', 86, '▼ 3%'], ['Devol.', 204, '▼ 11%']].map(([n, v, f], i) => <div key={n} style={d(i, .4, .2)}><small>{n}</small><b><Conteo a={v} /></b><em>{f}</em></div>)}</div>
+      <div className="rv-cab"><img src={logoUrl} alt="" /><div><b>Aseguramiento</b><small>Últimas 8 semanas</small></div></div>
+      <div className="rv-kpis">{[['Conform. %', 90, '▼ 3 pts'], ['Auditorías', 151, '▲ 32'], ['Al 100 %', 31, 'de cada 100']].map(([n, v, f], i) => <div key={n} style={d(i, .4, .2)}><small>{n}</small><b><Conteo a={v} /></b><em>{f}</em></div>)}</div>
       <div className="rv-lineas"><i></i><i></i></div>
     </div>
   </Marco>
@@ -145,4 +145,4 @@ const Listo = () => (
   </Marco>
 );
 
-export const VISUAL = { bienvenida: Bienvenida, dashboard: Dashboard, rendimientos: Rendimientos, personas: Personas, reportes: Reportes, ranking: Ranking, lineas: Lineas, clasificacion: Clasificacion, devoluciones: Devoluciones, tic: Tic, presentar: Presentar, tableros: Tableros, config: Config, resumenes: Resumenes, auditoria: Auditoria, seguridad: Seguridad, campana: Campana, listo: Listo };
+export const VISUAL = { bienvenida: Bienvenida, dashboard: Dashboard, rendimientos: Rendimientos, personas: Personas, reportes: Reportes, ranking: Ranking, lineas: Lineas, clasificacion: Clasificacion, devoluciones: Devoluciones, tic: Tic, presentar: Presentar, tableros: Tableros, config: Config, indirectos: Indirectos, auditoria: Auditoria, seguridad: Seguridad, campana: Campana, listo: Listo };

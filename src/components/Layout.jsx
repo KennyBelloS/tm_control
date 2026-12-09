@@ -29,18 +29,20 @@ function PantallaCargando() {
 }
 import CriaturaBorde from '../identidad/criaturas/CriaturaBorde';
 import CapaAmbiente from './efectos/CapaAmbiente';
+import { useEfectos } from '../lib/efectos';
 import PanelEfectos from './efectos/PanelEfectos';
 import DockAuto from './DockAuto';
 import { activarInteraccionesVivas } from '../lib/interaccionesVivas';
 import { activarTablasMovil } from '../lib/tablasMovil';
 import { activarTextosLargos } from '../lib/textosLargos';
+import { activarZoomGraficos } from '../lib/zoomGraficos';
 import { activarHojaFiltros } from '../lib/hojaFiltros';
 import { activarCalendarios } from '../lib/calendarioDom';
 import CalendarioGlobal from './CalendarioGlobal';
 const MODULOS = { '': ['Operación', '01', 'Dashboard'], personas: ['Operación', '02', 'Personas'], rendimientos: ['Operación', '03', 'Rendimientos'], reportes: ['Análisis', '04', 'Reportes'],
   ranking: ['Operación', '05', 'Ranking'], lineas: ['Operación', '06', 'Líneas'], clasificacion: ['Operación', '07', 'Clasificación'], devoluciones: ['Operación', '08', 'Devoluciones'],
   tic: ['Operación', '09', 'TIC'], tableros: ['Gestión', '10', 'Tableros'], ayuda: ['Gestión', '11', 'Cómo se usa'], indirectos: ['Gestión', '12', 'Indirectos'], gerencia: ['Gestión', '13', 'Gerencia'],
-  configuracion: ['Sistema', '14', 'Configuración'], usuarios: ['Sistema', '15', 'Usuarios'], auditoria: ['Sistema', '16', 'Auditoría'], seguridad: ['Sistema', '17', 'Seguridad'], resumenes: ['Sistema', '18', 'Resúmenes'] };
+  configuracion: ['Sistema', '14', 'Configuración'], usuarios: ['Sistema', '15', 'Usuarios'], auditoria: ['Sistema', '16', 'Auditoría'], seguridad: ['Sistema', '17', 'Seguridad'] };
 /** Cabecera grande de cada módulo: solo decoración (aria-hidden); el título real sigue en la barra superior. */
 function HeroModulo({ pathname }) {
   const m = MODULOS[pathname.split('/')[1] || ''];
@@ -75,6 +77,8 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   useEffect(() => { document.documentElement.classList.toggle('menu-abierto', open); }, [open]);   // con el menú abierto en el celular, la página de atrás no se desplaza
   const { temporada } = useTemporada();
+  const { fiesta: fiestaActiva } = useEfectos();
+  const hayFiesta = !!fiestaActiva;
   const { pathname } = useLocation();
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => { document.documentElement.dataset.modulo = pathname.split('/')[1] || 'inicio'; }, [pathname]);   // solo para el tratamiento visual de cada módulo
@@ -103,6 +107,7 @@ export default function Layout() {
   useEffect(() => activarInteraccionesVivas(), []);
   useEffect(() => activarTablasMovil(), []);
   useEffect(() => activarTextosLargos(), []);
+  useEffect(() => activarZoomGraficos(), []);
   useEffect(() => activarHojaFiltros(), []);
   useEffect(() => activarCalendarios(), []);
   useEffect(() => {                                                              // si cambia el ancho del área de contenido (dock, menú plegado, barra de desplazamiento), los gráficos se vuelven a medir y no se salen de su tarjeta
@@ -114,7 +119,7 @@ export default function Layout() {
   }, []);
   return <MenuContext.Provider value={() => setOpen(o => !o)}>
       <div className={`overlay ${open ? 'visible' : ''}`} onClick={() => setOpen(false)} />
-      {!temporada && document.documentElement.dataset.gama !== 'baja' && <CapaAmbiente />}{/* en temporada de bonificaciones (modo rendimiento) no se dibuja el ambiente: aurora, partículas ni aura del cursor */}
+      {(!temporada || hayFiesta) && document.documentElement.dataset.gama !== 'baja' && <CapaAmbiente ligero={!!temporada} />}{/* en temporada de bonificaciones (modo rendimiento) no se dibuja el ambiente: aurora, partículas ni aura del cursor */}
       <CalendarioGlobal />
       {document.documentElement.dataset.gama !== 'baja' && <CriaturaBorde />}{/* equipo modesto: sin la criatura animada (gasta procesador) */}
       <BarraRuta />
