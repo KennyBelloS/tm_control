@@ -7,7 +7,7 @@ const CUAD = [
   { k: 'lista', x: 1, y: 1, t: 'Adelantadas', d: 'Producen y suben: se pueden aprobar antes', i: 'fa-user-check' },
   { k: 'frena', x: 1, y: 0, t: 'Van bien, pero se frenan', d: 'Vigilar que no se estanquen', i: 'fa-magnifying-glass' },
   { k: 'aprende', x: 0, y: 1, t: 'Atrasadas, pero aprenden rápido', d: 'Darles tiempo: van a llegar', i: 'fa-arrow-trend-up' },
-  { k: 'riesgo', x: 0, y: 0, t: 'Ni llegan ni suben', d: 'Reforzar con la formadora o decidir', i: 'fa-circle-exclamation' },
+  { k: 'riesgo', x: 0, y: 0, t: 'Ni llegan ni suben', d: 'Reforzar con el formador o decidir', i: 'fa-circle-exclamation' },
 ];
 
 /**

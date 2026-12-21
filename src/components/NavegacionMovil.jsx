@@ -33,7 +33,7 @@ export default function NavegacionMovil() {
   }, []);
   const grupos = useMemo(() => [
     ['Principal', MODULOS_PRINCIPALES.filter(m => puedeVer(rol, m.key))],
-    ['Gestión', MODULOS_GESTION.filter(m => puedeVer(rol, m.key) && (!m.temporada || temporada))],
+    ['Gestión', MODULOS_GESTION.filter(m => puedeVer(rol, m.key) && (!m.temporada || temporada) && (!m.sinTemporada || !temporada))],
     ['Técnico', MODULOS_TECNICOS.filter(m => puedeVer(rol, m.key))]
   ].filter(([, l]) => l.length), [rol, temporada]);
   const todos = grupos.flatMap(([, l]) => l);

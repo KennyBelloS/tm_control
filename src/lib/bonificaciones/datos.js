@@ -174,9 +174,9 @@ export async function borrarCorte(id) {
   if (error) throw amigable(error);
 }
 /** Libera espacio al terminar: borra lo diario de la temporada (personas, días, líneas). Parámetros y cortes de pago se conservan. */
-export async function vaciarDiarioTemporada(temporadaId) {
+export async function vaciarDiarioTemporada(temporadaId, clave) {
   for (const t of ['bon_dia_persona', 'bon_dia_linea', 'bon_dia', 'bon_personas']) {
-    const { error } = await bon.from(t).delete().eq('temporada_id', temporadaId);
+    const { error } = await bon.from(t).delete().eq('temporada_id', temporadaId);   // v1.56.3: pide la clave
     if (error) throw amigable(error);
   }
 }

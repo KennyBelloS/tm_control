@@ -46,7 +46,7 @@ export default function ResumenForm({ lista, todos, filtro, ctx }) {
     try { await actualizarFormacion(a.f.id, { dias: a.n + 3 }); avisar(`${a.persona.nombre}: formación extendida a ${a.n + 3} días.`); ctx.recargar(); } catch (e) { avisar(e.message, 'error'); }
   };
 
-  if (!todos.length) return <div className="fo-bloque fo-vacio"><i className="fa-solid fa-graduation-cap"></i><h3>Todavía no hay nadie en formación</h3><p>Pon a una persona en formación (con su formadora, línea y fecha de inicio) y desde ese día verás cómo le va cada día contra lo esperado.</p>{ctx.editar && <button className="btn-primary" onClick={() => ctx.irA('asignar')}><i className="fa-solid fa-user-plus"></i> Poner en formación</button>}</div>;
+  if (!todos.length) return <div className="fo-bloque fo-vacio"><i className="fa-solid fa-graduation-cap"></i><h3>Todavía no hay nadie en formación</h3><p>Pon a una persona en formación (con su formador, línea y fecha de inicio) y desde ese día verás cómo le va cada día contra lo esperado.</p>{ctx.editar && <button className="btn-primary" onClick={() => ctx.irA('asignar')}><i className="fa-solid fa-user-plus"></i> Poner en formación</button>}</div>;
   if (!lista.length) return <div className="fo-bloque fo-vacio"><i className="fa-solid fa-filter"></i><h3>Nadie con esos filtros</h3><p>Cambia o quita los filtros para ver a las personas en formación.</p></div>;
 
   return (
@@ -89,7 +89,7 @@ export default function ResumenForm({ lista, todos, filtro, ctx }) {
         {vistaP === 'tarjetas' && <TarjetasForm lista={lista} abrir={ctx.abrir} />}
         {vistaP === 'mapa' && <>
         <div className="fo-leyenda" aria-label="Colores">
-          <span><i className="fo-c-destacado"></i>≥110 %</span><span><i className="fo-c-en_camino"></i>90–110 %</span><span><i className="fo-c-atencion"></i>75–90 %</span><span><i className="fo-c-riesgo"></i>&lt;75 %</span><span><i className="fo-c-adapt"></i>adaptación (sin mínimo)</span><span><i className="fo-c-falta"></i>sin registro</span>
+          <span><i className="fo-c-destacado"></i>≥110 %</span><span><i className="fo-c-en_camino"></i>90–110 %</span><span><i className="fo-c-atencion"></i>75–90 %</span><span><i className="fo-c-riesgo"></i>&lt;75 %</span><span><i className="fo-c-adapt"></i>flor nacional / sin medir</span><span><i className="fo-c-falta"></i>sin registro</span>
         </div>
         <div className="fo-mapa-caja">
           <table className="fo-mapa">
@@ -99,9 +99,9 @@ export default function ResumenForm({ lista, todos, filtro, ctx }) {
               {Array.from({ length: maxDias }, (_, i) => {
                 const d = a.dias[i];
                 if (!d) return <td key={i} className="fo-m-no"></td>;
-                const cls = d.rend != null ? (d.pct != null ? `fo-c-${pctTono(d.pct)}` : 'fo-c-adapt') : d.futuro || d.cerrado ? 'fo-c-futuro' : 'fo-c-falta';
+                const cls = d.rend != null ? (d.pct != null ? `fo-c-${pctTono(d.pct)}` : 'fo-c-adapt') : d.futuro || d.cerrado ? 'fo-c-futuro' : d.flor === 'nacional' && !d.falta ? 'fo-c-adapt' : 'fo-c-falta';
                 const tip = `Día ${d.n} · ${fCorta(d.fecha)}${d.rend != null ? ` · ${d.rend} t/h` : d.futuro ? ' · todavía no' : ' · sin registro'}${d.esperado ? ` · esperado ${d.esperado}` : ' · adaptación'}${d.pct != null ? ` · ${d.pct} %` : ''}${d.dev ? ` · ${d.dev} devoluciones` : ''}${d.manual ? ' · punto manual' : ''}`;
-                return <td key={i} className={cls} title={tip}>{d.rend != null ? <><b>{d.rend}</b>{d.pct != null && <small>{d.pct}%</small>}</> : d.futuro || d.cerrado ? '' : '—'}{d.dev ? <u title={`${d.dev} devoluciones`}>{d.dev}</u> : null}</td>;
+                return <td key={i} className={cls} title={tip}>{d.rend != null ? <><b>{d.rend}</b>{d.pct != null && <small>{d.pct}%</small>}{d.prestado && <small title={`Con el código ${d.prestado.codigo || d.prestado.id}`}>⇄</small>}</> : d.futuro || d.cerrado ? '' : d.flor === 'nacional' && !d.falta ? <small>Nac.</small> : '—'}{d.dev ? <u title={`${d.dev} devoluciones`}>{d.dev}</u> : null}</td>;
               })}
               <td className="fo-m-proy">{a.proy != null && a.estandar ? <span className={a.proy >= a.estandar ? 'ok' : a.proy >= a.estandar * 0.9 ? 'medio' : 'bajo'}>{nf(a.proy)}<small> / {nf(a.estandar)}</small></span> : a.alcanzo ? <span className="ok">Logrado</span> : '—'}</td>
               {ctx.hayDevoluciones && <td className="fo-m-dev">{a.devTotal == null ? '—' : a.devTotal}</td>}
@@ -117,7 +117,7 @@ export default function ResumenForm({ lista, todos, filtro, ctx }) {
       {/* 5. Por formadora / línea */}
       <section className="fo-bloque" aria-label="Comparación">
         <header className="fo-cab fo-cab-fila"><div><h3><i className="fa-solid fa-people-group"></i> ¿Cómo va cada {grupo === 'formadora' ? 'formadora' : 'línea'}?</h3><p>Personas en formación y terminadas (últimos 120 días) con los filtros de arriba.</p></div>
-          <div className="fuente-toggle" role="tablist"><button className={grupo === 'formadora' ? 'activo' : ''} onClick={() => setGrupo('formadora')}>Formadora</button><button className={grupo === 'linea' ? 'activo' : ''} onClick={() => setGrupo('linea')}>Línea</button></div></header>
+          <div className="fuente-toggle" role="tablist"><button className={grupo === 'formadora' ? 'activo' : ''} onClick={() => setGrupo('formadora')}>Formador</button><button className={grupo === 'linea' ? 'activo' : ''} onClick={() => setGrupo('linea')}>Línea</button></div></header>
         <Comparacion lista={lista} clave={grupo} hayDev={ctx.hayDevoluciones} />
       </section>
     </div>
@@ -142,7 +142,7 @@ function Comparacion({ lista, clave, hayDev }) {
   const maxPct = Math.max(130, ...filas.map(f => f.pct || 0));
   return (
     <div className="fo-comp-caja"><table className="fo-comp">
-      <thead><tr><th>{clave === 'formadora' ? 'Formadora' : 'Línea'}</th><th>Personas</th><th>% de lo esperado (promedio)</th><th>En camino</th><th>En riesgo</th><th>Llegan al estándar</th><th>Aprobadas</th>{hayDev && <th>Devol./día</th>}</tr></thead>
+      <thead><tr><th>{clave === 'formadora' ? 'Formador' : 'Línea'}</th><th>Personas</th><th>% de lo esperado (promedio)</th><th>En camino</th><th>En riesgo</th><th>Llegan al estándar</th><th>Aprobadas</th>{hayDev && <th>Devol./día</th>}</tr></thead>
       <tbody>{filas.map(f => <tr key={f.nombre}>
         <th scope="row">{f.nombre}</th>
         <td className="fo-num">{f.curso}<small> en curso · {f.total} total</small></td>

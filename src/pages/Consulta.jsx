@@ -34,7 +34,7 @@ export default function Consulta() {
       else if (r.limite) setAviso('Demasiados intentos seguidos. Espera un minuto y vuelve a intentar.');
       else if (r.error === 'nombre_corto') setAviso('Escribe tu nombre y al menos un apellido.');
       else if (r.requiere_codigo) setAviso('Escribe también tu código.');
-      else if (r.sin_resultado) setAviso('No encontramos a nadie con ese nombre. Revisa cómo está escrito o pregunta a tu formadora.');
+      else if (r.sin_resultado) setAviso('No encontramos a nadie con ese nombre. Revisa cómo está escrito o pregunta a tu formador.');
       else if (r.coincidencias) setOpciones(r.coincidencias);
       else if (r.tic) { setRes(r); setOpciones(null); programarBorrado(); }
     } catch { setAviso('No pudimos conectar. Revisa tu internet e inténtalo de nuevo.'); }
@@ -45,7 +45,7 @@ export default function Consulta() {
     <main className="cr-pagina" onPointerDown={() => res && programarBorrado()}>
       <div className="cr-aire" aria-hidden="true" />
       {estado === 'cargando' && <div className="cr-msg" role="status"><img src={logo} alt="" /><p>Verificando…</p></div>}
-      {estado === 'invalida' && <div className="cr-msg" role="alert"><img src={logo} alt="" /><h1>Código no válido</h1><p>Este QR ya venció o fue retirado. Pide a tu formadora que te muestre uno vigente.</p></div>}
+      {estado === 'invalida' && <div className="cr-msg" role="alert"><img src={logo} alt="" /><h1>Código no válido</h1><p>Este QR ya venció o fue retirado. Pide a tu formador que te muestre uno vigente.</p></div>}
       {estado === 'sinred' && <div className="cr-msg" role="alert"><img src={logo} alt="" /><h1>Sin conexión</h1><p>Revisa tu internet e inténtalo de nuevo.</p><button type="button" className="btn-primary" onClick={() => location.reload()}>Reintentar</button></div>}
       {estado === 'ok' && !res && (
         <form className="cn-tarjeta" onSubmit={e => { e.preventDefault(); consultar(); }}>

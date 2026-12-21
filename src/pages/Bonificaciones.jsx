@@ -20,6 +20,7 @@ import ParametrosBon from '../components/bonificaciones/ParametrosBon';
 import CortesBon from '../components/bonificaciones/CortesBon';
 import { fFecha } from '../components/bonificaciones/util';
 import '../styles/bonificaciones.css';
+import GuiaVideo from '../components/GuiaVideo';
 
 const TABS = [['inicio', 'Inicio', 'fa-house'], ['diario', 'Diario (todo)', 'fa-table-list'], ['resumen', 'Resumen', 'fa-chart-column'], ['dia', 'Día a día', 'fa-calendar-days'], ['parejas', 'Parejas', 'fa-people-arrows'],
   ['asistencia', 'Asistencia', 'fa-user-check'], ['calidad', 'Calidad', 'fa-clipboard-check'], ['extras', 'Horas extras', 'fa-stopwatch'], ['personas', 'Personas', 'fa-users'],
@@ -94,6 +95,7 @@ export default function Bonificaciones() {
                 <span className={`bon-punto ${t.activa ? 'on' : ''}`}></span>
                 <div><strong>{t.nombre}</strong><small>{t.activa ? 'Temporada activa · modo rendimiento encendido' : 'Temporada cerrada · solo consulta'} · {fFecha(t.inicio)} → {fFecha(t.fin)}</small></div>
               </div>
+              <GuiaVideo modulo="bonificaciones" temporadaId={t.id} auto={t.activa !== false} />
               {(temporadas || []).length > 1 && (
                 <label className="bon-selector">Ver temporada
                   <select value={t.id} onChange={e => setElegida(Number(e.target.value))}>

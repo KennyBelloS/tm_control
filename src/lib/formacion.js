@@ -1,11 +1,14 @@
 /**
- * FORMACIÓN — personas en sus días de formación (por defecto 10) con su formadora, línea y proceso.
+ * FORMACIÓN — personas en sus días de formación (por defecto 9) con su formador, línea y proceso.
  * Tabla `bon_formacion` en la BASE DE BONIFICACIONES (supabase/formacion_bonificaciones.sql), por el servidor /api/bonificaciones como el resto de la temporada.
  *
  * Reglas (todas visibles en pantalla):
  *  · Días de formación = días hábiles desde la fecha de inicio (el domingo no cuenta). Día 1 = la fecha de inicio.
- *  · Lo esperado de cada día sale de la tabla «Curva de aprendizaje» de Configuración (por proceso, del día 3 al 10, en tallos/hora).
- *    Días 1 y 2: adaptación, sin mínimo. Días después del último de la tabla: se usa el último (el «estándar de salida»).
+ *  · Lo esperado de cada día sale de la «Curva de aprendizaje» de Configuración: curva progresiva que el último día (9) llega al 80 % de la meta.
+ *    Días después del último de la tabla: se usa el último (el «estándar de salida»).
+ *  · v1.58.0 · BITÁCORA (bon_formacion_dia): qué hizo cada día, flor nacional o exportación y CÓDIGO TEMPORAL. Los días con código temporal,
+ *    el rendimiento y las devoluciones de ese código se le cuentan a la persona en formación (solo aquí, en Formación; nada cambia en otros módulos).
+ *    Flor automática: con rendimiento ese día = exportación; asistió sin rendimiento = nacional. Un día con bitácora «asistió» no cuenta como falta.
  *  · % de lo esperado = rendimiento real del día ÷ esperado de ese día.
  *  · Semáforo del último día trabajado: ≥110 % destacado · 90–110 % en camino · 75–90 % atención · <75 % en riesgo.
  *  · También queda «en riesgo» con 2 días seguidos bajo el 90 %, con 2 o más días hábiles sin registro, o si la proyección al último día no llega al 90 % del estándar.
@@ -43,7 +46,7 @@ export function fechasFormacion(inicio, n) {
   while (out.length < n) { if (d.getUTCDay() !== 0) out.push(aISO(d)); d.setUTCDate(d.getUTCDate() + 1); }
   return out;
 }
-export const finPrevisto = f => fechasFormacion(f.fecha_inicio, Number(f.dias) || 10).at(-1);
+export const finPrevisto = f => fechasFormacion(f.fecha_inicio, Number(f.dias) || 9).at(-1);
 /** Período en que la persona estuvo (o está) en formación: del inicio al último día previsto o al cierre, lo que pase primero. */
 export function periodoFormacion(f) {
   const fin = finPrevisto(f);
@@ -64,7 +67,7 @@ function errorAmigable(error) {
   return error instanceof Error ? error : new Error(error?.message || 'No se pudo guardar.');
 }
 export async function crearFormacion(r) {
-  const fila = { persona_id: Number(r.persona_id), formadora_id: r.formadora_id ? Number(r.formadora_id) : null, linea_id: r.linea_id ? Number(r.linea_id) : null, proceso: r.proceso || 'boncheo', fecha_inicio: r.fecha_inicio, dias: Number(r.dias) || 10, nota: r.nota || null };
+  const fila = { estado: 'formacion', persona_id: Number(r.persona_id), formadora_id: r.formadora_id ? Number(r.formadora_id) : null, linea_id: r.linea_id ? Number(r.linea_id) : null, proceso: r.proceso || 'boncheo', fecha_inicio: r.fecha_inicio, dias: Number(r.dias) || 9, nota: r.nota || null };
   const { error } = await bon.from('bon_formacion').insert(fila);
   if (error) throw errorAmigable(error);
   olvidarPeriodos();
@@ -81,6 +84,43 @@ export async function borrarFormacion(id) {
   if (error) throw errorAmigable(error);
   olvidarPeriodos();
 }
+
+/* ------------------------------ Bitácora diaria (v1.58.0) ------------------------------ */
+const sinTablaDia = e => ['42P01', 'PGRST205'].includes(e?.code) || /bon_formacion_dia/.test(e?.message || '') && /does not exist|schema cache|Could not find/i.test(e?.message || '');
+/** Bitácora de varias formaciones → { porFormacion: Map(id → Map(fecha → fila)), sinTabla }. */
+export async function listarBitacora(ids) {
+  const porFormacion = new Map();
+  const lista = [...new Set((ids || []).map(Number))];
+  for (let i = 0; i < lista.length; i += 200) {
+    const { data, error } = await bon.from('bon_formacion_dia').select('*').in('formacion_id', lista.slice(i, i + 200)).order('fecha').limit(5000);
+    if (error) { if (sinTablaDia(error)) return { porFormacion, sinTabla: true }; throw new Error(error.message || 'No se pudo leer la bitácora.'); }
+    for (const r of data || []) { const m = porFormacion.get(Number(r.formacion_id)) || new Map(); m.set(String(r.fecha).slice(0, 10), r); porFormacion.set(Number(r.formacion_id), m); }
+  }
+  return { porFormacion, sinTabla: false };
+}
+/** Guarda (o actualiza) lo de un día. */
+export async function guardarDia(r) {
+  const n = v => (v === '' || v == null ? null : Math.max(0, Math.min(1000, Math.round(Number(v)) || 0)));
+  const fila = {
+    formacion_id: Number(r.formacion_id), fecha: r.fecha, asistio: r.asistio !== false, labor: r.labor || null, flor: r.flor || null,
+    codigo_temporal: r.codigo_temporal ? String(r.codigo_temporal).trim().slice(0, 20) : null, codigo_persona_id: r.codigo_persona_id ? Number(r.codigo_persona_id) : null,
+    temas: Array.isArray(r.temas) ? r.temas.slice(0, 30) : [], af_muestra: n(r.af_muestra), af_defectos: n(r.af_defectos), af_items: Array.isArray(r.af_items) ? r.af_items.slice(0, 60) : [],
+    nota: r.nota ? String(r.nota).slice(0, 500) : null, actualizado_en: new Date().toISOString(),
+  };
+  if (fila.af_muestra != null && fila.af_defectos != null && fila.af_defectos > fila.af_muestra) throw new Error('Los defectos no pueden ser más que la muestra revisada.');
+  const { error } = await bon.from('bon_formacion_dia').upsert(fila, { onConflict: 'formacion_id,fecha' });
+  if (error) {
+    if (sinTablaDia(error)) throw new Error('Falta preparar la base: corre supabase/formacion_bitacora_bonificaciones.sql en la base de BONIFICACIONES.');
+    if (error.code === '42501' || /permiso/i.test(error.message || '')) throw new Error(error.message || 'Tu usuario no puede llenar la bitácora.');
+    throw new Error(error.message || 'No se pudo guardar el día.');
+  }
+}
+export async function borrarDia(formacionId, fecha) {
+  const { error } = await bon.from('bon_formacion_dia').delete().eq('formacion_id', Number(formacionId)).eq('fecha', fecha);
+  if (error) throw new Error(error.message || 'No se pudo quitar el día.');
+}
+/** Conformidad de la ayuda frecuente: (muestra − defectos) ÷ muestra × 100. */
+export const conformidad = r => (r && Number(r.af_muestra) > 0 && r.af_defectos != null ? Math.round((Number(r.af_muestra) - Number(r.af_defectos)) / Number(r.af_muestra) * 100) : null);
 
 /* ------- Quién está en formación en una fecha (para sacarlos del Ranking y de las alertas) ------- */
 let cache = null, cacheT = 0;
@@ -143,6 +183,16 @@ export async function cargarAnalisis(formaciones, personas, avance) {
     }));
     hechas += Math.min(5, ids.length - i); avance?.(`Leyendo el rendimiento… ${hechas} de ${ids.length}`);
   }
+  // v1.58.0 · bitácora y CÓDIGOS TEMPORALES: el rendimiento de ese código en esos días se le cuenta a la persona en formación
+  let bitacora = { porFormacion: new Map(), sinTabla: false };
+  try { bitacora = await listarBitacora(formaciones.map(f => f.id)); } catch { /* sin bitácora: se ve lo demás */ }
+  const prestados = new Map();                                       // dueño del código → Set(fechas)
+  for (const m of bitacora.porFormacion.values()) for (const [fecha, r] of m) if (r.codigo_persona_id) { const s = prestados.get(Number(r.codigo_persona_id)) || new Set(); s.add(fecha); prestados.set(Number(r.codigo_persona_id), s); }
+  const porCodigo = new Map();                                       // dueño → Map(fecha → punto)
+  for (const [id, fechas] of prestados) {
+    const fs = [...fechas].sort();
+    try { const filas = await getHistorico({ desde: fs[0], hasta: fs.at(-1), colaboradorId: id }); porCodigo.set(id, new Map(puntosDia(agruparBoncheoPorDia(filas)).filter(p => fechas.has(p.clave)).map(p => [p.clave, p]))); } catch { porCodigo.set(id, new Map()); }
+  }
   for (const m of manual.filas || []) {                                  // puntos manuales: solo donde la base no tiene ese día
     if (m.persona_id == null || m.hora) continue;
     const mp = porPersona.get(Number(m.persona_id)); const fecha = String(m.fecha).slice(0, 10);
@@ -155,30 +205,44 @@ export async function cargarAnalisis(formaciones, personas, avance) {
     const { dias, personas: pDev } = await traerDevolucionesRango(desde, hoy);
     if (pDev.length) {
       hayDevoluciones = true;
-      const app = (personas || []).filter(p => ids.includes(Number(p.id)));
+      const conPrestados = new Set([...ids, ...prestados.keys()]);
+      const app = (personas || []).filter(p => conPrestados.has(Number(p.id)));
       const emp = emparejarConDevoluciones(app, pDev.map(p => ({ id: p.colaborador_id, nombre: p.nombre, codigo: p.codigo })));
       const porDev = new Map();
       for (const d of dias) { const m = porDev.get(d.colaborador_id) || new Map(); m.set(d.fecha, (m.get(d.fecha) || 0) + Number(d.total || 0)); porDev.set(d.colaborador_id, m); }
       for (const p of app) { const dv = emp.get(p.id); devPorPersona.set(Number(p.id), dv ? (porDev.get(dv.id) || new Map()) : null); }
     }
   } catch { /* sin módulo de devoluciones: se muestra «sin datos» */ }
-  return { curva, porPersona, devPorPersona, hayDevoluciones, hoy };
+  return { curva, porPersona, devPorPersona, hayDevoluciones, hoy, bitacora: bitacora.porFormacion, sinBitacora: bitacora.sinTabla, porCodigo, nombres: new Map((personas || []).map(p => [Number(p.id), p.nombre])) };
 }
 
 /** Día a día y diagnóstico de UNA formación. */
 export function analizarFormacion(f, base) {
   const { curva, porPersona, devPorPersona, hayDevoluciones, hoy } = base;
-  const n = Number(f.dias) || 10;
+  const bit = base.bitacora?.get(Number(f.id)) || new Map();
+  const n = Number(f.dias) || 9;
   const fechas = fechasFormacion(f.fecha_inicio, n);
   const per = periodoFormacion(f);
   const pts = porPersona.get(Number(f.persona_id)) || new Map();
   const dev = devPorPersona.get(Number(f.persona_id));
   const dias = fechas.map((fecha, i) => {
-    const d = i + 1, p = pts.get(fecha), esp = esperadoDia(curva, f.proceso, d);
+    const d = i + 1, b = bit.get(fecha) || null, esp = esperadoDia(curva, f.proceso, d);
+    const dueno = b?.codigo_persona_id ? Number(b.codigo_persona_id) : null;
+    // con código temporal: lo de ese código ese día; si además tiene registros propios, se usan los propios
+    const propio = pts.get(fecha), ajeno = dueno ? base.porCodigo?.get(dueno)?.get(fecha) : null;
+    const p = propio || ajeno || null;
     const futuro = fecha > hoy, cerrado = fecha > per.hasta;
     const rend = p ? Math.round(p.y) : null;
+    const devDueno = dueno && !propio ? devPorPersona.get(dueno) : null;
+    const devDia = devDueno ? (devDueno.get(fecha) ?? 0) : dev ? (dev.get(fecha) ?? 0) : null;
+    const flor = b?.flor || (rend != null ? 'exportacion' : b && b.asistio !== false && ['boncheo', 'clasificacion'].includes(b.labor || f.proceso) ? 'nacional' : null);
+    const falta = b ? b.asistio === false : false;
     return { n: d, fecha, futuro, cerrado, esperado: esp, rend, tallos: p?.tallos ?? null, horas: p?.horas ?? null, manual: !!p?.manual,
-      pct: rend != null && esp ? Math.round(rend / esp * 100) : null, dev: dev ? (dev.get(fecha) ?? 0) : null, sinRegistro: !p && !futuro && !cerrado && fecha < hoy };
+      pct: rend != null && esp ? Math.round(rend / esp * 100) : null, dev: devDia, bitacora: b, flor, falta,
+      prestado: !propio && ajeno ? { id: dueno, codigo: b.codigo_temporal, nombre: base.nombres?.get(dueno) || `ID ${dueno}` } : null,
+      codigoSinDatos: dueno && !propio && !ajeno ? { id: dueno, codigo: b.codigo_temporal, nombre: base.nombres?.get(dueno) || `ID ${dueno}` } : null,
+      af: conformidad(b),
+      sinRegistro: !p && !futuro && !cerrado && fecha < hoy && !(b && b.asistio !== false) };
   });
   const pasados = dias.filter(d => !d.futuro && !d.cerrado);
   const trabajados = dias.filter(d => d.rend != null);
@@ -200,10 +264,13 @@ export function analizarFormacion(f, base) {
     }
   }
   const alcanzo = estandar ? trabajados.find(d => d.rend >= estandar) || null : null;
-  const ausencias = pasados.filter(d => d.sinRegistro).length;
+  const ausencias = pasados.filter(d => d.sinRegistro || d.falta).length;
+  const conAF = dias.filter(d => d.af != null), afProm = conAF.length ? Math.round(conAF.reduce((a, d) => a + d.af, 0) / conAF.length) : null;
+  const diasNacional = dias.filter(d => d.flor === 'nacional').length, diasPrestado = dias.filter(d => d.prestado).length;
+  const temasVistos = new Set(dias.flatMap(d => (Array.isArray(d.bitacora?.temas) ? d.bitacora.temas : [])));
   const ultimas2 = conMeta.slice(-2);
   const dosBajo = ultimas2.length === 2 && ultimas2.every(d => d.pct < 90);
-  const devTotal = hayDevoluciones && dev ? trabajados.reduce((a, d) => a + (d.dev || 0), 0) : null;
+  const devTotal = hayDevoluciones && (dev || diasPrestado) ? trabajados.reduce((a, d) => a + (d.dev || 0), 0) : null;
   const promPct = conMeta.length ? Math.round(conMeta.reduce((a, d) => a + d.pct, 0) / conMeta.length) : null;
   // tendencia: cuánto sube (o baja) por día trabajado, en tallos/hora (mínimos cuadrados)
   let pendiente = null;
@@ -214,20 +281,22 @@ export function analizarFormacion(f, base) {
   if (ultimoMeta) razones.push(`Último día con mínimo (día ${ultimoMeta.n}): ${ultimoMeta.rend} t/h = ${ultimoMeta.pct} % de lo esperado (${ultimoMeta.esperado}).`);
   else if (trabajados.length) razones.push('Va en los días de adaptación (sin mínimo todavía).');
   if (dosBajo) { semaforo = semaforo === 'destacado' || semaforo === 'en_camino' ? 'atencion' : 'riesgo'; razones.push('Dos días seguidos por debajo del 90 % de lo esperado.'); }
-  if (ausencias >= 2) { semaforo = 'riesgo'; razones.push(`${ausencias} días hábiles sin registro de producción.`); } else if (ausencias === 1) razones.push('Un día hábil sin registro de producción.');
+  if (ausencias >= 2) { semaforo = 'riesgo'; razones.push(`${ausencias} días hábiles sin registro (ni producción ni bitácora) o con falta.`); } else if (ausencias === 1) razones.push('Un día hábil sin registro (ni producción ni bitácora) o con falta.');
+  if (diasPrestado) razones.push(`${diasPrestado} día${diasPrestado === 1 ? '' : 's'} con código temporal: su rendimiento sale de ese código.`);
+  if (afProm != null) { razones.push(`Ayuda frecuente: conformidad promedio ${afProm} % (${conAF.length} revisión${conAF.length === 1 ? '' : 'es'}).`); if (afProm < 80 && semaforo === 'destacado') semaforo = 'en_camino'; }
   if (proy != null && estandar && f.estado === 'formacion' && diaActual < n && proy < estandar * 0.9) { if (semaforo !== 'riesgo') semaforo = semaforo === 'destacado' ? 'en_camino' : 'atencion'; if (proy < estandar * 0.75) semaforo = 'riesgo'; razones.push(`A este ritmo llegaría al día ${n} con ≈${proy} t/h; el estándar de salida es ${estandar}.`); }
-  if (alcanzo) razones.push(`Alcanzó el estándar de salida (${estandar} t/h) el día ${alcanzo.n}.`);
+  if (alcanzo) razones.push(`Alcanzó el estándar de salida (${estandar} t/h) el día ${alcanzo.n}${alcanzo.prestado ? ` con el código temporal ${alcanzo.prestado.codigo || alcanzo.prestado.id} (${alcanzo.prestado.nombre}): confirmar que lo bonchó sola` : ''}.`);
 
   // qué hacer (decisión sugerida)
   let accion = null;
   const termina = f.estado === 'formacion' && per.hasta <= hoy;
   if (f.estado !== 'formacion') accion = null;
   else if (termina) accion = (ultimo && estandar && ultimo.rend >= estandar * 0.9) ? { t: 'Terminó sus días: lista para aprobar', tipo: 'aprobar' } : { t: 'Terminó sus días sin llegar al estándar: decidir si se extiende o no continúa', tipo: 'decidir' };
-  else if (alcanzo && diaActual < n) accion = { t: `Ya produce al estándar de salida desde el día ${alcanzo.n}: se puede aprobar antes`, tipo: 'aprobar' };
+  else if (alcanzo && diaActual < n) accion = alcanzo.prestado ? { t: `Llegó al estándar el día ${alcanzo.n} con un código temporal: confirmar con el formador antes de aprobar`, tipo: 'seguir' } : { t: `Ya produce al estándar de salida desde el día ${alcanzo.n}: se puede aprobar antes`, tipo: 'aprobar' };
   else if (ausencias >= 2) accion = { t: 'Verificar asistencia: varios días sin registro', tipo: 'asistencia' };
-  else if (semaforo === 'riesgo') accion = { t: 'Reforzar con la formadora: va por debajo de lo esperado', tipo: 'reforzar' };
+  else if (semaforo === 'riesgo') accion = { t: 'Reforzar con el formador: va por debajo de lo esperado', tipo: 'reforzar' };
   else if (semaforo === 'atencion') accion = { t: 'Seguimiento cercano mañana', tipo: 'seguir' };
   if (accion == null && f.estado === 'formacion' && devTotal != null && devTotal > 0 && trabajados.length) { const dpd = devTotal / trabajados.length; if (dpd >= 3) accion = { t: `Revisar calidad: ${dpd.toFixed(1).replace('.', ',')} devoluciones por día`, tipo: 'calidad' }; }
 
-  return { f, dias, fechas, periodo: per, diaActual, n, estandar, trabajados: trabajados.length, ausencias, ultimo, ultimoMeta, proy, alcanzo, devTotal, promPct, pendiente, semaforo, razones, accion, termina };
+  return { f, dias, fechas, periodo: per, diaActual, n, estandar, trabajados: trabajados.length, ausencias, ultimo, ultimoMeta, proy, alcanzo, devTotal, promPct, pendiente, semaforo, razones, accion, termina, afProm, diasNacional, diasPrestado, temasVistos };
 }

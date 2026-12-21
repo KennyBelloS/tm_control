@@ -9,7 +9,7 @@ import { abrirPanelEfectos } from '../lib/efectos';
 const ACCIONES = [
   { to: '/clasificacion', icon: 'fa-file-arrow-up', label: 'Subir reporte de clasificación', clave: 'clasificacion', palabras: 'cargar movimiento excel hora' },
   { to: '/rendimientos', icon: 'fa-upload', label: 'Subir reporte de boncheo', clave: 'rendimientos', palabras: 'cargar turno histórico excel' },
-  { to: '/lineas', icon: 'fa-user-plus', label: 'Asignar personas a una formadora', clave: 'lineas', palabras: 'asignación línea formadora' },
+  { to: '/lineas', icon: 'fa-user-plus', label: 'Asignar personas a un formador', clave: 'lineas', palabras: 'asignación línea formador' },
   { to: '/reportes', icon: 'fa-file-export', label: 'Descargar un reporte', clave: 'reportes', palabras: 'excel pdf imagen semana mes' }
 ];
 
@@ -25,7 +25,7 @@ export default function PaletaComandos() {
   const opciones = useMemo(() => {
     const rol = sesion?.rol;
     const modulos = [...MODULOS_PRINCIPALES, ...MODULOS_GESTION, ...MODULOS_TECNICOS]
-      .filter(m => puedeVer(rol, m.key) && (!m.temporada || leerTemporadaGuardada())).map(m => ({ to: m.to, icon: m.icon, label: m.titulo ? `${m.label} · ${m.titulo}` : m.label, tipo: 'Ir a', palabras: m.titulo ? 'colaborador persona integral índice tablero' : '' }));
+      .filter(m => puedeVer(rol, m.key) && (!m.temporada || leerTemporadaGuardada()) && (!m.sinTemporada || !leerTemporadaGuardada())).map(m => ({ to: m.to, icon: m.icon, label: m.titulo ? `${m.label} · ${m.titulo}` : m.label, tipo: 'Ir a', palabras: m.titulo ? 'colaborador persona integral índice tablero' : '' }));
     const acciones = ACCIONES.filter(a => puedeVer(rol, a.clave)).map(a => ({ ...a, tipo: 'Acción' }));
     const q = texto.trim().toLowerCase();
     const efectos = [{ fn: abrirPanelEfectos, icon: 'fa-wand-magic-sparkles', label: 'Efectos y festividades', tipo: 'Ajuste', palabras: 'halloween navidad san valentín festivo tema decoración animaciones confeti' }];

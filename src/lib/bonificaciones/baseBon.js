@@ -28,9 +28,10 @@ class Consulta {
   constructor(tabla) { this.c = { tabla, op: 'select', select: '*', filtros: [], orden: [] }; }
   select(cols = '*') { if (this.c.op === 'select') this.c.select = cols; else { this.c.devolver = true; this.c.select = cols; } return this; }
   insert(datos) { this.c.op = 'insert'; this.c.datos = datos; return this; }
-  upsert(datos, o = {}) { this.c.op = 'upsert'; this.c.datos = datos; if (o.onConflict) this.c.onConflict = o.onConflict; return this; }
+  upsert(datos, o = {}) { this.c.op = 'upsert'; this.c.datos = datos; if (o.onConflict) this.c.onConflict = o.onConflict; if (o.ignorarDuplicados) this.c.ignorarDuplicados = true; return this; }
   update(datos) { this.c.op = 'update'; this.c.datos = datos; return this; }
   delete() { this.c.op = 'delete'; return this; }
+  conClave(clave) { this.c.clave = String(clave ?? ''); return this; }   // v1.56.3: borrados grandes piden la clave
   eq(col, v) { this.c.filtros.push([col, 'eq', v]); return this; }
   in(col, v) { this.c.filtros.push([col, 'in', v]); return this; }
   gte(col, v) { this.c.filtros.push([col, 'gte', v]); return this; }
@@ -44,6 +45,10 @@ class Consulta {
 }
 
 export const bon = { from: tabla => new Consulta(tabla) };
+/** Recetas de ramos: sube una foto (JPEG en base64, ya achicada) → { id, ruta, tipo, creado }. */
+export const fotoRamoSubir = ({ receta_id, base64 }) => ejecutar({ op: 'ram_foto_subir', receta_id, base64 });
+/** Recetas de ramos: enlaces temporales (1 hora) para ver fotos → [{ ruta, url }]. */
+export const fotoRamoUrls = rutas => ejecutar({ op: 'ram_foto_urls', rutas });
 /** (Administrador) Revisa la conexión con la base de Bonificaciones: variables, que conecte y que existan las tablas. */
 export const diagnosticarBon = () => ejecutar({ op: 'diagnostico' });
 /** Espacio que usa la base de Bonificaciones y lo que ocupa cada tabla: { usado_mb, tablas: [{ tabla, bytes, filas }] }. */

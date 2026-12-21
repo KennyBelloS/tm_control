@@ -25,7 +25,12 @@ export function fechaISO(v) {
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
   if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
   m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/.exec(s);
-  if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  if (m) {
+    const y = m[3].length === 2 ? '20' + m[3] : m[3];
+    // Fecha con «AM/PM» (sistemas de nómina en inglés): viene MES/DÍA/AÑO, salvo que el primer número no pueda ser mes.
+    const usa = /\b(AM|PM)\b/i.test(s) && Number(m[1]) <= 12;
+    return usa ? `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
   if (/^\d{5}(\.\d+)?$/.test(s)) return fechaISO(Number(s));
   return null;
 }
@@ -105,7 +110,7 @@ export function leerBase(buffer, { inicioTemporada } = {}) {
 
 /* ---------------- Ausencias ---------------- */
 const REQ_AUS = { fecha: ['fecha', 'date', 'dia'], reporte: ['reporte', 'novedad', 'tipo', 'motivo', 'ausencia'] };
-const OPC_AUS = { id: ['codigo', 'id', 'cod', 'id empleado'], nombre: ['nombre', 'colaborador'], documento: ['documento', 'cedula', 'ced'] };
+const OPC_AUS = { id: ['codigo', 'id', 'cod', 'id empleado', 'id hr', 'id rh'], nombre: ['nombre', 'colaborador'], documento: ['documento', 'cedula', 'ced'] };
 export function normalizarNovedad(t) {
   const s = sinTildes(t).toUpperCase().replace(/[^A-Z]+/g, '');
   if (!s) return null;
@@ -127,7 +132,7 @@ export function leerAusencias(buffer, base, temporada) {
 
 /* ---------------- Marcación de horas ---------------- */
 const REQ_MAR = { fecha: ['date', 'fecha', 'dia'] };
-const OPC_MAR = { id: ['codigo', 'id', 'id empleado', 'idprog'], documento: ['ced', 'cedula', 'documento', 'numero documento', 'n de documento'], nombre: ['trab', 'nombre', 'trabajador', 'colaborador'], horas: ['hours', 'horas', 'horas trabajadas'] };
+const OPC_MAR = { id: ['codigo', 'id', 'id empleado', 'idprog', 'id hr', 'id rh'], documento: ['ced', 'cedula', 'documento', 'numero documento', 'n de documento'], nombre: ['trab', 'nombre', 'trabajador', 'colaborador'], horas: ['hours', 'horas', 'horas trabajadas'] };
 export function leerMarcacion(buffer, base, temporada) {
   const r = leerMarcacion0(buffer, base, temporada);
   if (r.idx?.horas == null) r.columnas = ['marcacion'];          // sin columna de horas: no se borran las horas extras ya subidas
@@ -146,15 +151,36 @@ function leerMarcacion0(buffer, base, temporada) {
    (hoja EXTRAS 13-16: Nº de documento, Nombre, Nombre de incidencia «HORA EXTRA DIURNA/NOCTURNA», Fecha inicio, Unidades).
    Si una persona tiene varias filas el mismo día, se suman. Solo cambia las HORAS: la asistencia (marcación) no se toca. */
 const REQ_EXT = { fecha: ['fecha inicio', 'date', 'fecha', 'dia'] };
-const OPC_EXT = { id: ['codigo', 'id', 'id empleado', 'idprog', 'id rh'], documento: ['n de documento', 'no de documento', 'numero documento', 'ced', 'cedula', 'documento'],
-  nombre: ['trab', 'nombre', 'trabajador', 'colaborador'], horas: ['unidades', 'hours', 'horas extras', 'horas', 'cantidad'], incidencia: ['nombre de incidencia', 'incidencia', 'concepto'] };
-export function leerExtras(buffer, base, temporada) {
-  return leerPorPersonaDia(buffer, base, temporada, REQ_EXT, OPC_EXT, (get, idx) => {
+const OPC_EXT = { id: ['codigo', 'id', 'id empleado', 'idprog', 'id rh', 'id hr'], documento: ['n de documento', 'no de documento', 'numero documento', 'ced', 'cedula', 'documento'],
+  nombre: ['trab', 'nombre', 'trabajador', 'colaborador'], horas: ['unidades', 'hours', 'horas extras', 'horas', 'cantidad'], incidencia: ['nombre de incidencia', 'incidencia', 'concepto'],
+  codigoInc: ['id incidencia', 'codigo incidencia', 'cod incidencia', 'codigo de incidencia'], horaIni: ['hora inicio', 'hora inicial', 'desde'], horaFin: ['hora fin', 'hora final', 'hasta'] };
+/** Códigos del reporte de incidencias (GHT) que son horas extra por defecto: 030 (después del turno, ej. 2:00–4:00 p. m.) y 032 (antes del turno, ej. 4:30–6:00 a. m.). */
+export const CODIGOS_EXTRA_DEFECTO = ['030', '032'];
+const hora = v => { const m = String(v ?? '').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]M)?/i); if (!m) return null; let h = Number(m[1]); const ap = (m[3] || '').toUpperCase(); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return `${String(h).padStart(2, '0')}:${m[2]}`; };
+/**
+ * Horas extras. Con el reporte de incidencias (columna ID_INCIDENCIA) solo se toman los códigos elegidos (por defecto 030 y 032);
+ * el resumen `porCodigo` dice qué trae cada código (filas, horas y horario más común) para decidir cuáles son extra.
+ */
+export function leerExtras(buffer, base, temporada, { codigos = CODIGOS_EXTRA_DEFECTO } = {}) {
+  const elegidos = new Set((codigos || []).map(c => String(c).trim().padStart(3, '0')));
+  const porCodigo = new Map();
+  const r = leerPorPersonaDia(buffer, base, temporada, REQ_EXT, OPC_EXT, (get, idx) => {
     if (idx.horas == null) return null;
-    if (idx.incidencia != null) { const inc = norm(get('incidencia')); if (inc && !/extra/.test(inc)) return null; }      // solo incidencias de horas extra
     const h = Number(String(get('horas') ?? '').replace(',', '.'));
+    if (idx.codigoInc != null) {
+      const cod = String(get('codigoInc') ?? '').trim().padStart(3, '0');
+      const x = porCodigo.get(cod) || { codigo: cod, filas: 0, horas: 0, horarios: new Map() };
+      x.filas++; if (Number.isFinite(h)) x.horas += h;
+      const hh = `${hora(get('horaIni')) || '?'}–${hora(get('horaFin')) || '?'}`; x.horarios.set(hh, (x.horarios.get(hh) || 0) + 1);
+      porCodigo.set(cod, x);
+      if (!elegidos.has(cod)) return null;
+    } else if (idx.incidencia != null) { const inc = norm(get('incidencia')); if (inc && !/extra/.test(inc)) return null; }      // solo incidencias de horas extra
     return Number.isFinite(h) && h > 0 && h <= 24 ? { horas: h } : null;
   }, (a, b) => ({ horas: Math.min(24, Math.round(((a.horas || 0) + (b.horas || 0)) * 100) / 100) }));
+  r.porCodigo = [...porCodigo.values()].map(x => ({ codigo: x.codigo, filas: x.filas, horas: Math.round(x.horas * 100) / 100, horario: [...x.horarios.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', extra: elegidos.has(x.codigo) }))
+    .sort((a, b) => b.filas - a.filas);
+  r.codigos = [...elegidos];
+  return r;
 }
 
 /* ---------------- Plantillas para subir (mismos títulos que reconoce la app) ---------------- */
@@ -213,12 +239,12 @@ function leerPorPersonaDia(buffer, base, temporada, req, opc, extraer, unir = nu
     const dato = extraer(get, t.idx);
     if (!dato) { sinDato++; continue; }
     const p = ind.buscar({ id: get('id'), doc: get('documento'), nombre: get('nombre') });
-    if (!p) { const k = limpiarTexto(get('nombre') || get('id') || get('documento'), 80); noEncontrados.set(k, (noEncontrados.get(k) || 0) + 1); continue; }
+    if (!p) { const k = limpiarTexto(get('nombre') || get('id') || get('documento'), 80); const x = noEncontrados.get(k) || { nombre: limpiarTexto(get('nombre'), 80) || '', id: soloDigitos(get('id')) || '', doc: soloDigitos(get('documento')) || '', veces: 0 }; x.veces++; noEncontrados.set(k, x); continue; }
     const k = `${fecha}|${p.colaborador_id}`;
     res.set(k, res.has(k) && unir ? unir(res.get(k), dato) : { ...(res.get(k) || {}), ...dato, fecha, colaborador_id: Number(p.colaborador_id), nombre: p.nombre });
   }
   const filas = [...res.values()];
-  return { hoja: t.hoja, idx: t.idx, filas, fechas: [...new Set(filas.map(x => x.fecha))].sort(), leidas, fuera, sinDato, noEncontrados: [...noEncontrados.entries()].map(([nombre, veces]) => ({ nombre, veces })).sort((a, b) => b.veces - a.veces) };
+  return { hoja: t.hoja, idx: t.idx, filas, fechas: [...new Set(filas.map(x => x.fecha))].sort(), leidas, fuera, sinDato, noEncontrados: [...noEncontrados.values()].sort((a, b) => b.veces - a.veces) };
 }
 
 /* ---------------- Exportar ---------------- */

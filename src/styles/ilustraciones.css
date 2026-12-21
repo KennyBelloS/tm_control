@@ -1,0 +1,72 @@
+/* Ilustraciones de Formación (Dojos y cartilla). v1.65: archivo propio para que los Dojos no carguen el cuaderno entero.
+   Variables por si no están las del cuaderno. */
+.cu-ilus{ --cu-borde:#E6E1D3; --cu-suave:#6B726D; }
+.cu-ilus{ background:#fff; border:1px solid var(--cu-borde); border-radius:20px; padding:16px; }
+.cu-svg-g{ font:800 16px var(--font-body, system-ui); fill:#fff; } .cu-svg-s{ font:600 12px var(--font-body, system-ui); fill:#5B6B5E; } .cu-svg-d{ font:800 18px var(--font-body, system-ui); fill:#A9781A; }
+.cu-puntos{ display:flex; gap:6px; flex-wrap:wrap; }
+.cu-puntos button{ border:1.5px solid var(--cu-borde); background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; font:inherit; font-size:14px; color:var(--cu-tinta); }
+.cu-puntos button.on{ background:#166534; color:#fff; border-color:#166534; }
+.cu-ilus input[type=range]{ width:100%; accent-color:#2F9E4F; }
+
+.cu-viaje-linea{ display:flex; gap:0; overflow-x:auto; padding:10px 4px 16px; position:relative; }
+.cu-viaje-linea button{ flex:1 0 110px; display:flex; flex-direction:column; align-items:center; gap:8px; border:0; background:none; cursor:pointer; font:inherit; color:var(--cu-suave); position:relative; padding:0 4px; }
+.cu-viaje-linea button::before{ content:''; position:absolute; top:26px; left:-50%; width:100%; height:3px; background:#DDE5D8; z-index:0; }
+.cu-viaje-linea button:first-child::before{ display:none; }
+.cu-viaje-linea button.paso::before, .cu-viaje-linea button.on::before{ background:#2F9E4F; }
+.cu-viaje-linea span{ position:relative; z-index:1; width:54px; height:54px; border-radius:50%; display:grid; place-items:center; background:#fff; border:3px solid #DDE5D8; font-size:20px; color:#9AA79A; transition:transform .25s; }
+.cu-viaje-linea .paso span{ border-color:#2F9E4F; color:#2F9E4F; }
+.cu-viaje-linea .on span{ border-color:#C9932B; background:#C9932B; color:#fff; transform:scale(1.15); }
+.cu-viaje-linea b{ font-size:12.5px; text-align:center; line-height:1.25; } .cu-viaje-linea .on b{ color:#0F3D22; }
+.cu-viaje-info{ display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-radius:14px; background:#F5FAF3; font-size:15px; }
+.cu-viaje-info span{ font-size:12px; color:var(--cu-suave); } .cu-viaje-info b{ font-size:18px; color:#0F3D22; }
+.cu-viaje-info div{ display:flex; gap:8px; margin-top:6px; }
+
+.cu-anat, .cu-tallo{ display:grid; grid-template-columns:minmax(180px,300px) minmax(0,1fr); gap:20px; align-items:center; }
+.cu-anat svg, .cu-tallo svg{ width:100%; max-height:440px; }
+.cu-parte{ transition:opacity .25s; } .cu-parte.off{ opacity:.28; }
+.cu-hot{ cursor:pointer; } .cu-hot circle{ fill:#fff; stroke:#C9932B; stroke-width:2.5; } .cu-hot text{ font:800 14px var(--font-body, system-ui); fill:#A9781A; pointer-events:none; }
+.cu-hot.on circle{ fill:#C9932B; } .cu-hot.on text{ fill:#fff; }
+.cu-hot:not(.on) circle{ animation:cu-pulso 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes cu-pulso{ 50%{ transform:scale(1.15); } }
+.cu-anat-info, .cu-tallo-info{ display:flex; flex-direction:column; gap:8px; }
+.cu-anat-info b, .cu-tallo-info b{ font:700 26px var(--font-display, Georgia, serif); color:#0F3D22; }
+.cu-anat-info p, .cu-tallo-info p{ margin:0; font-size:16px; line-height:1.6; } .cu-anat-info small, .cu-tallo-info small{ color:var(--cu-suave); }
+.cu-anat-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.cu-anat-chips button{ border:1px solid var(--cu-borde); background:#fff; border-radius:999px; padding:5px 11px; cursor:pointer; font:inherit; font-size:12.5px; color:var(--cu-suave); }
+.cu-anat-chips button.on{ background:#FFF3D6; border-color:#C9932B; color:#6A4A12; font-weight:700; }
+.cu-tercio{ cursor:pointer; } .cu-tercio rect{ transition:opacity .2s; stroke:transparent; stroke-width:3; } .cu-tercio.on rect{ stroke:#C9932B; }
+
+.cu-regleta, .cu-apertura, .cu-distancia{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:center; }
+.cu-regleta svg, .cu-apertura svg, .cu-distancia svg{ width:100%; max-height:380px; }
+.cu-regleta-ctrl, .cu-apertura-ctrl, .cu-distancia-ctrl, .cu-termo-ctrl{ display:flex; flex-direction:column; gap:12px; font-size:15px; }
+.cu-regleta-ctrl label, .cu-termo-ctrl label{ display:flex; flex-direction:column; gap:8px; }
+.cu-regleta-res{ margin:0; font-size:17px; padding:12px 14px; border-radius:12px; background:#F5FAF3; } .cu-regleta-res.nal{ background:#FCF0F2; }
+.cu-apertura-ctrl p, .cu-distancia-ctrl p{ margin:0; font-size:16px; line-height:1.55; }
+
+.cu-colores{ display:flex; flex-direction:column; gap:16px; }
+.cu-colores-grupos{ display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; }
+.cu-colores-grupos div{ display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; }
+.cu-pag.visto .cu-colores-grupos div{ animation:cu-sube .5s both; animation-delay:calc(var(--i) * 60ms); }
+.cu-colores-grupos span{ width:78px; height:78px; border-radius:50%; display:grid; place-items:center; background:var(--c); color:#fff; font:800 22px var(--font-body, system-ui);
+  text-shadow:0 1px 2px #0005; box-shadow:inset 0 0 0 4px #ffffff66, 0 8px 18px -10px #0006; }
+.cu-colores-grupos b{ font-size:14px; } .cu-colores-grupos small{ font-size:12px; color:var(--cu-suave); font-style:italic; }
+.cu-colores-ocasion{ display:flex; flex-wrap:wrap; gap:8px; }
+.cu-colores-ocasion span{ display:flex; flex-direction:column; padding:8px 14px; border-radius:12px; border-left:5px solid var(--c); background:#FAFAF6; font-size:13px; } .cu-colores-ocasion b{ font-size:14px; }
+
+.cu-termo{ display:grid; grid-template-columns:70px minmax(0,1fr); gap:24px; align-items:center; }
+.cu-termo-tubo{ position:relative; width:34px; height:240px; margin:0 auto; border-radius:20px; background:#EEF3F7; border:3px solid #CBD7E0; overflow:hidden; }
+.cu-termo-tubo i{ position:absolute; left:0; right:0; bottom:0; height:100%; background:linear-gradient(0deg,#2F78B7,#C8203F); transform-origin:bottom; transition:transform .3s; }
+.cu-termo-res{ display:flex; gap:14px; align-items:center; padding:12px 14px; border-radius:14px; background:#FFF5F0; }
+.cu-termo-res b{ font:800 38px var(--font-display, Georgia, serif); color:#A8152F; white-space:nowrap; }
+.cu-termo-velas{ display:flex; gap:6px; } .cu-termo-velas i{ width:22px; height:22px; border-radius:6px; background:#EEF2EC; transition:transform .25s, opacity .25s; }
+.cu-termo-velas i.on{ background:#C9932B; transform:scale(1.1); }
+.cu-termo-ctrl small{ color:var(--cu-suave); font-size:12.5px; }
+
+/* v1.65 · kit dibujado */
+.il-svg{ overflow:visible; }
+.il-etq{ font:700 11px var(--font-body, system-ui); letter-spacing:.02em; }
+.il-mini{ font:800 7px var(--font-body, system-ui); }
+.cu-svg-d{ font:800 15px var(--font-body, system-ui); }
+.cu-parte.il-sinfoco.off{ opacity:.28; }
+.cu-tercio.on rect:first-child{ stroke:#C9932B; stroke-width:3; }
+.cu-ilus .cu-svg-s{ font-size:12.5px; } .cu-ilus .cu-svg-g{ font-size:15px; }

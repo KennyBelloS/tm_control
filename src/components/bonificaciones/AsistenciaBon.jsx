@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import TiraDias from './TiraDias';
 import CargaArchivoBon from './CargaArchivoBon';
 import { ASISTENCIAS } from '../../lib/bonificaciones/parametros';
-import { guardarDiaPersona } from '../../lib/bonificaciones/datos';
+import { guardarDiaPersona, guardarParametros } from '../../lib/bonificaciones/datos';
 import { avisar } from '../../lib/avisos';
 import { iniciarTarea } from '../../lib/actualizacionApp';
 import { fmtN, fFecha, lineaTxt, guardarCambioDia, nombreTipo } from './util';
@@ -33,6 +33,14 @@ export default function AsistenciaBon(ctx) {
       .sort((a, b) => Number(a.cobra) - Number(b.cobra) || a.nombre.localeCompare(b.nombre));
   }, [filasDia, q, filtro]);
 
+  const [cambiandoRegla, setCambiandoRegla] = useState(false);
+  async function cambiarRegla(exigir) {
+    if (!!D.params.exigir_marcacion === exigir) return;
+    setCambiandoRegla(true);
+    try { const n = { ...D.params, exigir_marcacion: exigir }; await guardarParametros(t.id, n); actualizar(prev => ({ ...prev, params: n })); avisar(exigir ? 'Ahora para cobrar hay que aparecer en la marcación (o marcarse presente a mano).' : 'Listo: si de una persona no aparece nada, se asume que vino y cobra el presentismo.'); }
+    catch (e) { avisar(e.message || 'No se pudo cambiar.', 'error'); }
+    finally { setCambiandoRegla(false); }
+  }
   const roles = useMemo(() => Object.keys(D.params.roles || {}).sort(), [D.params.roles]);
   const noVinieron = useMemo(() => filasDia.filter(f => !f.cobra).sort((a, b) => (a.rol || '').localeCompare(b.rol || '') || a.nombre.localeCompare(b.nombre)), [filasDia]);
   const cambiar = (id, cambios) => guardarCambioDia(ctx, fecha, id, cambios, COLS.concat(Object.keys(cambios).filter(k => !COLS.includes(k))));
@@ -72,8 +80,15 @@ export default function AsistenciaBon(ctx) {
     <div className="bon-dia">
       <section className="panel">
         <div className="panel-header"><div><h2><i className="fa-solid fa-user-check"></i> Asistencia y personal</h2>
-          <p>Cobra el día quien <b>no tiene novedad</b> y <b>aparece en la marcación</b> (o se marca presente a mano). Las novedades (ausencia, incapacidad, licencia, permiso, no vino) quitan el día. Quien queda inactivo en <b>Personas</b> sale solo de la temporada desde esa fecha.</p></div>
+          <p>Se muestran <b>todas las personas</b> de la temporada. {D.params.exigir_marcacion ? <>Cobra el día quien <b>no tiene novedad</b> y <b>aparece en la marcación</b> (o se marca presente a mano).</> : <>Si una persona <b>no tiene ninguna novedad</b> ese día, <b>se asume que vino</b> y cobra el presentismo; solo deja de cobrar si se le anota una novedad (ausencia, incapacidad, licencia, permiso, no vino).</>}</p></div>
           <button className="btn btn-secondary btn-sm" onClick={exportar}><i className="fa-solid fa-file-excel"></i> Descargar resumen</button></div>
+        <div className="bon-regla-asis" role="group" aria-label="Si no hay datos de una persona">
+          <span><i className="fa-solid fa-circle-question"></i> Si de una persona <b>no aparece nada</b> ese día:</span>
+          <span className="bon-vino">
+            <button type="button" className={`si ${!D.params.exigir_marcacion ? 'on' : ''}`} disabled={soloLectura || cambiandoRegla} onClick={() => cambiarRegla(false)}>Asumir que vino</button>
+            <button type="button" className={`no ${D.params.exigir_marcacion ? 'on' : ''}`} disabled={soloLectura || cambiandoRegla} onClick={() => cambiarRegla(true)}>Exigir marcación</button>
+          </span>
+        </div>
         <TiraDias L={L} fecha={fecha} setFecha={elegir} todos marca={f => { const d = L.porDia.find(x => x.fecha === f); return d && d.personas ? d.marcaciones > 0 || d.ausencias > 0 : undefined; }} />
       </section>
 

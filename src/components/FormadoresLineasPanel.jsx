@@ -79,7 +79,7 @@ export default function FormadoresLineasPanel({ metaHora = 470 }) {
         <i className="fa-solid fa-chalkboard-user"></i>
         <p>
           {turno?.sinAsignaciones
-            ? `Hay un Turno Actual cargado (${formatoFecha(turno.fecha)}) pero esas personas todavía no están asignadas a una formadora y línea. Asígnalas en Líneas (puedes elegir la fecha).`
+            ? `Hay un Turno Actual cargado (${formatoFecha(turno.fecha)}) pero esas personas todavía no están asignadas a un formador y línea. Asígnalas en Líneas (puedes elegir la fecha).`
             : `Ya hay personas asignadas (${formatoFecha(historico?.fecha)}), pero todavía no se sube el Histórico de ese día en Rendimientos.`}
         </p>
       </section>
@@ -118,7 +118,7 @@ export default function FormadoresLineasPanel({ metaHora = 470 }) {
             <button className={fuenteActual === 'historico' ? 'activo' : ''} disabled={!histUtil} onClick={() => { setFuente('historico'); setAbierto(null); }}><i className="fa-solid fa-calendar-day"></i> Por día</button>
           </div>
           <div className="fuente-toggle">
-            <button className={vista === 'formadora' ? 'activo' : ''} onClick={() => { setVista('formadora'); setAbierto(null); }}>Formadoras</button>
+            <button className={vista === 'formadora' ? 'activo' : ''} onClick={() => { setVista('formadora'); setAbierto(null); }}>Formadores</button>
             <button className={vista === 'linea' ? 'activo' : ''} onClick={() => { setVista('linea'); setAbierto(null); }}>Líneas</button>
           </div>
           <div className="fuente-toggle" title="Cómo se ordenan las tarjetas">
@@ -192,7 +192,7 @@ export default function FormadoresLineasPanel({ metaHora = 470 }) {
                     <b className={cumple ? 'fl-ok' : 'fl-mal'}>{g.rendPromedio.toLocaleString('es-CO', { minimumFractionDigits: 1 })}<small>/h · {Math.round((g.rendPromedio / metaHora) * 100)}%</small></b>
                   </span>
                   {verDev && (
-                    <span className="fl2-barra-fila" title={sinCargarHoy ? `Hoy todavía no tiene devoluciones cargadas (último día cargado: ${fcorta(dev.ultima)}). Elige Semana o Mes para verlas aparte.` : 'Devoluciones de la gente de esta formadora (módulo de Devoluciones)'}>
+                    <span className="fl2-barra-fila" title={sinCargarHoy ? `Hoy todavía no tiene devoluciones cargadas (último día cargado: ${fcorta(dev.ultima)}). Elige Semana o Mes para verlas aparte.` : 'Devoluciones de la gente de este formador (módulo de Devoluciones)'}>
                       <em>Devoluciones</em>
                       <span className="fl2-barra">{valorDev(g) != null && <i className="fl2-relleno fl2-relleno-dev" style={{ width: `${(valorDev(g) / maxDev) * 100}%` }}></i>}</span>
                       <b className="fl-dev">{valorDev(g) == null ? '—' : fmt(valorDev(g))}<small> {textoDev}</small></b>

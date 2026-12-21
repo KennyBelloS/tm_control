@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import TiraDias from './TiraDias';
+import ReciboDia from './ReciboDia';
 import { fmt$, fmtN, fmtPct, fFecha, lineaTxt, valorRend, nombreTipo, FUENTE_CORTA } from './util';
 
 const POR_PAGINA = 100;
@@ -14,6 +15,7 @@ export default function DiarioBon(ctx) {
   const [fecha, setFecha] = useState(fechaDia && L.fechas.includes(fechaDia) ? fechaDia : L.fechas.at(-1) ?? null);
   const [f, setF] = useState({ q: '', rol: '', linea: '', estado: '', area: '', asis: '' });
   const [pagina, setPagina] = useState(1);
+  const [ficha, setFicha] = useState(null);
   const elegir = x => { setFecha(x); setPagina(1); if (x) setFechaDia(x); };
   const porId = useMemo(() => new Map(L.resumen.map(s => [s.id, s])), [L.resumen]);
 
@@ -58,7 +60,7 @@ export default function DiarioBon(ctx) {
     <div className="bon-dia">
       <section className="panel">
         <div className="panel-header"><div><h2><i className="fa-solid fa-table-list"></i> Diario: el resumen de todo</h2>
-          <p>Como la hoja <b>DIARIO</b> del Excel: cada persona con su área, rol, paquete, si es nueva o antigua, línea, asistencia, calidad, rendimiento y lo que gana por cada concepto. Elige un día o «Toda la temporada».</p></div>
+          <p>Como la hoja <b>DIARIO</b> del Excel: cada persona con su área, rol, paquete, si es nueva o antigua, línea, asistencia, calidad, rendimiento y lo que gana por cada concepto. Elige un día o «Toda la temporada». <b>Toca a una persona</b> para ver su ficha del día: cuánto ganó, de dónde sale cada dato y dónde se configura.</p></div>
           <button className="btn btn-secondary btn-sm" onClick={exportar}><i className="fa-solid fa-file-excel"></i> Descargar en Excel</button></div>
         <TiraDias L={L} fecha={fecha} setFecha={elegir} todos />
       </section>
@@ -96,7 +98,7 @@ export default function DiarioBon(ctx) {
             <thead><tr>{!fecha && <th>Fecha</th>}<th>Código</th><th>Nombre</th><th>Área</th><th>Rol</th><th>Descripción</th><th className="num">Paq.</th><th>Estado</th><th>Línea</th><th>Asistencia</th>
               <th className="num">Presentismo</th><th className="num">Calidad</th><th className="num">Rend.</th><th className="num">$ Calidad</th><th className="num">$ Bonif. rend.</th><th className="num">$ Meta global</th><th className="num">$ Bonificación</th><th className="num">H. extras</th></tr></thead>
             <tbody>{visibles.slice(0, pagina * POR_PAGINA).map(x => (
-              <tr key={`${x.fecha}|${x.id}`} className={x.cobra ? '' : 'bon-no-cobra'}>
+              <tr key={`${x.fecha}|${x.id}`} className={x.cobra ? '' : 'bon-no-cobra'} onClick={() => setFicha({ fecha: x.fecha, id: x.id })} tabIndex={0} onKeyDown={e => e.key === 'Enter' && setFicha({ fecha: x.fecha, id: x.id })} title="Ver la ficha del día: cuánto ganó y por qué">
                 {!fecha && <td className="bon-nowrap">{fFecha(x.fecha, true)}</td>}
                 <td>{x.id}</td>
                 <td className="bon-nombre">{x.nombre}{x.revisar.length > 0 && <span className="bon-alerta" title={x.revisar.join(' · ')}><i className="fa-solid fa-triangle-exclamation"></i></span>}</td>
@@ -120,6 +122,7 @@ export default function DiarioBon(ctx) {
         </div>
         {visibles.length > pagina * POR_PAGINA && <div className="bon-acciones"><button className="btn btn-secondary" onClick={() => setPagina(p => p + 1)}>Mostrar más ({fmtN(visibles.length - pagina * POR_PAGINA)})</button></div>}
         {!visibles.length && <p className="bon-vacio">{base.length ? 'Nadie coincide con los filtros.' : 'No hay personas en la base para este día. Súbelas en Personas.'}</p>}
+        {ficha && <ReciboDia D={D} L={L} fecha={ficha.fecha} id={ficha.id} setFecha={fe => setFicha(x => ({ ...x, fecha: fe }))} onClose={() => setFicha(null)} irA={irA} />}
         <p className="bon-nota">Para corregir la asistencia, el rol o la línea de un día ve a <button className="bon-link" onClick={() => irA('asistencia', fecha)}>Asistencia</button> o a <button className="bon-link" onClick={() => irA('dia', fecha)}>Día a día</button>. El ícono <i className="fa-solid fa-triangle-exclamation"></i> dice qué falta revisar.</p>
       </section>
     </div>

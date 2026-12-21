@@ -11,7 +11,7 @@ export const FORMATO = 'tmbackup', VERSION = 1;
 const MAESTRAS = ['configuracion', 'personas', 'lineas', 'formadoras', 'devoluciones_personas', 'devoluciones_meta', 'devoluciones_ajustes'];   // primero: otras tablas dependen de ellas
 /** Las tablas que una copia puede restaurar (los usuarios, "perfiles", NUNCA se restauran), en el orden en que deben entrar. */
 export const tablasRestaurables = () => {
-  const todas = TABLAS.map(t => t.tabla).filter(t => t !== 'perfiles');
+  const todas = TABLAS.map(t => t.tabla).filter(t => t !== 'perfiles' && t !== 'registro_borrados');   // el registro de eliminaciones se guarda en la copia pero no se reescribe al importar
   return [...MAESTRAS.filter(t => todas.includes(t)), ...todas.filter(t => !MAESTRAS.includes(t))];
 };
 /** Tablas con columna "fecha" que la depuración semestral recorta (devoluciones_asistencia se recorta por mes aparte). */
@@ -79,14 +79,17 @@ export function estadoSemestral({ hoy, fechaMasAntigua, ultimaDepuracion }) {
   const toca = hayAntigua && (!ultimaDepuracion || mesesEntre(ultimaDepuracion.slice(0, 10), hoy) >= 6);
   return { corte, disponible: hayAntigua, toca, mesesDeDatos: fechaMasAntigua ? mesesEntre(fechaMasAntigua, hoy) : 0 };
 }
-/** Copia automática: cada 15 días. Toca si nunca se hizo una o si la última automática tiene 15 días o más. (La acción se sigue guardando como «backup_mensual» por compatibilidad con la base.) */
-export const DIAS_ENTRE_COPIAS = 15;
+/** Copia automática: cada 5 días. Toca si nunca se hizo una o si la última automática tiene 5 días o más. (La acción se sigue guardando como «backup_mensual» por compatibilidad con la base.) */
+export const DIAS_ENTRE_COPIAS = 5;           // v1.56.1: copia automática COMPLETA cada 5 días (las copias nunca se borran)
 const difDias = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
 export const debeRespaldoAutomatico = ({ hoy, ultimoAutomatico }) => !ultimoAutomatico || difDias(String(ultimoAutomatico).slice(0, 10), hoy) >= DIAS_ENTRE_COPIAS;
 export const debeRespaldoMensual = debeRespaldoAutomatico;     // nombre anterior (mismo comportamiento)
 export const rutaAutomatico = archivo => `auto/${archivo}`;
 export const rutaManual = archivo => `manual/${archivo}`;
 /** De la lista de copias automáticas ({ nombre, fecha } con la fecha en que se guardaron), los nombres que sobran para conservar solo las últimas n. Solo toca archivos .tmbackup. */
-export function retenerUltimos(copias, n = 12) { const o = copias.filter(c => /\.tmbackup$/.test(c.nombre)).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))); return o.slice(0, Math.max(0, o.length - n)).map(c => c.nombre); }
+export function retenerUltimos() {
+  // v1.56.1: NINGUNA copia se borra: todas se guardan para siempre (pesan ~100 KB cada una).
+  return [];
+}
 export const nombreArchivoBD = (f = new Date()) => { const p = x => String(x).padStart(2, '0'); return `torremolinos_BD_${f.getFullYear()}-${p(f.getMonth() + 1)}-${p(f.getDate())}_${p(f.getHours())}${p(f.getMinutes())}.tmbackup`; };
 export const formatoTamano = b => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);

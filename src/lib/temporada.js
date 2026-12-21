@@ -80,8 +80,8 @@ export async function cerrarTemporada(id) {
   recordar(null);
 }
 /** (Administrador) Elimina una temporada y TODO lo suyo (parámetros, personas, días, cortes). No se puede deshacer. */
-export async function eliminarTemporada(id) {
-  const { error } = await bon.from('bon_temporadas').delete().eq('id', id);
+export async function eliminarTemporada(id, clave) {
+  const { error } = await bon.from('bon_temporadas').delete().eq('id', id).conClave(clave);   // v1.56.3: pide la clave y queda anotado
   if (error) throw traducir(error);
   const g = leerTemporadaGuardada();
   if (g && g.id === id) recordar(null);

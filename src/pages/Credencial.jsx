@@ -43,7 +43,7 @@ export default function Credencial() {
             <h1>{nombreBonito(c.nombre)}</h1>
             <div className="cr-ids"><span><small>Cargo</small>{c.cargo}</span><span><small>Código</small>{c.codigo || '—'}</span></div>
           </section>
-          {!c.tic && (c.linea || c.formadora) && <section className="cr-equipo"><h2>Equipo</h2><dl>{c.linea && <div><dt>Línea</dt><dd>{c.linea}</dd></div>}{c.formadora && <div><dt>Formadora</dt><dd>{c.formadora}</dd></div>}</dl></section>}
+          {!c.tic && (c.linea || c.formadora) && <section className="cr-equipo"><h2>Equipo</h2><dl>{c.linea && <div><dt>Línea</dt><dd>{c.linea}</dd></div>}{c.formadora && <div><dt>Formador</dt><dd>{c.formadora}</dd></div>}</dl></section>}
           {!c.tic && c.rendimiento && <section className="cr-rend" aria-label="Rendimiento de los últimos 30 días">
             <h2>Últimos 30 días</h2>
             {c.rendimiento.dias > 0 ? <>

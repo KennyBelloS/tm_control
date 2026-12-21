@@ -5,7 +5,7 @@
  *   vaciar:true  = datos OPERATIVOS (lo que se acumula día a día y llena la base): se respaldan y se eliminan.
  *   vaciar:false = datos MAESTROS (usuarios, configuración, personas, líneas…): se respaldan pero NO se eliminan.
  */
-export const GRUPOS = { produccion: 'Producción', calidad: 'Calidad', organizacion: 'Organización', sistema: 'Sistema' };
+export const GRUPOS = { produccion: 'Producción', calidad: 'Calidad', organizacion: 'Organización', sistema: 'Sistema', bonificaciones: 'Bonificaciones (otra base)' };
 
 export const TABLAS = [
   { tabla: 'rendimiento_historico', hoja: 'Histórico', titulo: 'Rendimiento histórico (una fila por persona y día)', grupo: 'produccion', vaciar: true, orden: ['fecha', 'colaborador_id'] },
@@ -18,21 +18,48 @@ export const TABLAS = [
   { tabla: 'clasificacion_historico', hoja: 'Clasif. histórico', titulo: 'Clasificación: total diario por línea', grupo: 'produccion', vaciar: true, orden: ['fecha', 'linea'] },
   { tabla: 'devoluciones_dia', hoja: 'Devoluciones', titulo: 'Devoluciones (una fila por persona y día)', grupo: 'calidad', vaciar: true, orden: ['fecha', 'colaborador_id'] },
   { tabla: 'devoluciones_asistencia', hoja: 'Asistencia', titulo: 'Asistencia diaria (de devoluciones)', grupo: 'calidad', vaciar: true, orden: ['mes', 'colaborador_id'] },
-  { tabla: 'asignaciones_diarias', hoja: 'Asignaciones', titulo: 'Asignación diaria de personas a formadora y línea', grupo: 'organizacion', vaciar: true, orden: ['fecha', 'colaborador_id'] },
+  { tabla: 'asignaciones_diarias', hoja: 'Asignaciones', titulo: 'Asignación diaria de personas a formador y línea', grupo: 'organizacion', vaciar: true, orden: ['fecha', 'colaborador_id'] },
   { tabla: 'asignaciones_clasificador', hoja: 'Asign. clasificador', titulo: 'Clasificador asignado a cada bonchador por día', grupo: 'organizacion', vaciar: true, orden: ['fecha', 'clasificador_id'] },
-  { tabla: 'tablero_formadoras', hoja: 'Tablero formadoras', titulo: 'Tablero integrado de formadoras', grupo: 'organizacion', vaciar: true, orden: ['fecha', 'formadora_id'] },
+  { tabla: 'tablero_formadoras', hoja: 'Tablero formadores', titulo: 'Tablero integrado de formadores', grupo: 'organizacion', vaciar: true, orden: ['fecha', 'formadora_id'] },
   { tabla: 'lineas_dia', hoja: 'Líneas por día', titulo: 'Líneas que trabajaron cada día', grupo: 'organizacion', vaciar: true, orden: ['fecha'] },
-  { tabla: 'formadora_linea', hoja: 'Formadora-línea', titulo: 'Formadora a cargo de cada línea', grupo: 'organizacion', vaciar: true, orden: [] },
+  { tabla: 'formadora_linea', hoja: 'Formadora-línea', titulo: 'Formador a cargo de cada línea', grupo: 'organizacion', vaciar: true, orden: [] },
   { tabla: 'metas_linea_mes', hoja: 'Metas de línea', titulo: 'Metas de clasificación por línea y mes', grupo: 'organizacion', vaciar: true, orden: [] },
   { tabla: 'personas', hoja: 'Personas', titulo: 'Personas (catálogo)', grupo: 'organizacion', vaciar: false, orden: ['id'] },
   { tabla: 'lineas', hoja: 'Líneas', titulo: 'Líneas de producción', grupo: 'organizacion', vaciar: false, orden: ['id'] },
-  { tabla: 'formadoras', hoja: 'Formadoras', titulo: 'Formadoras', grupo: 'organizacion', vaciar: false, orden: ['id'] },
+  { tabla: 'formadoras', hoja: 'Formadores', titulo: 'Formadores', grupo: 'organizacion', vaciar: false, orden: ['id'] },
   { tabla: 'devoluciones_personas', hoja: 'Personas (devol.)', titulo: 'Personas del módulo de devoluciones y su código', grupo: 'calidad', vaciar: false, orden: ['colaborador_id'] },
   { tabla: 'devoluciones_meta', hoja: 'Devol. meta', titulo: 'Devoluciones: último día cargado y causas', grupo: 'calidad', vaciar: false, orden: [] },
   { tabla: 'devoluciones_ajustes', hoja: 'Devol. ajustes', titulo: 'Devoluciones: mínimos de días', grupo: 'calidad', vaciar: false, orden: [] },
   { tabla: 'configuracion', hoja: 'Configuración', titulo: 'Configuración del sistema', grupo: 'sistema', vaciar: false, orden: [] },
-  { tabla: 'perfiles', hoja: 'Usuarios', titulo: 'Usuarios y roles (sin contraseñas)', grupo: 'sistema', vaciar: false, orden: ['nombre'] }
+  { tabla: 'perfiles', hoja: 'Usuarios', titulo: 'Usuarios y roles (sin contraseñas)', grupo: 'sistema', vaciar: false, orden: ['nombre'] },
+  // v1.56.1 · LA COPIA LLEVA ABSOLUTAMENTE TODO: el resto de tablas de la base principal…
+  { tabla: 'turno_actual_horas', hoja: 'Turno por hora', titulo: 'Turno actual: horas de cada persona', grupo: 'produccion', vaciar: false, orden: ['fecha'] },
+  { tabla: 'curva_manual', hoja: 'Curva manual', titulo: 'Curva de aprendizaje: datos manuales', grupo: 'produccion', vaciar: false, orden: [] },
+  { tabla: 'curva_esperado', hoja: 'Curva esperado', titulo: 'Curva de aprendizaje: esperado', grupo: 'produccion', vaciar: false, orden: [] },
+  { tabla: 'notas_modulo', hoja: 'Notas', titulo: 'Notas de los módulos', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'credenciales_qr', hoja: 'Credenciales QR', titulo: 'Credenciales QR', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'consultas_tic', hoja: 'Consultas TIC', titulo: 'Consultas del TIC', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'consultas_tic_personas', hoja: 'Consultas TIC personas', titulo: 'Consultas del TIC: personas', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'consultas_tic_intentos', hoja: 'Consultas TIC intentos', titulo: 'Consultas del TIC: intentos', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'respaldo_eventos', hoja: 'Eventos de copias', titulo: 'Registro de copias de seguridad', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'eventos_app', hoja: 'Eventos', titulo: 'Eventos de la app', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'errores_app', hoja: 'Errores', titulo: 'Errores de la app', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'accesos', hoja: 'Accesos', titulo: 'Accesos a la app', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'accesos_dispositivos', hoja: 'Accesos dispositivos', titulo: 'Equipos desde los que se entra', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'dispositivos_bloqueados', hoja: 'Equipos bloqueados', titulo: 'Equipos bloqueados', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'resumen_config', hoja: 'Resumen config', titulo: 'Resúmenes: configuración', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'resumen_destinos', hoja: 'Resumen destinos', titulo: 'Resúmenes: destinos', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'resumen_envios', hoja: 'Resumen envíos', titulo: 'Resúmenes: envíos', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'registro_borrados', hoja: 'Registro de eliminaciones', titulo: 'Quién eliminó qué y cuándo', grupo: 'sistema', vaciar: false, orden: [] },
+  { tabla: 'papelera_historial', hoja: 'Papelera', titulo: 'Papelera: filas editadas o borradas (versión anterior)', grupo: 'sistema', vaciar: false, orden: [] },
+  // …y TODA la base de Bonificaciones (se lee por /api/bonificaciones). Orden: primero las que otras necesitan.
+  ...['bon_temporadas', 'bon_parametros', 'bon_personas', 'bon_dia_persona', 'bon_dia_linea', 'bon_dia', 'bon_cortes', 'bon_formacion', 'bon_formacion_dia',
+    'emp_config', 'emp_persona', 'emp_dia_persona', 'emp_hora', 'emp_tiempo_muerto', 'emp_calidad', 'emp_calidad_pendiente', 'emp_reporte', 'emp_reporte_pendiente', 'emp_registro',
+    'ind_lista', 'ind_auditoria'].map(t => ({ tabla: t, hoja: t.slice(0, 31), titulo: `Bonificaciones · ${t}`, grupo: 'bonificaciones', vaciar: false, orden: [], base: 'bon' }))
 ];
+/** Tablas que viven en la BASE DE BONIFICACIONES (las demás son de la base principal). */
+export const TABLAS_BON = TABLAS.filter(t => t.base === 'bon').map(t => t.tabla);
+export const esDeBon = tabla => TABLAS_BON.includes(tabla);
 export const tablasAVaciar = () => TABLAS.filter(t => t.vaciar).map(t => t.tabla);
 export const tablasQueSeConservan = () => TABLAS.filter(t => !t.vaciar).map(t => t.tabla);
 
@@ -55,7 +82,7 @@ export const fraseCoincide = (escrita, esperada) => !!esperada && String(escrita
 /** ¿El respaldo trae TODAS las filas que hay en la base? conteosBD y filasRespaldo: { tabla: n } */
 export function verificarRespaldo(conteosBD, filasRespaldo) {
   const faltantes = [];
-  for (const t of TABLAS) { const bd = conteosBD[t.tabla] ?? 0, r = filasRespaldo?.[t.tabla] ?? 0; if (r !== bd) faltantes.push({ tabla: t.tabla, bd, respaldo: r }); }
+  for (const t of TABLAS) { if (t.base === 'bon' || !(t.tabla in (conteosBD || {}))) continue; const bd = conteosBD[t.tabla] ?? 0, r = filasRespaldo?.[t.tabla] ?? 0; if (r !== bd) faltantes.push({ tabla: t.tabla, bd, respaldo: r }); }
   return { coincide: faltantes.length === 0, faltantes };
 }
 

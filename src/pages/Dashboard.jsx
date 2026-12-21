@@ -158,7 +158,7 @@ export default function Dashboard() {
             <DockEscenas secciones={[
               { id: 'sec-turno', etiqueta: 'Turno actual', icono: 'fa-bolt' },
               { id: 'sec-historico', etiqueta: 'Último histórico', icono: 'fa-calendar-days' },
-              { id: 'sec-clasificacion', etiqueta: 'Clasificación y formadoras', icono: 'fa-boxes-stacked' },
+              { id: 'sec-clasificacion', etiqueta: 'Clasificación y formadores', icono: 'fa-boxes-stacked' },
               { id: 'sec-graficas', etiqueta: 'Visualizaciones', icono: 'fa-chart-simple' }
             ]} />
             <SaludoDia tallos={stats.actual.totalTallos} cumplimiento={stats.actual.cumplimiento} meta={metaHoy} bloques={stats.actual.bloques} />
@@ -264,7 +264,7 @@ export default function Dashboard() {
 
             <Diferido orden={1} alto={520}><DashboardCarrusel personasHoy={carruselHoy} personasAyer={carruselAyer} metaHora={stats.cfg.metaHora} fechaHistorico={fechaHistoricoMostrado} /></Diferido>
 
-            <h3 id="sec-clasificacion" className="dashboard-section-title"><i className="fa-solid fa-boxes-stacked"></i> Clasificación y formadoras</h3>
+            <h3 id="sec-clasificacion" className="dashboard-section-title"><i className="fa-solid fa-boxes-stacked"></i> Clasificación y formadores</h3>
             <Diferido orden={2} alto={220}><AvanceEsperado metaHora={stats.cfg.metaHora} hoy={hoy} /></Diferido>
             <Diferido orden={3} alto={300}><ClasificacionLineasDashboard /></Diferido>
             <Diferido orden={4} alto={300}><FormadoresLineasPanel metaHora={stats.cfg.metaHora} /></Diferido>

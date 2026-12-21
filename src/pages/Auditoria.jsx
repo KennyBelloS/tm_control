@@ -1,9 +1,10 @@
+import VaciarBaseDatos from '../components/auditoria/VaciarBaseDatos';
+import DepuracionSemestral from '../components/auditoria/DepuracionSemestral';
+import RegistroBorrados from '../components/auditoria/RegistroBorrados';
 import { useEffect, useState } from 'react';
 import { useMensajeToast } from '../lib/useMensajeToast';
 import PageHeader from '../components/PageHeader';
-import VaciarBaseDatos from '../components/auditoria/VaciarBaseDatos';
 import RespaldoBD from '../components/auditoria/RespaldoBD';
-import DepuracionSemestral from '../components/auditoria/DepuracionSemestral';
 import AlmacenamientoBon from '../components/auditoria/AlmacenamientoBon';
 import EstimacionEspacio from '../components/auditoria/EstimacionEspacio';
 import { getConfig, getAlmacenamientoUsadoMB, getHistoricoCompleto, getActualCompleto, getPersonasCompleto, getMetasDiariasCompleto, limpiarBloquesAntiguos } from '../lib/db';
@@ -47,7 +48,7 @@ export default function Auditoria() {
     setMensaje(null);
     try {
       const borrados = await limpiarBloquesAntiguos(90);
-      setMensaje({ tipo: 'ok', texto: borrados > 0 ? `Se liberaron ${borrados} bloques de días antiguos.` : 'Ya estaba optimizado — no había bloques viejos por borrar.' });
+      setMensaje({ tipo: 'ok', texto: borrados > 0 ? `Se liberaron ${borrados} bloques de días antiguos.` : 'El histórico está protegido: ya no se borran datos antiguos para liberar espacio.' });
     } catch (e) {
       setMensaje({ tipo: 'err', texto: `Error optimizando: ${e.message}` });
     } finally {
@@ -139,9 +140,10 @@ export default function Auditoria() {
 
         <AlmacenamientoBon limiteMB={limiteMB} />
 
+        <RegistroBorrados />
         <VaciarBaseDatos porcentaje={porcentaje} usoMB={usoMB} limiteMB={limiteMB} onVaciada={recargarUso} />
-        <EstimacionEspacio usoMB={usoMB} limiteMB={limiteMB} />
         <DepuracionSemestral />
+        <EstimacionEspacio usoMB={usoMB} limiteMB={limiteMB} />
         <RespaldoBD />
 
         <section className="panel">

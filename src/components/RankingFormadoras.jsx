@@ -37,7 +37,7 @@ export default function RankingFormadoras({ fuente, desde, hasta, metaHora = 470
     <section className="panel">
       <div className="panel-header">
         <div>
-          <h2><i className="fa-solid fa-chalkboard-user" style={{ color: 'var(--primary)', marginRight: 8 }}></i>Ranking de formadoras</h2>
+          <h2><i className="fa-solid fa-chalkboard-user" style={{ color: 'var(--primary)', marginRight: 8 }}></i>Ranking de formadores</h2>
           <p>Rendimiento de su gente contra la meta, y lo que movió su línea en clasificación contra la líder.</p>
         </div>
         <div className="fuente-toggle">

@@ -1,3 +1,4 @@
+import { pedirClave } from '../PedirClave';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSesion } from '../../lib/useSesion';
 import { iniciarTarea } from '../../lib/actualizacionApp';
@@ -32,7 +33,9 @@ function ImportarCopia({ imp, onCerrar, onHecho }) {
     if (faltan.length || !v.ok) return;
     setTrabajando(true); setError(''); setProgreso({});
     const liberar = iniciarTarea();
-    try { setResultado(await restaurarBackup(o, { modo, alAvanzar: (t, n) => setProgreso(p => ({ ...p, [t]: n })) })); }
+    let clave = null;
+    if (modo === 'reemplazar') { clave = await pedirClave({ titulo: 'Reemplazar con la copia', detalle: 'Primero se eliminan los datos operativos actuales. Escribe la clave para eliminar.' }); if (!clave) return; }
+    try { setResultado(await restaurarBackup(o, { modo, clave, alAvanzar: (t, n) => setProgreso(p => ({ ...p, [t]: n })) })); }
     catch (e) { setError(e.message || 'No se pudo restaurar.'); } finally { liberar(); setTrabajando(false); }
   }
   const cerrar = () => { if (trabajando) return; onCerrar(); if (resultado) onHecho(); };
@@ -58,7 +61,7 @@ function ImportarCopia({ imp, onCerrar, onHecho }) {
               <section className="vb-paso">
                 <h3>¿Cómo restaurar?</h3>
                 <label className={`rbd-modo ${modo === 'combinar' ? 'sel' : ''}`}><input type="radio" checked={modo === 'combinar'} onChange={() => setModo('combinar')} /><div><b>Combinar (recomendado)</b><p>Agrega lo que falta. No pisa ni borra nada de lo que ya hay.</p></div></label>
-                <label className={`rbd-modo ${modo === 'reemplazar' ? 'sel peligro' : ''}`}><input type="radio" checked={modo === 'reemplazar'} onChange={() => setModo('reemplazar')} /><div><b>Reemplazar los datos operativos</b><p>Primero <b>elimina</b> los datos operativos actuales (histórico, clasificación, devoluciones, asignaciones…) y los deja como estaban en la copia. Personas, líneas, formadoras, usuarios y configuración se combinan, nunca se borran.</p></div></label>
+                <label className={`rbd-modo ${modo === 'reemplazar' ? 'sel peligro' : ''}`}><input type="radio" checked={modo === 'reemplazar'} onChange={() => setModo('reemplazar')} /><div><b>Reemplazar los datos operativos (pide la clave)</b><p>Primero <b>elimina</b> los datos operativos actuales (histórico, clasificación, devoluciones, asignaciones…) y los deja como estaban en la copia. Pide la clave para eliminar, queda anotado con tu nombre y lo borrado queda en la papelera.</p></div></label>
                 {modo === 'reemplazar' && (
                   <div className="rbd-reemplazo">
                     <button className="btn-secondary" onClick={copiarActual} disabled={trabajando || copiaActual}><i className={`fa-solid ${copiaActual ? 'fa-circle-check' : 'fa-download'}`}></i> {copiaActual ? 'Copia de la base actual descargada' : 'Primero descarga una copia de la base actual'}</button>
@@ -125,7 +128,9 @@ export default function RespaldoBD() {
   }
   async function borrarAuto(nombre, carpeta) {
     if (!window.confirm(`¿Eliminar la copia ${nombre}?`)) return;
-    try { await borrarBackupsAutomaticos([nombre], carpeta); await cargar(); avisar('Copia eliminada.'); } catch (e) { avisar(e.message || 'No se pudo eliminar.', 'error'); }
+    const clave = await pedirClave({ titulo: 'Eliminar esta copia de seguridad', detalle: nombre });
+    if (!clave) return;
+    try { await borrarBackupsAutomaticos([nombre], carpeta, clave); await cargar(); avisar('Copia eliminada. Quedó anotado con tu nombre.'); } catch (e) { avisar(e.message || 'No se pudo eliminar.', 'error'); }
   }
 
   return (
@@ -142,8 +147,8 @@ export default function RespaldoBD() {
       </div>
 
       <div className="rbd-auto">
-        <h3><i className="fa-solid fa-calendar-check"></i> Copias guardadas · automática cada 15 días</h3>
-        <p>Cada <b>15 días</b> se genera sola una copia en silencio (no avisa a nadie) y se guarda en un almacenamiento privado que no ocupa espacio de la base de datos; se conservan las últimas 12 automáticas. Las que generas tú con <b>«Generar copia ahora»</b> también quedan aquí y no se borran solas.</p>
+        <h3><i className="fa-solid fa-calendar-check"></i> Copias guardadas · automática cada 5 días · no se borran solas</h3>
+        <p>Cada <b>5 días</b> se genera sola una copia COMPLETA de toda la información de la app (base principal y base de Bonificaciones). Se guarda en un almacenamiento privado (y el servidor guarda además una segunda copia en el almacenamiento de la otra base). Ninguna copia se borra sola; eliminar una pide la <b>clave</b> y queda anotado con el nombre de quien lo hizo.</p>
         {auto.cargando ? <p className="rbd-nada">Revisando…</p>
           : !auto.ok ? <div className="alert-inline"><i className="fa-solid fa-triangle-exclamation"></i> No se pudo leer el almacenamiento de copias: {auto.mensaje}. Ejecuta la <b>sección 30</b> del archivo <code>migracion_autenticacion.sql</code> en Supabase.</div>
           : auto.copias.length === 0 ? <p className="rbd-nada">Todavía no hay copias guardadas. La primera automática se crea sola en cuanto un administrador abra la app, o genera una ahora.</p>
@@ -153,8 +158,8 @@ export default function RespaldoBD() {
                 <li key={`${c.carpeta}/${c.nombre}`}><span><b>{c.nombre.replace('.tmbackup', '')}</b><em className={c.carpeta === 'manual' ? 'rbd-tipo manual' : 'rbd-tipo'}>{c.carpeta === 'manual' ? 'manual' : 'automática'}</em>{ultimaAuto && ultimaAuto.nombre === c.nombre && ultimaAuto.carpeta === c.carpeta && <em>más reciente</em>}</span><small>{c.bytes ? formatoTamano(c.bytes) : ''}</small>
                   <span className="rbd-botones">
                     <button className="btn-secondary" onClick={() => bajarAuto(c.nombre, c.carpeta)} disabled={trabajandoAuto === c.nombre} title="Descargar"><i className="fa-solid fa-download"></i></button>
+                    <button className="btn-secondary" onClick={() => borrarAuto(c.nombre, c.carpeta)} title="Eliminar (pide la clave)"><i className="fa-solid fa-lock"></i></button>
                     <button className="btn-secondary" onClick={() => restaurarAuto(c.nombre, c.carpeta)} disabled={trabajandoAuto === c.nombre} title="Restaurar esta copia"><i className={`fa-solid ${trabajandoAuto === c.nombre ? 'fa-spinner fa-spin' : 'fa-rotate-left'}`}></i></button>
-                    <button className="btn-secondary" onClick={() => borrarAuto(c.nombre, c.carpeta)} title="Eliminar"><i className="fa-solid fa-trash"></i></button>
                   </span></li>
               ))}
             </ul>

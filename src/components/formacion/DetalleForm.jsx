@@ -5,6 +5,8 @@ import { avisar } from '../../lib/avisos';
 import { ChipSemaforo } from './ResumenForm';
 import { useAncho } from './CohorteForm';
 import { mesaVisible } from '../../lib/mesa';
+import BitacoraForm from './BitacoraForm';
+import { PlanPersona } from './PlanForm';
 
 const H = 210, M = { t: 18, r: 10, b: 28, l: 40 };
 
@@ -17,7 +19,7 @@ export default function DetalleForm({ a, ctx, onCerrar }) {
   useEffect(() => { const k = e => e.key === 'Escape' && onCerrar(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onCerrar]);
 
   const hacer = async (fn, msg) => { setGuardando(true); try { await fn(); avisar(msg); await ctx.recargar(); } catch (e) { avisar(e.message, 'error'); } finally { setGuardando(false); } };
-  const guardar = () => hacer(() => actualizarFormacion(f.id, { formadora_id: ed.formadora_id ? Number(ed.formadora_id) : null, linea_id: ed.linea_id ? Number(ed.linea_id) : null, dias: Math.max(1, Math.min(60, Number(ed.dias) || 10)), nota: ed.nota || null, fecha_inicio: ed.fecha_inicio, proceso: ed.proceso }), `${persona.nombre}: cambios guardados.`);
+  const guardar = () => hacer(() => actualizarFormacion(f.id, { formadora_id: ed.formadora_id ? Number(ed.formadora_id) : null, linea_id: ed.linea_id ? Number(ed.linea_id) : null, dias: Math.max(1, Math.min(60, Number(ed.dias) || 9)), nota: ed.nota || null, fecha_inicio: ed.fecha_inicio, proceso: ed.proceso }), `${persona.nombre}: cambios guardados.`);
   const cerrar = estado => window.confirm(`¿${ESTADOS[estado]}: ${persona.nombre}?`) && hacer(() => cerrarFormacion(f.id, estado), `${persona.nombre}: ${ESTADOS[estado].toLowerCase()}.`);
 
   const yMax = Math.max(100, ...a.dias.map(d => Math.max(d.rend || 0, d.esperado || 0)), a.proy || 0) * 1.1;
@@ -42,6 +44,8 @@ export default function DetalleForm({ a, ctx, onCerrar }) {
           <div><small>Proyección día {a.n}</small><b>{a.proy ?? '—'}</b><em>estándar {a.estandar ?? '—'} t/h</em></div>
           <div><small>Días trabajados</small><b>{a.trabajados} / {a.diaActual}</b><em>{a.ausencias ? `${a.ausencias} sin registro` : 'sin faltas'}</em></div>
           {ctx.hayDevoluciones && <div><small>Devoluciones</small><b>{a.devTotal ?? '—'}</b><em>en la formación</em></div>}
+          <div><small>Ayuda frecuente</small><b>{a.afProm != null ? `${a.afProm} %` : '—'}</b><em>conformidad promedio</em></div>
+          <div><small>Flor nacional</small><b>{a.diasNacional}</b><em>{a.diasPrestado ? `${a.diasPrestado} con código temporal` : 'días'}</em></div>
         </div>
 
         <div ref={caja}><svg className="fo-mini-graf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rendimiento de cada día contra lo esperado">
@@ -53,16 +57,10 @@ export default function DetalleForm({ a, ctx, onCerrar }) {
           </g>)}
           {esp.length > 1 && <path className="fo-g-esp" d={esp.map((d, i) => `${i ? 'L' : 'M'}${x(d.n)},${y(d.esperado)}`).join('')} />}
         </svg></div>
-        <p className="fo-nota-graf"><i className="fo-l-esp"></i> Lo esperado cada día (Configuración → Curva de aprendizaje). Días 1 y 2 son de adaptación.</p>
+        <p className="fo-nota-graf"><i className="fo-l-esp"></i> Lo esperado cada día (Configuración → Curva de aprendizaje: el último día llega al 80 % de la meta). Las barras con código temporal salen del código con que trabajó.</p>
 
-        <div className="fo-comp-caja"><table className="fo-comp fo-dias">
-          <thead><tr><th>Día</th><th>Fecha</th><th>Tallos</th><th>Horas</th><th>t/h</th><th>Esperado</th><th>%</th>{ctx.hayDevoluciones && <th>Devol.</th>}</tr></thead>
-          <tbody>{a.dias.map(d => <tr key={d.n} className={d.futuro || d.cerrado ? 'fo-futuro' : ''}>
-            <th scope="row">D{d.n}</th><td>{fCorta(d.fecha)}</td><td className="fo-num">{d.tallos ?? '—'}</td><td className="fo-num">{d.horas != null ? d.horas.toFixed(1).replace('.', ',') : '—'}</td>
-            <td className="fo-num"><b>{d.rend ?? (d.futuro ? '' : d.cerrado ? '' : 'sin registro')}</b>{d.manual && <small> manual</small>}</td><td className="fo-num">{d.esperado ?? 'adapt.'}</td>
-            <td className={`fo-num fo-t-${d.pct != null ? pctTono(d.pct) : 'sin'}`}>{d.pct != null ? `${d.pct} %` : '—'}</td>{ctx.hayDevoluciones && <td className="fo-num">{d.dev ?? '—'}</td>}
-          </tr>)}</tbody>
-        </table></div>
+        <BitacoraForm a={a} ctx={ctx} />
+        <PlanPersona a={a} />
 
         <div className="fo-panel-links">
           <Link className="btn-secondary" to={`/colaborador?id=${persona.id}`}><i className="fa-solid fa-id-card-clip"></i> Su TIC completo</Link>
@@ -78,12 +76,12 @@ export default function DetalleForm({ a, ctx, onCerrar }) {
               <button className="btn-secondary" disabled={guardando} onClick={() => cerrar('cancelada')}>Cancelar (asignada por error)</button></div>
             : <div className="fo-acciones"><button className="btn-secondary" disabled={guardando} onClick={() => hacer(() => reabrirFormacion(f.id), 'Formación reabierta.')}><i className="fa-solid fa-rotate-left"></i> Reabrir</button></div>}
           <div className="fo-ed-grid">
-            <label><span>Formadora</span><select value={ed.formadora_id} onChange={e => setEd(s => ({ ...s, formadora_id: e.target.value }))}><option value="">Sin formadora</option>{ctx.formadoras.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
+            <label><span>Formador</span><select value={ed.formadora_id} onChange={e => setEd(s => ({ ...s, formadora_id: e.target.value }))}><option value="">Sin formador</option>{ctx.formadoras.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
             <label><span>Línea</span><select value={ed.linea_id} onChange={e => setEd(s => ({ ...s, linea_id: e.target.value }))}><option value="">Sin línea</option>{ctx.lineas.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
             <label><span>Proceso</span><select value={ed.proceso} onChange={e => setEd(s => ({ ...s, proceso: e.target.value }))}><option value="boncheo">Boncheo</option><option value="clasificacion">Clasificación</option></select></label>
             <label><span>Inicio</span><input type="date" value={ed.fecha_inicio} onChange={e => setEd(s => ({ ...s, fecha_inicio: e.target.value }))} /></label>
             <label><span>Días de formación</span><input type="number" min="1" max="60" value={ed.dias} onChange={e => setEd(s => ({ ...s, dias: e.target.value }))} /></label>
-            <label className="fo-ed-nota"><span>Nota</span><input value={ed.nota} maxLength={300} placeholder="Observaciones de la formadora" onChange={e => setEd(s => ({ ...s, nota: e.target.value }))} /></label>
+            <label className="fo-ed-nota"><span>Nota</span><input value={ed.nota} maxLength={300} placeholder="Observaciones del formador" onChange={e => setEd(s => ({ ...s, nota: e.target.value }))} /></label>
           </div>
           <div className="fo-acciones"><button className="btn-primary" disabled={guardando} onClick={guardar}>Guardar cambios</button>
             <button className="btn-secondary fo-borrar" disabled={guardando} onClick={() => window.confirm(`¿Borrar esta formación de ${persona.nombre}? No se borra su producción.`) && hacer(async () => { await borrarFormacion(f.id); onCerrar(); }, 'Formación borrada.')}><i className="fa-solid fa-trash-can"></i> Borrar</button></div>

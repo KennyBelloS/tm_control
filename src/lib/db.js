@@ -1,9 +1,11 @@
+import { paginar } from './paginar';
 import { planGuardado } from './personasPdf';
 import { supabase } from './supabaseClient';
 import { fusionarHoras } from './evolucionHoras';
 import { agregarPorPersonaDia } from './agregados';
 import { calcularRendimientoReal, calcularRendimientoBloque, agregarTurnoActualPorPersona, minutosEntreBloque, minutosDescansoAplicable } from './calculos';
 import { codigoMasCorto } from './personasUtil';
+import { permisoBorrado, claveParaBorrar } from './claveBorrado';
 const SELECT_HISTORICO = 'id,fecha,colaborador_id,total_tallos,total_ramos,tiempo_trabajado_min,tiempo_no_productivo_min,semana,codigos,personas(nombre)';
 const SELECT_ACTUAL = 'id,fecha,colaborador_id,hora_inicio,hora_fin,mesa,total_tallos,total_ramos,rend_tallos,rend_ramos,tiempo_trabajado_min,semana,personas(nombre)';
 function aplanar(fila) {
@@ -270,6 +272,25 @@ export async function insertarPersonasDesdeExcel(personas) {
  * Une a la misma persona: la que está «sin código» (origen) pasa a la que tiene su Emp.Cod (destino). Lo hace la base (función unir_personas):
  * mueve asignaciones, parejas de clasificador, credenciales… y borra la fila sin código. Si el SQL no se ha corrido, avisa con un error claro.
  */
+/**
+ * v1.57.0 · Elimina de la base a personas de OTRAS áreas (no manufactura/empaque). Administrador + clave.
+ * La base solo elimina a quien no tiene NINGÚN registro; las que tienen historial se dejan (y se dejan inactivas) para no perder históricos.
+ * → { eliminadas: [id], conDatos: [id] }
+ */
+export async function eliminarPersonasOtrasAreas(ids, n = ids.length) {
+  const clave = await claveParaBorrar(`Eliminar ${n} persona${n === 1 ? '' : 's'} de otras áreas`, 'Se eliminan de la base las personas que no son de manufactura ni empaque y no tienen registros.');
+  const eliminadas = [], conDatos = [];
+  for (let i = 0; i < ids.length; i += 200) {                                  // por partes: con miles de personas no se pasa del tiempo de la base
+    const { data, error } = await supabase.rpc('borrar_personas_con_clave', { p_ids: ids.slice(i, i + 200).map(Number), p_clave: clave, p_motivo: 'otra_area' });
+    if (error) {
+      if (/borrar_personas_con_clave|PGRST202|42883|schema cache/i.test(`${error.code || ''} ${error.message || ''}`)) throw new Error('Falta correr en la base PRINCIPAL el SQL v1.57.0 («clave en todo lo que se elimina»).');
+      throw new Error(eliminadas.length ? `${error.message} (alcanzaron a eliminarse ${eliminadas.length}).` : error.message);
+    }
+    if (data?.error) throw new Error(data.error);
+    eliminadas.push(...(data?.eliminadas || []).map(Number)); conDatos.push(...(data?.con_datos || []).map(Number));
+  }
+  return { eliminadas, conDatos };
+}
 export async function unirPersonas(origenId, destinoId) {
   const { data, error } = await supabase.rpc('unir_personas', { p_origen: Number(origenId), p_destino: Number(destinoId) });
   if (error) {
@@ -434,6 +455,7 @@ export async function marcarNoEliminar(ids, valor) {
 /** Elimina del catálogo a las inactivas que ya cumplieron el plazo y que alguien confirmó. Las que tienen Histórico NO se pueden borrar sin borrar su historial: se devuelven aparte y se conservan. */
 export async function eliminarInactivasVencidas(ids) {
   const eliminadas = [], conHistorial = [];
+  if (ids.length) await permisoBorrado(`Eliminar ${ids.length} persona${ids.length === 1 ? '' : 's'} inactiva${ids.length === 1 ? '' : 's'}`, 'Se eliminan de la base las inactivas vencidas que no tienen historial.');
   for (const id of ids) {
     const { data, error } = await supabase.from('personas').delete().eq('id', id).select('id');
     if (error) { if (error.code === '23503') { conHistorial.push(id); continue; } throw error; }
@@ -469,7 +491,8 @@ export async function insertarHistorico(registrosPorBloque) {
   try {
     const fechasAfectadas = [...new Set(agregados.map(a => a.fecha))];
     const idsAfectados = [...new Set(agregados.map(a => a.colaborador_id))];
-    await supabase.from('historico_bloques').delete().in('fecha', fechasAfectadas).in('colaborador_id', idsAfectados);
+    const { error: eBorrar } = await supabase.from('historico_bloques').delete().in('fecha', fechasAfectadas).in('colaborador_id', idsAfectados);
+    if (eBorrar) throw eBorrar;          // v1.56.1: si no se pudieron reemplazar los bloques, no se duplican (los anteriores siguen y quedan en la papelera)
     const bloques = registrosPorBloque
       .filter(r => r.hora_inicio && r.hora_fin)
       .map(r => ({ fecha: r.fecha, colaborador_id: r.colaborador_id, hora_inicio: r.hora_inicio, hora_fin: r.hora_fin }));
@@ -480,12 +503,7 @@ export async function insertarHistorico(registrosPorBloque) {
     // si la tabla historico_bloques aún no existe (falta la migración), no rompe la carga del Excel
   }
 
-  // Limpieza automática y silenciosa: 1 de cada ~20 cargas, aprovecha para
-  // borrar bloques viejos que ya no necesitan recalcularse (mantiene la
-  // base de datos liviana sin que el usuario tenga que hacer nada).
-  if (Math.random() < 0.05) {
-    limpiarBloquesAntiguos(90).catch(() => {});
-  }
+  // v1.56.1: YA NO se borran bloques viejos automáticamente (el histórico se conserva completo).
 
   return {
     insertados: count ?? filas.length
@@ -610,18 +628,16 @@ export async function getHistorico({
   hasta,
   colaboradorId
 } = {}) {
-  let query = supabase.from('rendimiento_historico').select(SELECT_HISTORICO).order('fecha', {
-    ascending: false
-  });
-  if (fecha) query = query.eq('fecha', fecha);
-  if (desde) query = query.gte('fecha', desde);
-  if (hasta) query = query.lte('fecha', hasta);
-  if (colaboradorId != null) query = query.eq('colaborador_id', colaboradorId);       // solo una persona (Tablero integrado del colaborador)
-  const {
-    data,
-    error
-  } = await query;
-  if (error) throw error;
+  // v1.56.5: se lee POR PÁGINAS (Supabase corta en 1.000 filas; antes el Histórico se quedaba con los 1.000 registros más recientes)
+  const armar = () => {
+    let query = supabase.from('rendimiento_historico').select(SELECT_HISTORICO).order('fecha', { ascending: false }).order('id', { ascending: true });
+    if (fecha) query = query.eq('fecha', fecha);
+    if (desde) query = query.gte('fecha', desde);
+    if (hasta) query = query.lte('fecha', hasta);
+    if (colaboradorId != null) query = query.eq('colaborador_id', colaboradorId);       // solo una persona (Tablero integrado del colaborador)
+    return query;
+  };
+  const data = await paginar(armar);
   const filas = (data || []).map(aplanar).map(conRendimientoReal);
   if (filas.length === 0) return filas;
 
@@ -631,13 +647,16 @@ export async function getHistorico({
   // esta función existir), se deja el valor que ya estaba guardado.
   try {
     const fechas = [...new Set(filas.map(f => f.fecha))];
-    let consultaBloques = supabase
-      .from('historico_bloques')
-      .select('fecha,colaborador_id,hora_inicio,hora_fin')
-      .in('fecha', fechas);
-    if (colaboradorId != null) consultaBloques = consultaBloques.eq('colaborador_id', colaboradorId);
-    const { data: bloquesData, error: errorBloques } = await consultaBloques;
-    if (errorBloques) throw errorBloques;
+    // por páginas y por tandas de fechas (la lista de fechas puede ser larga)
+    const bloquesData = [];
+    for (let i = 0; i < fechas.length; i += 60) {
+      const tanda = fechas.slice(i, i + 60);
+      bloquesData.push(...await paginar(() => {
+        let c = supabase.from('historico_bloques').select('fecha,colaborador_id,hora_inicio,hora_fin').in('fecha', tanda).order('fecha').order('colaborador_id').order('hora_inicio');
+        if (colaboradorId != null) c = c.eq('colaborador_id', colaboradorId);
+        return c;
+      }));
+    }
 
     if (bloquesData && bloquesData.length > 0) {
       const cfg = await getConfig();
@@ -675,12 +694,18 @@ export async function getHistorico({
 
   return filas;
 }
-export async function borrarTablaHistorico() {
-  const {
-    error
-  } = await supabase.from('rendimiento_historico').delete().neq('colaborador_id', -1);
-  if (error) throw error;
+/** v1.56.3 · Los botones grandes de eliminar (Histórico, Snapshot, vaciar, depurar) piden la CLAVE; la base la revisa,
+ *  anota quién lo hizo y guarda todo en la papelera (se puede recuperar desde Auditoría). */
+export async function borrarConClave(accion, clave, detalle = {}) {
+  const { data, error } = await supabase.rpc('borrar_con_clave', { p_accion: accion, p_clave: clave, p_detalle: detalle });
+  if (error) {
+    if (/borrar_con_clave|schema cache|Could not find/i.test(error.message || '')) throw new Error('Falta correr en Supabase (base PRINCIPAL) el SQL de protección v1.56.3 para poder eliminar con clave.');
+    throw error;
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
 }
+export async function borrarTablaHistorico(clave) { return borrarConClave('historico', clave); }
 export async function actualizarRegistroHistorico(id, cambios) {
   const permitido = (({
     fecha,
@@ -864,12 +889,7 @@ export async function getActual({
     };
   });
 }
-export async function borrarTablaActual() {
-  const {
-    error
-  } = await supabase.from('rendimiento_actual').delete().neq('id', 0);
-  if (error) throw error;
-}
+export async function borrarTablaActual(clave) { return borrarConClave('actual', clave); }
 export async function actualizarRegistroActual(id, cambios) {
   const permitido = (({
     fecha,
@@ -1085,20 +1105,9 @@ export async function getAlmacenamientoUsadoMB() {
  * detalle por bloque, que ya no hace falta recalcular para días tan
  * antiguos. Esto evita que la tabla historico_bloques crezca sin control.
  */
-export async function limpiarBloquesAntiguos(diasRetencion = 90) {
-  const limite = new Date();
-  limite.setDate(limite.getDate() - diasRetencion);
-  const fechaLimite = limite.toISOString().slice(0, 10);
-  try {
-    const { error, count } = await supabase
-      .from('historico_bloques')
-      .delete({ count: 'exact' })
-      .lt('fecha', fechaLimite);
-    if (error) throw error;
-    return count || 0;
-  } catch {
-    return 0; // si la tabla no existe todavía, no rompe nada
-  }
+export async function limpiarBloquesAntiguos() {
+  // v1.56.1: el histórico (incluidos sus bloques de hora) es permanente; esta función ya no borra nada.
+  return 0;
 }
 export async function getHistoricoCompleto() {
   return getHistorico({});
@@ -1172,4 +1181,11 @@ export async function getUltimoRegistroReciente(dias = 21) {
     for (const r of data || []) mapa.set(r.colaborador_id, h);
   } catch { /* sin Turno Actual: solo el Histórico */ }
   return mapa;
+}
+
+/** v1.56.5 · Cuántas filas tiene una tabla, contadas en la base (sin traerlas). */
+export async function contarFilas(tabla) {
+  const { count, error } = await supabase.from(tabla).select('*', { count: 'exact', head: true });
+  if (error) throw error;
+  return count || 0;
 }

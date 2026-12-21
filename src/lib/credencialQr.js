@@ -13,7 +13,7 @@ export const DURACIONES = [
 ];
 export const ALCANCES = [
   { id: 'rendimiento', etiqueta: 'Rendimiento (últimos 30 días)', detalle: 'Tallos, promedio por hora y mejor día' },
-  { id: 'equipo', etiqueta: 'Equipo', detalle: 'Línea y formadora actuales' },
+  { id: 'equipo', etiqueta: 'Equipo', detalle: 'Línea y formador actuales' },
 ];
 
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

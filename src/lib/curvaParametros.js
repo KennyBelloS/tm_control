@@ -1,17 +1,32 @@
 /**
  * Parámetros de la CURVA DE APRENDIZAJE por proceso (Boncheo = bonchador, Clasificación = clasificador).
  * Cada tabla: meta de tallos por hora del proceso y, por día de experiencia, el % mínimo de calidad y el rendimiento mínimo esperado EN TALLOS (fijo, el de la tabla).
- * v1.54.3: el «% mínimo de rendimiento» se guarda TAL CUAL la tabla oficial (fotos de Boncheo y Clasificación) y se puede editar; ya no se recalcula con la meta.
+ * v1.58.0: por defecto la tabla la genera la curva progresiva (9 días → 80 % de la meta); si alguien la ajusta a mano queda «auto: false».
  * Se guarda en configuracion.curva_aprendizaje (JSON). Si la columna aún no existe, queda en este navegador y se avisa.
  */
 import { supabase } from './supabaseClient';
 
 export const PROCESOS_CURVA = [['boncheo', 'Boncheo', 'bonchador'], ['clasificacion', 'Clasificación', 'clasificador']];
-const filas = (tallos, pcts) => tallos.map((t, i) => ({ dia: i + 3, calidad: 90, pct: pcts[i], tallos: t }));     // del día 3 al día 10, tal cual la tabla oficial
-export const CURVA_POR_DEFECTO = {
-  boncheo: { metaHora: 450, filas: filas([44, 87, 131, 175, 218, 262, 306, 350], [10, 19, 29, 39, 49, 58, 68, 78]) },
-  clasificacion: { metaHora: 550, filas: filas([56, 112, 169, 225, 281, 337, 393, 450], [10, 20, 31, 41, 51, 61, 72, 82]) },
-};
+
+/**
+ * v1.58.0 · CURVA PROGRESIVA (orden del usuario): en los días de formación (9 por defecto) el ÚLTIMO día llega al % final (80 %) de la meta.
+ * Reparto estadístico con una curva S de aprendizaje (logística): arranca lento (días de adaptación, flor nacional, sin código),
+ * sube rápido a mitad de la formación y se asienta al final. Fórmula, con d = día y N = días:
+ *   s(x) = 1 / (1 + e^(−k·(x − m)))  con  m = 4·N/9  y  k = 0,7·9/N
+ *   % del día d = %final · (s(d) − s(0)) / (s(N) − s(0))
+ * Con 9 días y 80 %: 5 · 12 · 24 · 39 · 54 · 65 · 73 · 78 · 80 %.
+ */
+export function pctProgresivos(dias = 9, pctFinal = 80) {
+  const N = Math.max(2, Math.min(60, Math.round(Number(dias) || 9))), F = Math.max(1, Math.min(150, Number(pctFinal) || 80));
+  const m = 4 * N / 9, k = 0.7 * 9 / N, s = x => 1 / (1 + Math.exp(-k * (x - m)));
+  return Array.from({ length: N }, (_, i) => Math.round(F * (s(i + 1) - s(0)) / (s(N) - s(0))));
+}
+export function filasProgresivas(metaHora, dias = 9, pctFinal = 80, calidad = 90) {
+  return pctProgresivos(dias, pctFinal).map((pct, i) => ({ dia: i + 1, calidad, pct, tallos: Math.round((Number(metaHora) || 0) * pct / 100) }));
+}
+export const DIAS_FORMACION = 9, PCT_FINAL = 80;
+const auto = metaHora => ({ metaHora, dias: DIAS_FORMACION, pctFinal: PCT_FINAL, auto: true, filas: filasProgresivas(metaHora, DIAS_FORMACION, PCT_FINAL) });
+export const CURVA_POR_DEFECTO = { boncheo: auto(450), clasificacion: auto(550) };
 const LOCAL = 'tm_curva_parametros';
 const num = (v, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : null; };
 
@@ -19,15 +34,16 @@ export function normalizarCurva(v) {
   const out = {};
   for (const [k] of PROCESOS_CURVA) {
     const p = v?.[k], base = CURVA_POR_DEFECTO[k];
-    // Formato anterior (guardaba % en vez de tallos): se descarta y se usa la tabla original
-    const nueva = Array.isArray(p?.filas) && p.filas.length && p.filas.every(f => f && f.tallos != null);
-    const fs = nueva ? p.filas : base.filas;
+    const metaHora = p?.metaHora == null || p.metaHora === '' ? base.metaHora : num(p.metaHora, 1, 100000) ?? base.metaHora;
+    const dias = num(p?.dias, 2, 60) ?? DIAS_FORMACION, pctFinal = num(p?.pctFinal, 1, 150) ?? PCT_FINAL;
+    // Las tablas guardadas antes de la v1.58 (días 3 a 10, sin «auto») pasan a la curva progresiva con su misma meta.
+    const manual = p && p.auto === false && Array.isArray(p.filas) && p.filas.length && p.filas.every(f => f && f.tallos != null);
+    if (!manual) { out[k] = { metaHora, dias, pctFinal, auto: true, filas: filasProgresivas(metaHora, dias, pctFinal) }; continue; }
     out[k] = {
-      metaHora: !nueva || p?.metaHora == null || p.metaHora === '' ? base.metaHora : num(p.metaHora, 1, 100000),
-      filas: fs.map(f => {
+      metaHora, dias, pctFinal, auto: false,
+      filas: p.filas.map(f => {
         const dia = num(f.dia, 1, 365) ?? 1, tallos = num(f.tallos, 0, 100000) ?? 0;
-        const oficial = base.filas.find(x => x.dia === dia && x.tallos === tallos);      // misma fila de la tabla oficial: su % tal cual
-        const pct = f.pct != null && f.pct !== '' ? num(f.pct, 0, 1000) : oficial ? oficial.pct : Math.round(tallos / base.metaHora * 100);
+        const pct = f.pct != null && f.pct !== '' ? num(f.pct, 0, 1000) : Math.round(tallos / metaHora * 100);
         return { dia, calidad: num(f.calidad, 0, 100) ?? 0, pct: pct ?? 0, tallos };
       }).sort((a, b) => a.dia - b.dia),
     };

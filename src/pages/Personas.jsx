@@ -6,11 +6,11 @@ import PageHeader from '../components/PageHeader';
 import { useSesion } from '../lib/useSesion';
 import { puedeEditar, puedeVer } from '../lib/roles';
 import { leerRolesPersonas, guardarRolPersona, ROLES_PERSONA, textoError as textoErrorEmp } from '../lib/empaque/datos';
-import { listarPersonasModulo, agregarPersonasNomina, renombrarPersonas, recuperarFichaOculta, unirPersonas, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas } from '../lib/db';
+import { listarPersonasModulo, agregarPersonasNomina, renombrarPersonas, recuperarFichaOculta, unirPersonas, insertarPersonasDesdeExcel, guardarMesasPersonas, agregarPersonaManual, actualizarPersonaModulo, cambiarActivoPersona, eliminarPersonaModulo, getHorasTotalesPorPersona, getUltimoRegistroReciente, actualizarActivos, marcarNoEliminar, eliminarInactivasVencidas, eliminarPersonasOtrasAreas } from '../lib/db';
 import { parsearReportePersonas } from '../lib/excel';
 import { parsearPersonasPdf } from '../lib/personasPdf';
 import { extraerLineasPdf, validarArchivoPdf } from '../lib/pdfTexto';
-import { esFilaMesaLegada, coincidePersona, esSinCodigo, idSinCodigo, planCompleto, estadoRetencion, MESES_RETENCION_INACTIVAS, AREAS_NOMINA, repetidasSinCodigo, cuadrarConNomina } from '../lib/personasUtil';
+import { esFilaMesaLegada, coincidePersona, esSinCodigo, idSinCodigo, planCompleto, estadoRetencion, MESES_RETENCION_INACTIVAS, AREAS_NOMINA, repetidasSinCodigo, cuadrarConNomina, codigosRepetidos, contienePalabras } from '../lib/personasUtil';
 import { esLibroNomina, leerNomina } from '../lib/nominaActivos';
 import { validarArchivoExcel, limpiarTexto } from '../lib/seguridad';
 import { EstadoVacio, FilasEsqueleto } from '../components/Estados';
@@ -44,6 +44,7 @@ export default function Personas() {
   const [horasPorPersona, setHorasPorPersona] = useState(new Map());
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState('');
+  const [buscarPor, setBuscarPor] = useState('todo');           // v1.57.4: 'todo' | 'nombre' | 'codigo' (mesa) | 'id' (Emp.Cod)
   const [filtroEstado, setFiltroEstado] = useState('activas');   // 'activas' | 'inactivas' | 'todas'
   const [soloPocaActividad, setSoloPocaActividad] = useState(false);
   const [mensaje, setMensaje] = useState(null);
@@ -54,7 +55,6 @@ export default function Personas() {
   const [confirmaMuchas, setConfirmaMuchas] = useState(false);
   const [mantener, setMantener] = useState(() => new Set());   // personas que se dejan activas aunque el archivo diga lo contrario
   const [agregarNomina, setAgregarNomina] = useState(true);     // agregar al catálogo las ACTIVAS de la nómina que no están (manufactura/empaque)
-  const [agregarOtras, setAgregarOtras] = useState(true);       // v1.53.4: …y también las de otras áreas (todo lo ACTIVO del libro se ve)
   const [agregarHistorico, setAgregarHistorico] = useState(true); // v1.53.4: el histórico (RETIRADO) entra como INACTIVA
   const [limiteFilas, setLimiteFilas] = useState(300);           // v1.53.4: con el histórico pueden ser miles: se pintan de a 300
   const [cuadre, setCuadre] = useState(null);                   // v1.53.4: cuadre Excel ↔ app que hace la propia app al subir
@@ -96,10 +96,21 @@ export default function Personas() {
     else if (filtroEstado === 'inactivas') base = base.filter(p => !p.activo);
     else if (filtroEstado === 'formacion') base = base.filter(p => enFormacion.has(Number(p.id)));
     if (soloPocaActividad) base = base.filter(p => (horasPorPersona.get(p.id) || 0) < UMBRAL_POCA_ACTIVIDAD_HORAS);
-    if (busqueda) base = base.filter(p => coincidePersona(p, busqueda) || (p.codigo_empleado || '').includes(busqueda.trim()) || (/^\d{3,}$/.test(busqueda.trim()) && String(p.id).includes(busqueda.trim())));
+    const q = busqueda.trim();
+    if (q) base = base.filter(p => coincideBusqueda(p, q, buscarPor));
     return [...base].sort((a, b) => (horasPorPersona.get(a.id) || 0) - (horasPorPersona.get(b.id) || 0));
-  }, [vigentes, busqueda, filtroEstado, soloPocaActividad, horasPorPersona, enFormacion]);
-  useEffect(() => { setLimiteFilas(300); }, [busqueda, filtroEstado, soloPocaActividad]);
+  }, [vigentes, busqueda, buscarPor, filtroEstado, soloPocaActividad, horasPorPersona, enFormacion]);
+  useEffect(() => { setLimiteFilas(300); }, [busqueda, buscarPor, filtroEstado, soloPocaActividad]);
+  // v1.57.4: códigos (mesa) repetidos entre activas → alerta arriba de la tabla
+  const repetidos = useMemo(() => codigosRepetidos(vigentes), [vigentes]);
+  // Respuesta exacta al buscar por código o por Emp.Cod: quién es (o que nadie lo tiene, o que está repetido)
+  const respuestaExacta = useMemo(() => {
+    const q = busqueda.trim();
+    if (!q || (buscarPor !== 'codigo' && buscarPor !== 'id')) return null;
+    if (!/^\d+$/.test(q)) return { tipo: 'mal', texto: buscarPor === 'codigo' ? 'El código (mesa) es un número: escribe solo números.' : 'El Emp.Cod / ID es un número: escribe solo números.' };
+    const hall = vigentes.filter(p => coincideBusqueda(p, q, buscarPor));
+    return { tipo: hall.length === 0 ? 'nadie' : hall.filter(p => p.activo).length > 1 ? 'repetido' : 'uno', q, hall };
+  }, [vigentes, busqueda, buscarPor]);
   // v1.53.3: fichas antiguas OCULTAS (su Emp.Cod no coincide con su id) que coinciden con la búsqueda: se muestran para poder recuperarlas.
   const ocultasBusqueda = useMemo(() => {
     const q = busqueda.trim(); if (!q) return [];
@@ -145,7 +156,7 @@ export default function Personas() {
         let recientes = new Map();
         if (plan.inactivar.length) { try { recientes = await getUltimoRegistroReciente(DIAS_RECIENTES); } catch { /* sin datos: se revisa a mano */ } }
         setMantener(new Set(plan.inactivar.filter(p => recientes.has(p.id)).map(p => p.id)));
-        setConfirmaMuchas(false); setAgregarNomina(true); setAgregarOtras(true); setAgregarHistorico(true); setActivarInact(true); setPonerNombre(true); setRevision({ boncheo, nomina, plan, archivo: nombres, recientes }); return;
+        setConfirmaMuchas(false); setAgregarNomina(true); setAgregarHistorico(true); setActivarInact(true); setPonerNombre(true); setRevision({ boncheo, nomina, plan, archivo: nombres, recientes }); return;
       }
       await aplicarSubida(boncheo, plan);
     } catch (e) {
@@ -168,7 +179,7 @@ export default function Personas() {
         partes.push(`${archivo}: ${r.nuevas} persona${r.nuevas === 1 ? '' : 's'} nueva${r.nuevas === 1 ? '' : 's'} y ${r.codigos} con su código de boncheo (mesa) actualizado${r.iguales ? ` · ${r.iguales} ya estaban al día` : ''}. A quien ya estaba no se le cambió nombre, rol ni estado`);
       }
     }
-    const aAgregar = [...(plan.agregarSi ?? plan.agregar ?? []), ...(plan.agregarOtrasSi ?? []), ...(plan.agregarRetiradasSi ?? [])];
+    const aAgregar = [...(plan.agregarSi ?? plan.agregar ?? []), ...(plan.agregarRetiradasSi ?? [])];
     if (aAgregar.length) {
       // Activas de la nómina que no estaban en el catálogo: se crean con su ID de nómina (= Emp.Cod). No se toca a nadie que ya exista.
       const r = await conTarea(() => agregarPersonasNomina(aAgregar));
@@ -215,7 +226,7 @@ export default function Personas() {
   async function confirmarRevision() {
     const r = revision; setProcesando(true);
     const inactivar = r.plan.inactivar.filter(p => !mantener.has(p.id));
-    try { await aplicarSubida(r.boncheo, { ...r.plan, inactivar, agregarSi: agregarNomina ? r.plan.agregar : [], agregarOtrasSi: agregarOtras ? r.plan.agregarOtras : [],
+    try { await aplicarSubida(r.boncheo, { ...r.plan, inactivar, agregarSi: agregarNomina ? r.plan.agregar : [],
       activarSi: activarInact ? r.plan.inactivasEnApp || [] : [], renombrarSi: ponerNombre ? r.plan.otroNombreNomina || [] : [], agregarRetiradasSi: agregarHistorico ? r.plan.agregarRetiradas || [] : [], nominaFilas: r.nomina?.filas || null, archivo: r.archivo }); setRevision(null); }
     catch (e) { setMensaje({ tipo: 'err', texto: `Error procesando el archivo: ${e.message}` }); }
     finally { setProcesando(false); }
@@ -346,13 +357,13 @@ export default function Personas() {
             {revision.plan.nomina && !revision.plan.nomina.usable && revision.plan.nomina.confiable
               ? <p className="pe-rev-nota" style={{ marginTop: 0 }}><i className="fa-solid fa-circle-info"></i> {revision.plan.nomina.evaluadas ? `Solo ${revision.plan.nomina.evaluadas} persona(s) del archivo ya estaban en el catálogo` : 'Ninguna persona del archivo estaba en el catálogo'}, así que no hay suficientes para comprobar los códigos: los ID del libro se toman como Emp.Cod. Por eso este archivo <b>solo agrega</b> personas; no inactiva ni reactiva a nadie.</p>
               : revision.plan.nomina && (revision.plan.nomina.usable
-              ? <p className="pe-rev-nota" style={{ marginTop: 0 }}><i className="fa-solid fa-circle-check"></i> Nómina verificada: {revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} personas del catálogo coinciden por código y nombre ({Math.round(revision.plan.nomina.coincidencia * 100)} %). Solo se tienen en cuenta las áreas <b>{AREAS_NOMINA.join(' y ')}</b>: {revision.plan.nomina.activasArea} personas activas en esas áreas{revision.plan.nomina.fueraDeArea ? `; ${revision.plan.nomina.fueraDeArea === 1 ? '1 persona del catálogo está' : `${revision.plan.nomina.fueraDeArea} personas del catálogo están`} en otra área de la nómina y no se toca${revision.plan.nomina.fueraDeArea === 1 ? '' : 'n'}` : ''}.{revision.plan.nomina.repetidas ? ` ${revision.plan.nomina.repetidas === 1 ? '1 fila era un contrato repetido' : `${revision.plan.nomina.repetidas} filas eran contratos repetidos`} de la misma persona: si alguna dice ACTIVO, la persona cuenta como activa.` : ''} Se leen también las filas y columnas ocultas. De la nómina solo se leen el ID, el nombre, el estado y el área.</p>
+              ? <p className="pe-rev-nota" style={{ marginTop: 0 }}><i className="fa-solid fa-circle-check"></i> Nómina verificada: {revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} personas del catálogo coinciden por código y nombre ({Math.round(revision.plan.nomina.coincidencia * 100)} %). Solo se tienen en cuenta las áreas <b>{AREAS_NOMINA.join(' y ')}</b>: {revision.plan.nomina.activasArea} personas activas en esas áreas{revision.plan.nomina.fueraDeArea ? `; ${revision.plan.nomina.fueraDeArea === 1 ? '1 persona del catálogo está' : `${revision.plan.nomina.fueraDeArea} personas del catálogo están`} en otra área de la nómina: después de guardar aparece${revision.plan.nomina.fueraDeArea === 1 ? '' : 'n'} en el cuadre para eliminarla${revision.plan.nomina.fueraDeArea === 1 ? '' : 's'} de la base` : ''}.{revision.plan.nomina.repetidas ? ` ${revision.plan.nomina.repetidas === 1 ? '1 fila era un contrato repetido' : `${revision.plan.nomina.repetidas} filas eran contratos repetidos`} de la misma persona: si alguna dice ACTIVO, la persona cuenta como activa.` : ''} Se leen también las filas y columnas ocultas. De la nómina solo se leen el ID, el nombre, el estado y el área.</p>
               : <p className="pe-rev-alerta"><span><b>No se usó la nómina:</b> los códigos no coinciden con los del catálogo ({revision.plan.nomina.iguales} de {revision.plan.nomina.evaluadas} se parecen en el nombre), así que no es seguro cruzarlas por código. El listado de Boncheo, si lo subiste, sí se aplica.</span></p>)}
             {(() => { const n = revision.plan.inactivar.length - revision.plan.inactivar.filter(p => mantener.has(p.id)).length; return (
             <div className="pe-rev-grid">
               <div><b>{n}</b><span>pasan a inactivas{mantener.size ? ` (${mantener.size} se dejan activas)` : ''}</span></div>
               <div><b>{revision.plan.reactivar.length}</b><span>vuelven a activas</span></div>
-              <div><b>{revision.plan.nuevas.length + (agregarNomina ? revision.plan.agregar?.length || 0 : 0) + (agregarOtras ? revision.plan.agregarOtras?.length || 0 : 0) + (agregarHistorico ? revision.plan.agregarRetiradas?.length || 0 : 0)}</b><span>personas nuevas</span></div>
+              <div><b>{revision.plan.nuevas.length + (agregarNomina ? revision.plan.agregar?.length || 0 : 0) + (agregarHistorico ? revision.plan.agregarRetiradas?.length || 0 : 0)}</b><span>personas nuevas</span></div>
               <div><b>{revision.plan.otroNombre.length}</b><span>con el mismo código y otro nombre</span></div>
             </div>); })()}
             {revision.plan.inactivar.length > 0 && <details open><summary>Pasarían a inactivas ({revision.plan.inactivar.length}) · marca «Dejar activa» a quien siga trabajando</summary>
@@ -375,9 +386,6 @@ export default function Personas() {
             {revision.plan.inactivasEnApp?.length > 0 && <details open><summary>ACTIVO en nómina pero INACTIVAS en la app ({revision.plan.inactivasEnApp.length}) · por eso no salen en «Activas»</summary>
               <label className="pe-rev-nota" style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={activarInact} onChange={e => setActivarInact(e.target.checked)} /> <span>Activarlas (el libro dice que están ACTIVO). Desmarca si alguna no debe activarse.</span></label>
               <ul className="pe-rev-lista">{revision.plan.inactivasEnApp.map(x => <li key={x.id}>{x.nombre} <small>· ID {x.id}{x.area ? ` · ${String(x.area).toLowerCase()}` : ''}</small></li>)}</ul></details>}
-            {revision.plan.agregarOtras?.length > 0 && <details open><summary>Activas de otras áreas que no están en el catálogo ({revision.plan.agregarOtras.length})</summary>
-              <label className="pe-rev-nota" style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={agregarOtras} onChange={e => setAgregarOtras(e.target.checked)} /> <span>Agregarlas también (cultivo, administración…), para que todo lo ACTIVO del libro se vea en la app</span></label>
-              <ListaCorta items={revision.plan.agregarOtras} render={f => <>{f.nombre} <small>· ID {f.id} · {String(f.area || 'sin área').toLowerCase()}</small></>} /></details>}
             {revision.plan.agregarRetiradas?.length > 0 && <details open><summary>Histórico del libro: RETIRADAS / TRASLADO que no están en la app ({revision.plan.agregarRetiradas.length})</summary>
               <label className="pe-rev-nota" style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={agregarHistorico} onChange={e => setAgregarHistorico(e.target.checked)} /> <span>Agregarlas como <b>inactivas</b> (quedan en «Inactivas» y «Todas», y no se eliminan solas). Así todas las personas del libro se pueden buscar.</span></label>
               <ListaCorta items={revision.plan.agregarRetiradas} render={f => <>{f.nombre} <small>· ID {f.id} · {String(f.estado || '').toLowerCase()}{f.area ? ` · ${String(f.area).toLowerCase()}` : ''}</small></>} /></details>}
@@ -416,12 +424,16 @@ export default function Personas() {
 
         <PlanoMesas personas={vigentes.filter(p => p.activo)} />
 
-        {cuadre && <CuadreNomina c={cuadre} onCerrar={() => setCuadre(null)} onBuscar={t => { setBusqueda(String(t)); }} />}
+        {cuadre && <CuadreNomina c={cuadre} esAdmin={sesion?.rol === 'administrador'} onCerrar={() => setCuadre(null)} onBuscar={t => { setBusqueda(String(t)); }} onEliminadas={async ids => { setCuadre(c => c && { ...c, otrasAreasEnApp: (c.otrasAreasEnApp || []).filter(x => !ids.includes(Number(x.id))) }); await cargar(); }} />}
 
         <section className="filters">
           <div className="search">
             <i className="fa-solid fa-magnifying-glass"></i>
-            <input type="text" placeholder="Nombre (en cualquier orden), mesa, Emp.Cod o ID…" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+            <input type="text" inputMode={buscarPor === 'codigo' || buscarPor === 'id' ? 'numeric' : 'text'} placeholder={{ todo: 'Nombre (en cualquier orden), código (mesa), Emp.Cod o ID…', nombre: 'Nombre o apellido, en cualquier orden…', codigo: 'Código (mesa) exacto, p. ej. 45…', id: 'Emp.Cod / ID exacto…' }[buscarPor]} value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+          </div>
+          <div className="pe-estado-filtro" role="group" aria-label="Buscar por">
+            {[['todo', 'Todo'], ['nombre', 'Nombre'], ['codigo', 'Código (mesa)'], ['id', 'Emp.Cod / ID']].map(([k, t]) =>
+              <button key={k} type="button" className={buscarPor === k ? 'on' : ''} aria-pressed={buscarPor === k} onClick={() => setBuscarPor(k)}>{t}</button>)}
           </div>
           <div className="pe-estado-filtro" role="group" aria-label="Mostrar personas">
             {[['activas', 'Activas', vigentes.filter(p => p.activo).length], ['inactivas', 'Inactivas', vigentes.filter(p => !p.activo).length], ...(enFormacion.size ? [['formacion', 'En formación', vigentes.filter(p => enFormacion.has(Number(p.id))).length]] : []), ['todas', 'Todas', vigentes.length]].map(([k, t, n]) =>
@@ -435,7 +447,30 @@ export default function Personas() {
           </span>
         </section>
 
-        {busqueda.trim() && filtroEstado !== 'formacion' && <p className="pe-rev-nota" style={{ margin: '0 0 8px' }}><i className="fa-solid fa-magnifying-glass"></i> Buscando en <b>todas</b> (activas e inactivas): mira la columna Estado.</p>}
+        {repetidos.repetidos.length > 0 && <details className="pe-repetidos" open={repetidos.repetidos.length <= 5}>
+          <summary><i className="fa-solid fa-triangle-exclamation"></i> {repetidos.repetidos.length === 1 ? '1 código repetido' : `${repetidos.repetidos.length} códigos repetidos`} entre personas activas: corrige la mesa de una de ellas</summary>
+          <ul>{repetidos.repetidos.map(r => <li key={`${r.tipo}${r.valor}`}>
+            <button type="button" className="pe-cuadre-item" onClick={() => { setBuscarPor(r.tipo === 'mesa' ? 'codigo' : 'todo'); setBusqueda(String(r.valor)); }} title="Ver solo a estas personas en la tabla">
+              <b>{r.tipo === 'mesa' ? `Código (mesa) ${r.valor}` : `Código de empleado ${r.valor}`}</b> → {r.personas.map(p => `${p.nombre} (Emp.Cod ${p.id})`).join(' · ')}
+            </button></li>)}</ul>
+        </details>}
+        {repetidos.conInactivas.length > 0 && <details className="pe-repetidos pe-repetidos-info">
+          <summary><i className="fa-solid fa-circle-info"></i> {repetidos.conInactivas.length} código{repetidos.conInactivas.length === 1 ? '' : 's'} de personas activas también lo tiene{repetidos.conInactivas.length === 1 ? '' : 'n'} alguien inactivo (normal si la mesa se reasignó)</summary>
+          <ul>{repetidos.conInactivas.slice(0, 60).map(r => <li key={r.valor}><button type="button" className="pe-cuadre-item" onClick={() => { setBuscarPor('codigo'); setBusqueda(String(r.valor)); }}><b>Código {r.valor}</b> → activa: {r.activas.join(', ')} · inactiva: {r.inactivas.join(', ')}</button></li>)}
+            {repetidos.conInactivas.length > 60 && <li className="pe-rev-nota">…y {repetidos.conInactivas.length - 60} más (búscalos por código).</li>}</ul>
+        </details>}
+
+        {respuestaExacta && <div className={`pe-respuesta pe-respuesta-${respuestaExacta.tipo}`}>
+          {respuestaExacta.tipo === 'mal' && <><i className="fa-solid fa-circle-exclamation"></i> {respuestaExacta.texto}</>}
+          {respuestaExacta.tipo === 'nadie' && <><i className="fa-solid fa-user-slash"></i> Nadie tiene {buscarPor === 'codigo' ? `el código (mesa) ${respuestaExacta.q}` : `el Emp.Cod / ID ${respuestaExacta.q}`} en Personas.</>}
+          {respuestaExacta.tipo !== 'mal' && respuestaExacta.tipo !== 'nadie' && <>
+            <i className={`fa-solid ${respuestaExacta.tipo === 'repetido' ? 'fa-triangle-exclamation' : 'fa-user-check'}`}></i>{' '}
+            {respuestaExacta.tipo === 'repetido' ? <b>{buscarPor === 'codigo' ? `El código ${respuestaExacta.q}` : `El ID ${respuestaExacta.q}`} está REPETIDO entre activas: </b> : <b>{buscarPor === 'codigo' ? `Código ${respuestaExacta.q}` : `Emp.Cod ${respuestaExacta.q}`} → </b>}
+            {respuestaExacta.hall.map((p, i) => <span key={p.id}>{i ? ' · ' : ''}<b>{p.nombre}</b> (Emp.Cod {p.id} · código {mesaTexto(p.mesa)} · {p.activo ? 'activa' : 'inactiva'}{p.rol ? ` · ${p.rol}` : ''})</span>)}
+          </>}
+        </div>}
+
+        {busqueda.trim() && filtroEstado !== 'formacion' && <p className="pe-rev-nota" style={{ margin: '0 0 8px' }}><i className="fa-solid fa-magnifying-glass"></i> Buscando {{ todo: 'por nombre, código o ID', nombre: 'por nombre', codigo: 'por código (mesa) exacto', id: 'por Emp.Cod / ID exacto' }[buscarPor]} en <b>todas</b> (activas e inactivas): mira la columna Estado.</p>}
         {ocultasBusqueda.length > 0 && <div className="pe-rev-alerta" style={{ marginBottom: 10, display: 'block' }}>
           <b>Fichas antiguas ocultas que coinciden con «{busqueda.trim()}»</b> (se guardaron con la mesa como id y por eso no se mostraban):
           <ul className="pe-rev-lista" style={{ marginTop: 6 }}>{ocultasBusqueda.map(p => <li key={p.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -522,7 +557,41 @@ function ListaCorta({ items, render }) {
 }
 
 /** v1.53.4: resultado del cuadre libro ↔ app, hecho por la app al subir. Verde si todo cuadra; si no, dice quién y por qué, con un toque para buscarla. */
-function CuadreNomina({ c, onCerrar, onBuscar }) {
+/** v1.57.0: personas de OTRAS áreas (no manufactura/empaque) que ya están en la app → se pueden eliminar de la base, con clave.
+    La base solo elimina a quien NO tiene ningún registro (rendimientos, devoluciones…): a quien tiene historial lo deja, para no perder históricos. */
+function OtrasAreas({ items, esAdmin, onBuscar, onEliminadas }) {
+  const [trabajando, setTrabajando] = useState(false);
+  const [resultado, setResultado] = useState(null);
+  if (!items?.length && !resultado) return null;
+  const eliminar = async () => {
+    setTrabajando(true);
+    try {
+      const r = await eliminarPersonasOtrasAreas(items.map(x => Number(x.id)), items.length);
+      setResultado(r);
+      if (r.eliminadas.length) await onEliminadas(r.eliminadas);
+    } catch (e) { if (!e.cancelado) setResultado({ error: e.message }); }
+    finally { setTrabajando(false); }
+  };
+  return <details open className="pe-otras-areas"><summary>En la app pero de OTRA área, no manufactura ni empaque ({items.length})</summary>
+    <p className="pe-rev-nota" style={{ margin: '4px 0' }}>No hacen falta en la app. Al eliminarlas se libera espacio en la base. Solo se eliminan las que no tienen ningún registro; si alguna ya tiene historial, se deja para no perder históricos.</p>
+    {esAdmin
+      ? <button type="button" className="btn btn-danger" style={{ margin: '4px 0 8px' }} disabled={trabajando || !items.length} onClick={eliminar}><i className={`fa-solid ${trabajando ? 'fa-spinner fa-spin' : 'fa-lock'}`}></i> Eliminar de la base ({items.length})</button>
+      : <p className="pe-rev-nota"><i className="fa-solid fa-lock"></i> Solo el Administrador puede eliminarlas (con la clave).</p>}
+    {resultado?.error && <p className="pe-rev-nota" style={{ color: 'var(--peligro)' }}><i className="fa-solid fa-circle-exclamation"></i> {resultado.error}</p>}
+    {resultado && !resultado.error && <p className="pe-rev-nota"><i className="fa-solid fa-circle-check"></i> Se eliminaron {resultado.eliminadas.length} de la base.{resultado.conDatos.length ? ` ${resultado.conDatos.length} tienen registros guardados y se dejaron (quedan inactivas).` : ''}</p>}
+    <ListaCorta items={items} render={f => <button type="button" className="pe-cuadre-item" onClick={() => onBuscar(f.id)} title="Buscarla en la tabla">{f.nombre} <small>· ID {f.id} · {String(f.area || '').toLowerCase()} · {f.estado}</small></button>} />
+  </details>;
+}
+
+/** v1.57.4 · Buscar por: todo (nombre, mesa, Emp.Cod, ID), solo nombre, código (mesa) EXACTO o Emp.Cod/ID EXACTO. */
+function coincideBusqueda(p, q, por) {
+  if (por === 'codigo') return /^\d+$/.test(q) && mesaVisible(p.mesa) === Number(q);
+  if (por === 'id') return /^\d+$/.test(q) && (String(p.id) === q || String(p.codigo_empleado ?? '').trim() === q);
+  if (por === 'nombre') return contienePalabras(p.nombre, q);
+  return coincidePersona(p, q) || String(p.codigo_empleado || '').includes(q) || (/^\d{3,}$/.test(q) && String(p.id).includes(q));
+}
+
+function CuadreNomina({ c, esAdmin, onCerrar, onBuscar, onEliminadas }) {
   const bien = !c.faltanActivas.length && !c.inactivasEnApp.length && !c.activasRetiradas.length;
   const Lista = ({ titulo, items, nota }) => items.length > 0 && <details open={items.length <= 30}><summary>{titulo} ({items.length})</summary>
     {nota && <p className="pe-rev-nota" style={{ margin: '4px 0' }}>{nota}</p>}
@@ -542,7 +611,8 @@ function CuadreNomina({ c, onCerrar, onBuscar }) {
     {bien && <p className="pe-rev-nota"><i className="fa-solid fa-circle-check"></i> Todo lo ACTIVO del libro está en Personas y activo. Toca cualquier nombre de abajo para buscarlo en la tabla.</p>}
     <Lista titulo="ACTIVAS en el libro que NO están en la app" items={c.faltanActivas} nota="Vuelve a subir el libro con «Agregarlas» marcado. Si siguen aquí, el mensaje de la carga dice el motivo." />
     <Lista titulo="ACTIVAS en el libro pero INACTIVAS en la app" items={c.inactivasEnApp} nota="Vuelve a subir el libro con «Activarlas» marcado, o actívalas con el botón de su fila." />
-    <Lista titulo="Activas en la app pero RETIRADAS en el libro" items={c.activasRetiradas} nota="Las de manufactura, empaque y formación se proponen inactivar al subir; las de otras áreas se revisan a mano." />
+    <Lista titulo="Activas en la app pero RETIRADAS en el libro" items={c.activasRetiradas} nota="Se proponen inactivar al subir el libro." />
     <Lista titulo="Histórico del libro que no está en la app" items={c.faltanHistorico} nota="Para que estén, sube el libro con «Agregarlas como inactivas» marcado." />
+    <OtrasAreas items={c.otrasAreasEnApp} esAdmin={esAdmin} onBuscar={onBuscar} onEliminadas={onEliminadas} />
   </section>;
 }

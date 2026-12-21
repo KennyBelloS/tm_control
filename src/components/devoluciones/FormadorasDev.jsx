@@ -40,8 +40,8 @@ export default function FormadorasDev({ datos, fecha, razones, ultima, modo = 'a
   }, [atrib, datos, P, PA]);
 
   if (atrib === undefined) return <div className="dev-panel"><div className="esqueleto" style={{ height: 160 }}></div></div>;
-  if (atrib === null) return <div className="dev-panel"><p className="dev-vacio-mini">No se pudieron leer las asignaciones de las formadoras.</p></div>;
-  const nombre = k => (k === 'sin' ? 'Sin asignar' : atrib.formadoras.get(k) || `Formadora ${k}`);
+  if (atrib === null) return <div className="dev-panel"><p className="dev-vacio-mini">No se pudieron leer las asignaciones de los formadores.</p></div>;
+  const nombre = k => (k === 'sin' ? 'Sin asignar' : atrib.formadoras.get(k) || `Formador ${k}`);
   const color = (k, i) => (k === 'sin' ? '#B8BDB9' : COLORES.formadoras[i % COLORES.formadoras.length]);
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(P.semana.desde, i));
   const totalCol = k => calc.sem.get(k)?.total || 0;
@@ -57,9 +57,9 @@ export default function FormadorasDev({ datos, fecha, razones, ultima, modo = 'a
           <strong>Semana del {fCorta(P.semana.desde)} al {fCorta(P.semana.hasta)}</strong>
           <button onClick={() => setRef(sumarDias(ref, 7))} aria-label="Semana siguiente"><i className="fa-solid fa-chevron-right"></i></button>
         </div>
-        <span className="dev-rango">Según las personas que tenía asignadas cada formadora ese día</span>
+        <span className="dev-rango">Según las personas que tenía asignadas cada formador ese día</span>
       </div>
-      {!atrib.hayAsignaciones && <p className="dev-nota dev-nota-aviso"><i className="fa-solid fa-triangle-exclamation"></i> Todavía no hay personas asignadas a formadoras. Asígnalas en <Link to="/lineas">Líneas</Link> y aquí aparecerán sus devoluciones.</p>}
+      {!atrib.hayAsignaciones && <p className="dev-nota dev-nota-aviso"><i className="fa-solid fa-triangle-exclamation"></i> Todavía no hay personas asignadas a formadores. Asígnalas en <Link to="/lineas">Líneas</Link> y aquí aparecerán sus devoluciones.</p>}
 
       <div className="dev-dos dev-dos-ancho">
         <div className="dev-tabla-scroll">
@@ -79,7 +79,7 @@ export default function FormadorasDev({ datos, fecha, razones, ultima, modo = 'a
           series={calc.columnas.map((k, i) => ({ nombre: nombre(k), color: color(k, i), valores: dias.map(d => calc.sem.get(k)?.porDia.get(d) || 0) }))} />
       </div>
 
-      <h4 className="dev-titulo-mini">Comparador de semanas por formadora</h4>
+      <h4 className="dev-titulo-mini">Comparador de semanas por formador</h4>
       <div className="dev-sub">
         <label className="dev-comp-a">Semana A <input type="date" value={refA} onChange={e => cambiarA(e.target.value)} /> <span>{fCorta(PA.semana.desde)} al {fCorta(PA.semana.hasta)}</span></label>
         <span className="dev-rango">Semana B = la elegida arriba ({fCorta(P.semana.desde)} al {fCorta(P.semana.hasta)})</span>
@@ -87,7 +87,7 @@ export default function FormadorasDev({ datos, fecha, razones, ultima, modo = 'a
       <div className="dev-dos dev-dos-ancho">
         <div className="dev-tabla-scroll">
           <table className="dev-tabla">
-            <thead><tr><th>Formadora</th><th className="num">Semana A</th><th className="num">Semana B</th><th className="num">Dif. (B − A)</th></tr></thead>
+            <thead><tr><th>Formador</th><th className="num">Semana A</th><th className="num">Semana B</th><th className="num">Dif. (B − A)</th></tr></thead>
             <tbody>
               {calc.comp.map(k => { const d = totalCol(k) - totA(k); return (
                 <tr key={k}><td>{nombre(k)}</td><td className="num">{fmt(totA(k))}</td><td className="num">{fmt(totalCol(k))}</td><td className={`num ${d > 0 ? 'dev-mal' : d < 0 ? 'dev-ok' : 'dev-cero'}`}><b>{d > 0 ? '+' : ''}{fmt(d)}</b></td></tr>); })}
@@ -99,10 +99,10 @@ export default function FormadorasDev({ datos, fecha, razones, ultima, modo = 'a
         <ColumnasAgrupadas titulo="Semana A vs Semana B" categorias={calc.comp.map(nombre)} series={[{ nombre: 'Semana A', color: COLORES.gris, valores: calc.comp.map(totA) }, { nombre: 'Semana B', color: COLORES.marino, valores: calc.comp.map(totalCol) }]} />
       </div>
 
-      <h4 className="dev-titulo-mini">Resumen por formadora</h4>
+      <h4 className="dev-titulo-mini">Resumen por formador</h4>
       <div className="dev-tabla-scroll">
         <table className="dev-tabla">
-          <thead><tr><th>Formadora</th><th className="num">Semana</th><th className="num">Mes</th><th>Persona con más devoluciones (mes)</th><th>Razón principal (mes)</th></tr></thead>
+          <thead><tr><th>Formador</th><th className="num">Semana</th><th className="num">Mes</th><th>Persona con más devoluciones (mes)</th><th>Razón principal (mes)</th></tr></thead>
           <tbody>
             {calc.columnas.map(k => { const m = calc.mes.get(k), s = calc.sem.get(k); return (
               <tr key={k}>

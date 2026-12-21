@@ -1,3 +1,4 @@
+import { paginar } from './paginar';
 import { supabase } from './supabaseClient';
 import { getHistorico, getActual, getConfig, getDescansosDiariosRango } from './db';
 import { devolucionesParaTablero } from './devoluciones';
@@ -49,7 +50,7 @@ export async function listarFormadoras() {
 export async function crearFormadora(nombre) {
   const { error } = await supabase.from('formadoras').insert({ nombre });
   if (error) {
-    if (error.code === '23505') throw new Error(`Ya existe una formadora llamada "${nombre}".`);
+    if (error.code === '23505') throw new Error(`Ya existe un formador llamado "${nombre}".`);
     throw error;
   }
 }
@@ -85,7 +86,7 @@ export async function getAsignacionesDia(fecha) {
 export async function actualizarFormadora(id, nombre) {
   const { error } = await supabase.from('formadoras').update({ nombre }).eq('id', id);
   if (error) {
-    if (error.code === '23505') throw new Error('Ya existe una formadora con ese nombre.');
+    if (error.code === '23505') throw new Error('Ya existe un formador con ese nombre.');
     throw error;
   }
 }
@@ -165,7 +166,7 @@ export async function setFormadoraLinea(fecha, lineaId, formadoraId) {
   }
   const { error } = await supabase.from('formadora_linea').upsert({ fecha, linea_id: lineaId, formadora_id: formadoraId }, { onConflict: 'fecha,linea_id' });
   if (error) {
-    if (error.code === '42P01') throw new Error('Falta correr en Supabase el SQL de "formadora por línea".');
+    if (error.code === '42P01') throw new Error('Falta correr en Supabase el SQL de "formador por línea".');
     throw error;
   }
 }
@@ -433,7 +434,7 @@ export async function getTableroFormadoras(fechaInicio, fechaFin) {
  */
 export async function getRankingFormadoras(desde, hasta) {
   const [asigRes, filas, lineasLista, manoRes, clasifRes] = await Promise.all([
-    supabase.from('asignaciones_diarias').select('fecha, colaborador_id, linea_id, lineas(nombre), formadora_id, formadoras(nombre)').gte('fecha', desde).lte('fecha', hasta),
+    paginar(() => supabase.from('asignaciones_diarias').select('fecha, colaborador_id, linea_id, lineas(nombre), formadora_id, formadoras(nombre)').gte('fecha', desde).lte('fecha', hasta).order('fecha').order('id')).then(data => ({ data, error: null }), error => ({ data: null, error })),
     getHistorico({ desde, hasta }),
     listarLineas(),
     supabase.from('formadora_linea').select('fecha, linea_id, formadora_id').gte('fecha', desde).lte('fecha', hasta),

@@ -204,3 +204,26 @@ th.th-dev small{ display:block; font-size:11px; font-weight:600; letter-spacing:
 
 .dev-img-modo{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--gray); } .dev-img-modo select{ height:34px; padding:0 8px; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); font-size:12px; }
 
+
+/* v1.57.0 · Devoluciones en el CELULAR (Android/iPhone): nada se sale de la pantalla.
+   Top 3 por causa a lo ancho (antes la tarjeta medía más que la pantalla y se cortaba), nombres completos en dos líneas,
+   mínimos que bajan de línea, y la tabla del Resumen con sus 4 columnas (Día · Semana · Mes · Histórico) visibles sin deslizar. */
+@media (max-width:640px){
+  .dev-topcausas{ padding:12px 10px; }
+  .dev-topcausas-lista{ grid-template-columns:minmax(0,1fr) !important; }
+  .dev-causa-card{ min-width:0; padding:10px 11px; }
+  .dev-causa-quien{ white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
+  .dev-causa-barra{ flex-basis:40px; }
+  .dev-barra{ gap:10px; }
+  .dev-minimos{ flex-wrap:wrap; gap:6px 10px; margin-left:0; width:100%; }
+  .dev-minimos > label{ gap:5px; }
+  .dev-minimos input{ width:52px; }
+  .dev-img-modo{ flex-wrap:wrap; max-width:100%; } .dev-img-modo select{ max-width:100%; min-width:0; }
+  :root:not(#mv) .dev-tabla.dev-resumen{ table-layout:fixed; width:100%; }
+  :root:not(#mv) .dev-tabla.dev-resumen th, :root:not(#mv) .dev-tabla.dev-resumen td{ padding:7px 3px !important; font-size:12px !important; white-space:normal !important; overflow-wrap:anywhere; }
+  :root:not(#mv) .dev-tabla.dev-resumen th:first-child, :root:not(#mv) .dev-tabla.dev-resumen td:first-child{ width:30%; padding-left:6px !important; }
+  :root:not(#mv) .dev-tabla.dev-resumen th{ padding:7px 2px !important; font-size:11px !important; letter-spacing:0 !important; text-transform:none !important; }
+  :root:not(#mv) .dev-tabla.dev-resumen th span{ font-size:11px !important; }
+  :root:not(#mv) .dev-tabla.dev-resumen th small{ font-size:10px !important; }
+  :root:not(#mv) .dev-tabla.dev-resumen .dev-ayuda{ display:none; }
+}

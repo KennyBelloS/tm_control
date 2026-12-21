@@ -342,3 +342,16 @@
 .pres-emp-barra em{ position:absolute; top:0; bottom:0; width:2px; background:currentColor; opacity:.55; }
 .pres-emp-num{ text-align:right; font-variant-numeric:tabular-nums; } .pres-emp-num b{ font-size:22px; display:block; } .pres-emp-num small{ opacity:.7; font-size:12px; }
 .pres-emp-vacio{ opacity:.6; padding:20px 0; text-align:center; }
+
+/* v1.57.1 · Tarjetas de formadora en el televisor: nada se corta (nombres largos bajan de línea y las cifras caben aunque se agrande la letra con A+) */
+.pres-form-card{ min-width:0; overflow:hidden; }
+.pres-form-card header{ min-width:0; }
+.pres-form-card header > div{ min-width:0; flex:1 1 auto; }
+.pres-form-card h3{ overflow-wrap:anywhere; hyphens:auto; }
+.pres-form-card header small{ display:block; overflow-wrap:anywhere; }
+.pres-form-puesto{ min-width:0; flex-shrink:0; }
+.pres-form-fila{ grid-template-columns:auto minmax(24px,1fr) auto; gap:10px; min-width:0; }
+.pres-form-fila em{ font-size:12px; white-space:nowrap; }
+.pres-form-fila b{ min-width:0; white-space:nowrap; font-size:clamp(18px, 1.7vw, 24px); }
+/* Líneas: con 3 o 4 líneas la lista también cabe */
+.pres-lineas .pres-linea-nombre{ min-width:0; } .pres-lineas .pres-linea-nombre strong, .pres-lineas .pres-linea-nombre small{ overflow-wrap:anywhere; }

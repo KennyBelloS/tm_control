@@ -3,7 +3,9 @@ import PageHeader from '../components/PageHeader';
 const SimulacroAdmin = lazy(() => import('../components/SimulacroAdmin'));
 import ParametrosCurva from '../components/ParametrosCurva';
 import ConfigTemporada from '../components/bonificaciones/ConfigTemporada';
-import { getConfig, setConfig, getHistorico, getActual, borrarTablaHistorico, borrarTablaActual, getMetaDia, setMetaDia, getDescansosDia, setDescansosDia, quitarDescansosDia } from '../lib/db';
+import { pedirClave } from '../components/PedirClave';
+import { avisar } from '../lib/avisos';
+import { getConfig, setConfig, contarFilas, getHistorico, getActual, borrarTablaHistorico, borrarTablaActual, getMetaDia, setMetaDia, getDescansosDia, setDescansosDia, quitarDescansosDia } from '../lib/db';
 import { supabaseConfigurado } from '../lib/supabaseClient';
 import { useSesion } from '../lib/useSesion';
 import { ROL_LABEL, cerrarSesion } from '../lib/roles';
@@ -41,11 +43,11 @@ export default function Configuracion() {
     setCargando(true);
     try {
       const [c, h, a, m] = await Promise.all([
-        getConfig(), getHistorico({}), getActual({}), getMetaDia(hoy)
+        getConfig(), contarFilas('rendimiento_historico'), getActual({}), getMetaDia(hoy)
       ]);
       setCfg(c);
       setConteos({
-        historico: h.length,
+        historico: h,                       // v1.56.5: cuenta real en la base (antes se cortaba en 1.000)
         actual: a.length
       });
       setMetaHoy(String(m.meta));
@@ -229,9 +231,11 @@ export default function Configuracion() {
   }
   async function limpiar(tabla) {
     const nombre = tabla === 'historico' ? 'HISTÓRICO PERMANENTE' : 'SNAPSHOT ACTUAL';
-    if (!confirm(`Esto borrará TODA la tabla de ${nombre} en Supabase. ¿Continuar?`)) return;
+    const clave = await pedirClave({ titulo: `Eliminar toda la tabla ${nombre}`, detalle: 'Se borra TODA la tabla. Escribe la clave para eliminar.' });
+    if (!clave) return;
     try {
-      if (tabla === 'historico') await borrarTablaHistorico();else await borrarTablaActual();
+      const r = tabla === 'historico' ? await borrarTablaHistorico(clave) : await borrarTablaActual(clave);
+      avisar(`Se eliminaron ${Number(r?.filas || 0).toLocaleString('es-CO')} registros. Quedó anotado con tu nombre y se puede recuperar desde Auditoría.`);
       await cargar();
     } catch (e) {
       setError(e.message);
@@ -601,10 +605,10 @@ export default function Configuracion() {
           flexWrap: 'wrap'
         }}>
             <button className="btn-danger-outline" onClick={() => limpiar('historico')}>
-              <i className="fa-solid fa-trash"></i> Eliminar tabla Histórico
+              <i className="fa-solid fa-lock"></i> Eliminar tabla Histórico
             </button>
             <button className="btn-danger-outline" onClick={() => limpiar('actual')}>
-              <i className="fa-solid fa-trash"></i> Eliminar tabla Snapshot Actual
+              <i className="fa-solid fa-lock"></i> Eliminar tabla Snapshot Actual
             </button>
           </div>
         </section>

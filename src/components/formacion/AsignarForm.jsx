@@ -11,7 +11,7 @@ const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 export default function AsignarForm({ lista, todos, ctx, sinTabla }) {
   const [busca, setBusca] = useState('');
   const [elegidas, setElegidas] = useState([]);
-  const [f, setF] = useState({ formadora_id: '', linea_id: '', proceso: 'boncheo', fecha_inicio: hoyISO(), dias: 10, nota: '' });
+  const [f, setF] = useState({ formadora_id: '', linea_id: '', proceso: 'boncheo', fecha_inicio: hoyISO(), dias: 9, nota: '' });
   const [guardando, setGuardando] = useState(false);
   const [marcadas, setMarcadas] = useState(() => new Set());     // formaciones elegidas para quitar varias a la vez
   const abiertas = useMemo(() => new Set(todos.filter(a => a.f.estado === 'formacion').map(a => Number(a.f.persona_id))), [todos]);
@@ -59,7 +59,7 @@ export default function AsignarForm({ lista, todos, ctx, sinTabla }) {
           <button disabled={ya} onClick={() => agregar(p)}><b>{p.nombre}</b><small>Cód. {p.codigo_empleado || p.id}{mesaVisible(p.mesa) != null ? ` · mesa ${mesaVisible(p.mesa)}` : ''}{p.rol ? ` · ${p.rol}` : ''}{ya ? ' · ya está en formación' : ''}</small><i className="fa-solid fa-user-plus"></i></button></li>; })}</ul>}
         {elegidas.length > 0 && <div className="fo-elegidas">{elegidas.map(p => <span key={p.id} className="fo-chip-p">{p.nombre}<button aria-label={`Quitar a ${p.nombre}`} onClick={() => setElegidas(l => l.filter(x => x.id !== p.id))}><i className="fa-solid fa-xmark"></i></button></span>)}</div>}
         <div className="fo-ed-grid">
-          <label><span>2. Formadora</span><select value={f.formadora_id} onChange={e => setF(s => ({ ...s, formadora_id: e.target.value }))}><option value="">Elige…</option>{ctx.formadoras.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
+          <label><span>2. Formador</span><select value={f.formadora_id} onChange={e => setF(s => ({ ...s, formadora_id: e.target.value }))}><option value="">Elige…</option>{ctx.formadoras.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
           <label><span>3. Línea</span><select value={f.linea_id} onChange={e => setF(s => ({ ...s, linea_id: e.target.value }))}><option value="">Elige…</option>{ctx.lineas.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
           <label><span>Proceso</span><select value={f.proceso} onChange={e => setF(s => ({ ...s, proceso: e.target.value }))}><option value="boncheo">Boncheo</option><option value="clasificacion">Clasificación</option></select></label>
           <label><span>4. Inicio (día 1)</span><input type="date" value={f.fecha_inicio} onChange={e => setF(s => ({ ...s, fecha_inicio: e.target.value }))} /></label>
@@ -70,11 +70,11 @@ export default function AsignarForm({ lista, todos, ctx, sinTabla }) {
       </section>}
 
       <section className="fo-bloque">
-        <header className="fo-cab fo-cab-fila"><div><h3><i className="fa-solid fa-users"></i> Personas ({lista.length})</h3><p>Con los filtros de arriba. Toca una fila para ver su detalle, decidir o cambiar formadora, línea o días.{ctx.editar ? ' Marca a varias para quitarlas de formación a la vez.' : ''}</p></div>
+        <header className="fo-cab fo-cab-fila"><div><h3><i className="fa-solid fa-users"></i> Personas ({lista.length})</h3><p>Con los filtros de arriba. Toca una fila para ver su detalle, decidir o cambiar formador, línea o días.{ctx.editar ? ' Marca a varias para quitarlas de formación a la vez.' : ''}</p></div>
           {ctx.editar && marcadas.size > 0 && <button className="btn-secondary fo-borrar" disabled={guardando} onClick={() => quitar(lista.filter(a => marcadas.has(a.f.id)))}><i className="fa-solid fa-user-slash"></i> Quitar de formación ({marcadas.size})</button>}</header>
         {!lista.length ? <p className="fo-nada">Nadie con estos filtros.</p> :
           <div className="fo-comp-caja"><table className="fo-comp fo-lista">
-            <thead><tr>{ctx.editar && <th className="fo-sel"><input type="checkbox" aria-label="Marcar todas" checked={todasMarcadas} onChange={() => setMarcadas(todasMarcadas ? new Set() : new Set(lista.map(a => a.f.id)))} /></th>}<th>Persona</th><th>Formadora</th><th>Línea</th><th>Proceso</th><th>Inicio</th><th>Día</th><th>Estado</th><th>Cómo va</th>{ctx.editar && <th></th>}</tr></thead>
+            <thead><tr>{ctx.editar && <th className="fo-sel"><input type="checkbox" aria-label="Marcar todas" checked={todasMarcadas} onChange={() => setMarcadas(todasMarcadas ? new Set() : new Set(lista.map(a => a.f.id)))} /></th>}<th>Persona</th><th>Formador</th><th>Línea</th><th>Proceso</th><th>Inicio</th><th>Día</th><th>Estado</th><th>Cómo va</th>{ctx.editar && <th></th>}</tr></thead>
             <tbody>{lista.map(a => <tr key={a.f.id} onClick={() => ctx.abrir(a.f.id)} className={`fo-click ${marcadas.has(a.f.id) ? 'fo-marcada' : ''}`}>
               {ctx.editar && <td className="fo-sel" onClick={e => e.stopPropagation()}><input type="checkbox" aria-label={`Marcar a ${a.persona.nombre}`} checked={marcadas.has(a.f.id)} onChange={() => alternar(a.f.id)} /></td>}
               <th scope="row"><b>{a.persona.nombre}</b><small> {a.persona.codigo_empleado || a.persona.id}</small></th><td>{a.formadora}</td><td>{a.linea}</td><td>{PROCESOS[a.f.proceso]}</td>

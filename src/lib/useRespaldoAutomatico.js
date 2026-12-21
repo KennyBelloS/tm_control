@@ -9,8 +9,8 @@ import { refrescarNotificaciones } from './useNotificaciones';
 const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /**
- * COPIA AUTOMÁTICA CADA 15 DÍAS, EN SILENCIO. Cuando un ADMINISTRADOR abre la app y ya pasaron 15 días desde la última copia automática, la genera sola
- * en segundo plano y la guarda en el almacenamiento privado "respaldos" (no ocupa espacio de la base de datos). Se conservan las últimas 12.
+ * COPIA AUTOMÁTICA COMPLETA CADA 5 DÍAS, EN SILENCIO (v1.56.1). Cuando un ADMINISTRADOR abre la app y ya pasaron 5 días desde la última copia automática copia automática, la genera sola
+ * en segundo plano y la guarda en el almacenamiento privado "respaldos" (no ocupa espacio de la base de datos). Ninguna copia se borra nunca.
  * No avisa nada cuando sale bien (la copia queda en Auditoría); solo si falla muestra un aviso de error con el estilo de la app.
  * (El servidor también la hace desde la tarea diaria; este es el respaldo por si esa tarea no está configurada.)
  */

@@ -1,3 +1,4 @@
+import { pedirClave } from '../PedirClave';
 import { useEffect, useMemo, useState } from 'react';
 import { useSesion } from '../../lib/useSesion';
 import { iniciarTarea } from '../../lib/actualizacionApp';
@@ -51,7 +52,9 @@ export default function VaciarBaseDatos({ porcentaje, usoMB, limiteMB, onVaciada
     if (faltan.length) return;
     setVaciando(true); setErrorVaciar('');
     const liberar = iniciarTarea();
-    try { setResultado(await vaciarDatosOperativos()); }
+    const clave = await pedirClave({ titulo: 'Vaciar la base de datos', detalle: 'Se eliminan los datos operativos. Escribe la clave para eliminar.' });
+    if (!clave) return;
+    try { setResultado(await vaciarDatosOperativos(clave)); }
     catch (e) { setErrorVaciar(/vaciar_datos_operativos/.test(e?.message || '') && /schema cache|does not exist|Could not find/i.test(e?.message || '') ? 'Falta ejecutar la sección 28 del SQL en Supabase (migracion_autenticacion.sql).' : (e.message || 'No se pudo eliminar.')); }
     finally { liberar(); setVaciando(false); }
   }
@@ -63,7 +66,7 @@ export default function VaciarBaseDatos({ porcentaje, usoMB, limiteMB, onVaciada
           <div className="vb-alerta-icono"><i className="fa-solid fa-triangle-exclamation"></i></div>
           <div className="vb-alerta-texto">
             <h3>La base de datos está al {String(porcentaje).replace('.', ',')} % de su capacidad</h3>
-            <p>Se está por llenar ({formatoMB(usoMB)} de {formatoMB(limiteMB)}). Puedes hacer un <b>respaldo global en Excel</b> con toda la información y después <b>liberar el espacio</b> eliminando los datos acumulados. Se conservan los usuarios, la configuración, las personas, las líneas y las formadoras.</p>
+            <p>Se está por llenar ({formatoMB(usoMB)} de {formatoMB(limiteMB)}). Puedes hacer un <b>respaldo global en Excel</b> con toda la información y después <b>liberar el espacio</b> eliminando los datos acumulados. Se conservan los usuarios, la configuración, las personas, las líneas y los formadores.</p>
           </div>
           <button className="vb-boton-peligro" onClick={abrir}><i className="fa-solid fa-box-archive"></i> Hacer backup global y eliminar todo lo de la base de datos</button>
         </section>

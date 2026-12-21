@@ -141,7 +141,7 @@ export function novedades(md) {
 const MODULO_DE = [
   [/^dashboard|^modo presentar|^presentar/, 'dashboard'], [/^personas/, 'personas'], [/^rendimientos/, 'rendimientos'], [/^reportes/, 'reportes'], [/^ranking/, 'ranking'],
   [/^lineas/, 'lineas'], [/^clasificacion/, 'clasificacion'], [/^devoluciones/, 'devoluciones'], [/^curva de aprendizaje|^formacion/, 'formacion'], [/^tic\b|^hoy, hora a hora/, 'colaborador'],
-  [/^empaque/, 'empaque'], [/^bonificaciones/, 'bonificaciones'], [/^tableros/, 'tableros'], [/^indirectos/, 'indirectos'], [/^gerencia/, 'gerencia'], [/^configuracion/, 'configuracion'],
+  [/^empaque/, 'empaque'], [/^bonificaciones/, 'bonificaciones'], [/^tableros/, 'tableros'], [/^recetas de ramos/, 'ramos'], [/^indirectos/, 'indirectos'], [/^gerencia/, 'gerencia'], [/^configuracion/, 'configuracion'],
   [/^usuarios/, 'usuarios'], [/^auditoria|^simulacro/, 'auditoria'], [/^seguridad/, 'seguridad']
 ];
 export function moduloDeTitulo(titulo) {

@@ -6,10 +6,12 @@ import { getRendimientoPersonasDia } from '../../lib/lineas';
 import { CifraDev } from '../devoluciones/PiezasDevLineas';
 
 /** Buscador por NOMBRE o por CÓDIGO (el corto/mesa o el Emp.Cod) que devuelve la persona elegida. */
-function BuscadorNombre({ etiqueta, paso, opciones, elegido, onElegir, placeholder, vacio }) {
+function BuscadorNombre({ etiqueta, paso, opciones, bloqueadas = [], elegido, onElegir, placeholder, vacio }) {
   const [texto, setTexto] = useState('');
   const [abierto, setAbierto] = useState(false);
   const resultados = useMemo(() => (texto.trim() ? buscarPersonas(opciones, texto, 8) : opciones.slice(0, 8)), [opciones, texto]);
+  // v1.57.2: si alguien NO se puede elegir, igual sale al buscarlo, en gris y con el porqué
+  const bloqueadasVistas = useMemo(() => (texto.trim() ? buscarPersonas(bloqueadas, texto, 4) : []), [bloqueadas, texto]);
   const e = opciones.find(o => o.id === elegido);
   return (
     <div className="asig-clasif-campo">
@@ -25,7 +27,8 @@ function BuscadorNombre({ etiqueta, paso, opciones, elegido, onElegir, placehold
             {abierto && (
               <ul className="asig-clasif-lista" role="listbox">
                 {resultados.map(o => <li key={o.id}><button role="option" onMouseDown={ev => ev.preventDefault()} onClick={() => { onElegir(o.id); setTexto(''); setAbierto(false); }}><b>{o.nombre}</b>{o.sub && <small>{o.sub}</small>}</button></li>)}
-                {resultados.length === 0 && <li className="asig-clasif-vacio">{texto.trim() ? 'No encontré a nadie con ese nombre o código.' : vacio}</li>}
+                {bloqueadasVistas.map(o => <li key={`b${o.id}`} className="asig-clasif-bloqueada"><div title={o.motivo}><b>{o.nombre}</b><small>{o.sub}</small><em><i className="fa-solid fa-circle-info"></i> {o.motivo}</em></div></li>)}
+                {resultados.length === 0 && bloqueadasVistas.length === 0 && <li className="asig-clasif-vacio">{texto.trim() ? 'No encontré a nadie con ese nombre o código: no está en el módulo Personas. Agrégala allí (o sube la nómina) y vuelve a buscarla.' : vacio}</li>}
               </ul>
             )}
           </div>
@@ -69,9 +72,34 @@ export default function AsignarClasificador({ fecha, esHoy, asignaciones, person
     for (const a of asignaciones) if (!vistos.has(a.colaborador_id)) vistos.set(a.colaborador_id, conCodigos(a.colaborador_id, (/^Emp\.Cod /.test(a.colaborador || '') ? null : a.colaborador) || nombres.get(a.colaborador_id) || `Emp.Cod ${a.colaborador_id}`, `${a.formadora} · ${a.linea}`));
     return [...vistos.values()].sort((x, y) => x.nombre.localeCompare(y.nombre));
   }, [asignaciones, codigo, nombres]);
-  const idsBonchadores = useMemo(() => new Set(bonchadoresDelDia.map(b => b.id)), [bonchadoresDelDia]);
-  const yaClasificadores = useMemo(() => new Set(pares.map(p => p.clasificador_id)), [pares]);
-  const candidatos = useMemo(() => personas.filter(p => p.activo !== false && !idsBonchadores.has(p.id) && !yaClasificadores.has(p.id)).map(p => conCodigos(p.id, p.nombre, p.rol || '')), [personas, idsBonchadores, yaClasificadores, codigo]);
+  // v1.57.2: CUALQUIER persona activa puede ser bonchador o clasificador (antes el bonchador tenía que estar asignado a un formador).
+  // Quien no se puede elegir no se esconde: sale en gris con el motivo.
+  const asigDeId = useMemo(() => new Map(asignaciones.map(a => [a.colaborador_id, a])), [asignaciones]);
+  const yaClasificadores = useMemo(() => new Map(pares.map(p => [p.clasificador_id, p])), [pares]);
+  // v1.57.3: CUALQUIER persona de la base (activa o inactiva) puede ser bonchador o clasificador. Lo único que no se puede es la misma
+  // persona en los dos pasos (la base no lo permite). Lo demás se avisa en la línea de abajo del nombre, sin bloquear.
+  const subDe = useCallback(p => {
+    const a = asigDeId.get(p.id);
+    const partes = [a ? `${a.formadora} · ${a.linea}` : (p.rol || 'sin línea este día')];
+    if (p.activo === false) partes.push('inactiva en Personas');
+    const par = yaClasificadores.get(p.id);
+    if (par) partes.push(`ya clasifica a ${nombres.get(par.bonchador_id) || `ID ${par.bonchador_id}`} (si la eliges, se cambia)`);
+    return partes.join(' · ');
+  }, [asigDeId, yaClasificadores, nombres]);
+  const motivo = useCallback((p, otro) => {
+    if (otro != null && p.id === otro) return 'Ya la elegiste en el otro paso: el bonchador y el clasificador deben ser personas distintas.';
+    return null;
+  }, []);
+  const repartir = otro => {
+    const ok = [], no = [];
+    for (const p of personas) { const m = motivo(p, otro); (m ? no : ok).push(m ? { ...conCodigos(p.id, p.nombre, subDe(p)), motivo: m } : conCodigos(p.id, p.nombre, subDe(p))); }
+    // primero los asignados a un formador este día, luego las activas, al final las inactivas
+    const act = new Map(personas.map(p => [p.id, p.activo !== false]));
+    ok.sort((x, y) => (asigDeId.has(y.id) - asigDeId.has(x.id)) || (act.get(y.id) - act.get(x.id)) || x.nombre.localeCompare(y.nombre));
+    return { ok, no };
+  };
+  const opcBonchador = useMemo(() => repartir(clasificador), [personas, motivo, clasificador, subDe, codigo]);
+  const candidatos = useMemo(() => repartir(bonchador), [personas, motivo, bonchador, subDe, codigo]);
   const asigDe = useMemo(() => new Map(asignaciones.map(a => [a.colaborador_id, a])), [asignaciones]);
   // Igual que la tabla de bonchadores: ordenadas por línea y formadora
   const filasPares = useMemo(() => [...pares].sort((x, y) => {
@@ -102,12 +130,12 @@ export default function AsignarClasificador({ fecha, esHoy, asignaciones, person
       {pares.length > 0 ? (
         <div className="table-scroll asig-clasif-tabla">
           <table>
-            <thead><tr><th>Clasificador</th><th>Bonchador</th><th>Formadora</th><th>Línea</th><th className="th-dev" title="Rendimiento del bonchador ese día (tallos por hora trabajada). El clasificador toma este mismo número.">Rendimiento<small>tallos/h · hoy</small></th>{devInfo?.ver && <th className="th-dev" title="Devoluciones del bonchador en el período elegido en «Devoluciones». El clasificador toma estas mismas.">Devoluciones<small>{devInfo.etiqueta}</small></th>}{puedeModificar && <th>Acción</th>}</tr></thead>
+            <thead><tr><th>Clasificador</th><th>Bonchador</th><th>Formador</th><th>Línea</th><th className="th-dev" title="Rendimiento del bonchador ese día (tallos por hora trabajada). El clasificador toma este mismo número.">Rendimiento<small>tallos/h · hoy</small></th>{devInfo?.ver && <th className="th-dev" title="Devoluciones del bonchador en el período elegido en «Devoluciones». El clasificador toma estas mismas.">Devoluciones<small>{devInfo.etiqueta}</small></th>}{puedeModificar && <th>Acción</th>}</tr></thead>
             <tbody>
               {filasPares.map(p => { const b = infoBonchador.get(p.bonchador_id); const r = rendBon.get(p.bonchador_id); return (
                 <tr key={p.id}>
                   <td><strong>{nombres.get(p.clasificador_id) || `ID ${p.clasificador_id}`}</strong><small className="asig-clasif-cod">{[codigo(p.clasificador_id) != null ? `Código ${codigo(p.clasificador_id)}` : null, p.clasificador_id < 900000000 ? `Emp.Cod ${p.clasificador_id}` : null].filter(Boolean).join(' · ')}</small></td>
-                  <td><i className="fa-solid fa-arrow-right-long asig-clasif-flecha"></i> <strong>{nombres.get(p.bonchador_id) || `ID ${p.bonchador_id}`}</strong>{b?.codigo != null && <small className="asig-clasif-cod">Código {b.codigo}</small>}</td>
+                  <td><i className="fa-solid fa-arrow-right-long asig-clasif-flecha"></i> <strong>{nombres.get(p.bonchador_id) || `ID ${p.bonchador_id}`}</strong>{(b?.codigo ?? codigo(p.bonchador_id)) != null && <small className="asig-clasif-cod">Código {b?.codigo ?? codigo(p.bonchador_id)}</small>}</td>
                   <td>{asigDe.get(p.bonchador_id)?.formadora || '—'}</td>
                   <td>{asigDe.get(p.bonchador_id)?.linea || '—'}</td>
                   <td className="td-dev">{r?.rendimiento != null ? <span className={metaHora && r.rendimiento < metaHora ? 'tab-rojo' : 'tab-verde'} style={{ padding: '2px 8px', borderRadius: 8 }}>{r.rendimiento}</span> : <span className="asig-clasif-sin">—</span>}</td>
@@ -122,8 +150,8 @@ export default function AsignarClasificador({ fecha, esHoy, asignaciones, person
 
       {puedeModificar ? (
         <div className="asig-clasif-form">
-          <BuscadorNombre paso="1" etiqueta="Bonchador (de los asignados a una formadora este día)" opciones={bonchadoresDelDia} elegido={bonchador} onElegir={setBonchador} placeholder="Busca al bonchador por nombre o código…" vacio="Primero asigna bonchadores a una formadora más arriba." />
-          <BuscadorNombre paso="2" etiqueta="Clasificador (persona del módulo Personas, por nombre o código)" opciones={candidatos} elegido={clasificador} onElegir={setClasificador} placeholder="Busca al clasificador por nombre o código…" vacio="No hay más personas disponibles." />
+          <BuscadorNombre paso="1" etiqueta="Bonchador (cualquier persona de la base, activa o inactiva)" opciones={opcBonchador.ok} bloqueadas={opcBonchador.no} elegido={bonchador} onElegir={setBonchador} placeholder="Busca al bonchador por nombre o código…" vacio="No hay personas en el módulo Personas." />
+          <BuscadorNombre paso="2" etiqueta="Clasificador (cualquier persona de la base, activa o inactiva)" opciones={candidatos.ok} bloqueadas={candidatos.no} elegido={clasificador} onElegir={setClasificador} placeholder="Busca al clasificador por nombre o código…" vacio="No hay más personas disponibles." />
           <button className="btn-primary" onClick={asignar} disabled={!clasificador || !bonchador || guardando || !disponible}><i className={`fa-solid ${guardando ? 'fa-spinner fa-spin' : 'fa-link'}`}></i> Asignar clasificador</button>
         </div>
       ) : <p className="asig-clasif-ninguno"><i className="fa-solid fa-eye"></i> Solo visualización: quien tiene este rol no puede asignar ni quitar.</p>}

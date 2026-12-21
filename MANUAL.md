@@ -33,10 +33,11 @@ Cada persona entra con su cuenta y ve solo lo que su **rol** permite (más abajo
 | **Devoluciones** | Calidad: resumen, Top 5, causas, tendencia, por colaborador y por formadora | Todos |
 | **TIC** | Tablero Integrado del Colaborador: productividad, calidad y presentismo de una persona | Todos |
 | **Tableros** | Tableros externos integrados dentro de la app (con nota de la clave) | Todos |
+| **Formación · Aprendizaje** | La Formación de todo el año (fuera de temporada): **Recetas de ramos** (la libreta de armado), Dojos, Ruta de formación y Material. Se apaga sola al activar la temporada y vuelve al cerrarla | Administrador, Ingeniero, Supervisor y Formador (corrigen recetas: Administrador, Ingeniero, Digitador, Supervisor, Formador y empaque) |
 | **Indirectos** | Aseguramiento del personal indirecto: auditorías Cumple / No Cumple, conformidad, incumplimientos frecuentes y qué hacer | Administrador, Ingeniero, Profesional, Digitador (suben el Excel: Administrador, Ingeniero y Digitador) |
 | **Gerencia** | Vista ejecutiva con herramientas conectadas (ej. Costo por Tallo), protegida con clave | Administrador, Ingeniero, Profesional, Digitador |
 | **Bonificaciones** | Bonificación de temporada (San Valentín, Día de la Madre…): datos del día, liquidación por persona, parámetros y cortes de pago. Solo existe con una temporada activa | Administrador e Ingeniero |
-| **Formación** | Personas en sus días de formación (10 por defecto) por formadora, línea y persona: día a día contra lo esperado, quién va en riesgo, quién ya llegó al estándar y qué decidir; incluye la Curva de aprendizaje. Solo existe con una temporada activa | Administrador, Ingeniero, Profesional, Supervisor y Formador (asignar y cerrar: quien puede editar) |
+| **Formación** | Personas en sus días de formación (10 por defecto) por formadora, línea y persona: día a día contra lo esperado, quién va en riesgo, quién ya llegó al estándar y qué decidir; incluye la Curva de aprendizaje. Solo existe con una temporada activa | Administrador, Ingeniero, Supervisor y Formador (asignar y cerrar: quien puede editar) |
 | **Configuración** | Metas, jornada, fin de semana del Ranking, descuentos de tiempo y la **temporada de bonificaciones** | Administrador y Digitador |
 | **Usuarios** | Crea cuentas y asigna roles | Administrador y Digitador |
 | **Auditoría** | Espacio de las dos bases (principal y Bonificaciones) y cuándo se llenarían, copias de seguridad, vaciar y depuración semestral | Solo Administrador |
@@ -173,6 +174,8 @@ El **Formador de empaque** registra lo del día (horas, tiempos muertos, rendimi
 
 **Aparece junto con Bonificaciones cuando se activa la temporada.** Sirve para decidir, día a día, cómo van las personas nuevas en su formación.
 
+**Video guía:** la primera vez de cada temporada se abre sola una guía en video (paso a paso, con leyendas); después está en el botón **«Video guía»** arriba del módulo, con la lista de partes para saltar directo.
+
 1. **Poner en formación** (pestaña *Personas en formación*): busca una o varias personas, elige **formadora**, **línea**, **proceso** (Boncheo o Clasificación), la **fecha de inicio** (día 1) y los **días de formación** (10 por defecto). En *Personas* esa persona sale como **En formación · día X/10**.
 2. **Mientras está en formación no cuenta en el Ranking ni en las alertas de bajo rendimiento** (para no bajar ni mezclar los promedios del resto). Su producción sí queda en el Histórico y en sus totales.
 3. **Seguimiento** (filtros: formadora, línea, persona —por **nombre, código, ID o mesa**, ej. «m5» o «mesa 5»—, proceso y estado):
@@ -190,6 +193,18 @@ El **Formador de empaque** registra lo del día (horas, tiempos muertos, rendimi
 
 **Base de datos:** tabla `bon_formacion` en la base de **BONIFICACIONES** (`supabase/formacion_bonificaciones.sql`), como el resto de la temporada; la app la lee y escribe por el servidor `/api/bonificaciones`. No afecta la liquidación de Bonificaciones: quien está en formación cobra normal.
 
+### Dojos: presentación, PDF y cartilla (Formación y Formación · Aprendizaje)
+
+**Quién lo ve:** Administrador, Ingeniero, Supervisor y Formador (los dos módulos de Formación).
+
+- **Presentación de los 10 dojos** (pestaña *Dojos*, recuadro de arriba): el contenido de los 10 dojos en 58 diapositivas con la identidad del Manual de Poscosecha.
+  - **Presentar:** una diapositiva a la vez, a pantalla completa, con entrada animada. Se pasa con las flechas, la barra espaciadora, Re Pág / Av Pág o deslizando el dedo; *Inicio* y *Fin* van a la primera y la última; **F** pone pantalla completa y **Esc** cierra. La barra de abajo muestra en qué dojo vas; «Índice» salta a cualquier dojo. Las ilustraciones se tocan, las cifras cuentan solas, los ejemplos revelan el grado con «¿Grado?» y las preguntas se responden en grupo.
+  - **Leer:** todas las diapositivas seguidas, con las respuestas a la vista, y **Imprimir**.
+  - **PDF:** descarga el archivo listo (58 hojas 16:9, unos 13 MB) con el índice que se toca para saltar a cada dojo y «Índice» en cada hoja para volver. El PDF no se anima: las animaciones viven en «Presentar».
+- **Cartilla de aprendizaje** (botón «Cartilla para imprimir»): seis capítulos con los colores de los dojos, foto y temas en cada separador, ilustraciones que se tocan (la rosa, el tallo sobre la regleta, la apertura, los 6 cm de la lámina), prácticas, listas para chulear, sello «Lo entendí» y notas propias (en este dispositivo). «Imprimir / PDF» saca la cartilla completa en papel.
+- **Material:** los videos con subtítulos. Los dojos en audio se quitaron; su contenido está en la presentación y en la cartilla.
+- Cuando el contenido de los dojos y el Manual de Poscosecha no coinciden, manda el manual (despetale: máximo 3 pétalos).
+
 ### Bonificaciones (temporada)
 
 Reemplaza el Excel de bonificaciones de poscosecha. **Solo aparece cuando el Administrador activa una temporada** en *Configuración → Temporada de bonificaciones*, y solo lo ven **Administrador e Ingeniero**. Mientras la temporada está activa, la app entra en **modo rendimiento** (se apagan la aurora, las partículas y el aura del cursor; las entradas de cada módulo se conservan). Al cerrarla todo vuelve a la normalidad y los datos quedan guardados.
@@ -202,23 +217,43 @@ Reemplaza el Excel de bonificaciones de poscosecha. **Solo aparece cuando el Adm
 
 **Dónde se guarda:** en una **base de datos aparte** (un segundo proyecto de Supabase, solo para Bonificaciones), para no llenar la base principal en temporada. El navegador nunca se conecta a ella: la app le pide los datos a la función del servidor `/api/bonificaciones`, que revisa tu sesión y tu rol en la base principal y recién ahí lee o escribe. Rendimientos, parejas, líneas y clasificación se siguen leyendo de la base principal.
 
+**Video guía:** la primera vez de cada temporada (y al activarla en Configuración) se abre sola una guía en video de todo el módulo: cómo se calcula, de dónde sale cada dato, qué Excel se sube, dónde se configura y la rutina diaria. Después está en el botón **«Video guía»** arriba a la derecha.
+
+**Ficha del día:** en **Diario** o en el detalle de **Liquidación**, toca a una persona (o un día) y verás cuánto ganó ese día y por qué: presentismo, calidad, rol → paquete, rendimiento con sus escalones, meta global, restricción y horas extras, cada uno con de dónde sale el dato y un botón para ir a donde se cambia. ◀ ▶ pasa a otro día.
+
 **Pestañas:**
 0b. **Diario (todo):** el resumen de absolutamente todo, como la hoja DIARIO del Excel: por persona y día su código, nombre, **área**, **rol**, descripción y número de **paquete**, si es **nueva o antigua**, **línea** (o *Sin línea*), **asistencia** (A1 = vino, o la novedad), presentismo, **calidad**, **rendimiento**, $ calidad, $ bonificación de rendimiento, $ meta global, **$ bonificación** total y horas extras. Un día o *Toda la temporada*, con filtros (rol, línea, nuevo/antiguo, área, asistencia, por revisar), totales, resumen **por rol** y descarga en Excel.
 0. **Inicio:** por qué está activo el módulo, cómo se gana (valores de la temporada y tabla de paquetes), **¿Qué falta?** con botón Ir, la rutina diaria y de dónde sale cada dato.
 1. **Resumen:** total a pagar, pagado en cortes, pendiente, días completos, la bonificación de cada día (verde = completo, amarillo = falta algo) y lo que está **por revisar**.
 2. **Día a día:** confirma la meta y el ejecutado global (la app los sugiere), escribe la meta de cada línea (el ejecutado lo trae Clasificación), las cajas de empaque y el rendimiento general. Sube los Excel de **marcación**, **ausencias** y **calidad** (pueden traer varios días). Abajo corriges cada persona: rol o línea de ese día, asistencia, marcación, calidad y rendimiento.
 2b. **Parejas:** bonchador–clasificador de cada día (vienen de Líneas): línea, rendimiento, asistencia, calidad y cuánto gana cada uno; se cambian en la columna Pareja (otro bonchador, sin pareja o volver a la de Líneas) solo para Bonificaciones. La pareja gana lo mismo por rendimiento. Resumen por día y descarga en Excel.
-2c. **Asistencia (cada día):** activos, vinieron, faltaron (por tipo y con el rol del día), sin marcación, llegaron y se fueron. Se **sube en Excel** (marcación, ausencias y **horas extras**, con plantilla, uno o varios días) o se **corrige a mano**: en cada persona eliges su **rol del día** y si **vino (Sí / No)** o su novedad. La lista **«No vinieron o no cobran»** dice quiénes faltaron, con su rol, línea y por qué. Toda la temporada: día por día, movimientos y días trabajados/ausencias por persona.
+2c. **Asistencia (cada día):** muestra **todas las personas** de la temporada. Arriba eliges qué pasa si de una persona **no aparece nada** ese día: **Asumir que vino** (cobra el presentismo; es lo que viene por defecto) o **Exigir marcación**. activos, vinieron, faltaron (por tipo y con el rol del día), sin marcación, llegaron y se fueron. Se **sube en Excel** (marcación, ausencias y **horas extras**, con plantilla, uno o varios días) o se **corrige a mano**: en cada persona eliges su **rol del día** y si **vino (Sí / No)** o su novedad. La lista **«No vinieron o no cobran»** dice quiénes faltaron, con su rol, línea y por qué. Toda la temporada: día por día, movimientos y días trabajados/ausencias por persona.
 2d. **Calidad:** subir el Excel o escribir el %; quiénes quedan bajo el mínimo por día; promedio por persona.
-2e. **Horas extras:** subir la marcación (hours) o el reporte de incidencias; horas por día y por persona (no cambian el pago).
+2e. **Horas extras:** subir la marcación (hours) o el **reporte de incidencias de nómina** (ght_cargue_incidencias: ID_HR, ID_INCIDENCIA, FECHA_INICIO, UNIDADES…). Cada fila se une con la persona por su **ID** (ID_HR = Emp.Cod), así sale su nombre aunque el archivo no lo traiga. La app muestra los **códigos de incidencia** del archivo con sus filas, horas y horario más común, y tú marcas cuáles son horas extra (por defecto **030** y **032**; los demás, como permisos o incapacidades, no se suman); la elección se recuerda. Antes de guardar puedes **ver a quién se le carga**, y los ID que no están en la temporada salen con su nombre de Personas. Las horas no cambian el pago.
 3. **Personas:** la base de la temporada (como la hoja BASE INICIAL): antiguo/nuevo, rol, línea, restricción y retiro. Se sube en Excel o se suma desde Personas.
-4. **Liquidación:** cuánto gana cada persona por concepto; toca una fila para ver su detalle día por día. Se descarga en Excel (liquidación + detalle diario).
+4. **Liquidación:** cuánto gana cada persona por concepto; toca una fila para ver su detalle día por día, y un día para abrir su **ficha del día**. Se descarga en Excel (liquidación + detalle diario).
 5. **Parámetros:** todos los montos, escalones, paquetes y roles son editables; también el % de calidad, la meta global, el divisor de empaque, el tope de ausencias y si se paga a retirados. Hay un botón para multiplicar todos los montos por un % (de San Valentín a Día de la Madre = 65 %).
 6. **Cortes de pago:** cada corte paga lo ganado hasta una fecha menos lo ya pagado, y guarda una foto que no cambia. Se descarga en Excel.
 
 ### Tableros
 
 Tableros conectados de toda la operación dentro de la app. Quienes tienen la **nota de la clave** la ven enmascarada (`••••`) y pueden mostrarla u ocultarla. Si una herramienta no abre, usa **Reintentar**.
+
+### Formación · Aprendizaje y Recetas de ramos (Mesa de armado)
+
+**Dónde está:** fuera de temporada, en el módulo **Formación · Aprendizaje** (menú Gestión), pestaña **Recetas de ramos**, junto a **Dojos**, **Ruta de formación** y **Material**. Cuando el Administrador activa la temporada, ese módulo se apaga y todo pasa a la **Formación de temporada**, que también tiene la pestaña **Recetas de ramos**; al cerrar la temporada vuelve solo. El enlace viejo `/ramos` lleva al lugar correcto.
+
+La Mesa de armado la ven todos. Es la libreta de recetas de la finca (89 recetas transcritas de sus 34 páginas): busca un código (B513, A40X…), un verde, un color o un cliente.
+
+1. **Portada:** el buscador grande, cuántas recetas, códigos y verdes hay, cuántas faltan por verificar y el ramo más completo de la libreta armándose solo. Filtros por **serie** (A, B), **Por verificar** y **Lleva** (el verde). Debajo, las **vistas hace poco** y las recetas agrupadas por código, cada una con su dibujo visto desde arriba y la cuenta **rosas + verdes = total**.
+2. **La receta:** la cuenta grande (rosas + verdes = total de tallos) con la mezcla de colores de las rosas; el **dibujo** que se arma paso a paso (Reproducir, la barra o las flechas); las **rosas** con su color; los **verdes** con su cantidad, tipo (follaje o flor de relleno), sigla de la libreta, **distancia** y dónde van.
+3. **Regla de armado:** las rosas en fila (1, 2, 3…) y, entre ellas, cada verde donde lo pone la distancia. «2-1-1-1» cuenta cuántas rosas van entre verde y verde; «1y2» dice entre qué rosas va. Lo que dice «encima» o «esparcido» va al final. Tocar una pieza lleva el dibujo a ese paso.
+4. **Armar ahora:** pantalla completa con una instrucción grande por vez («Toma 4 rosas», «Agrega Eucalipto después de la rosa 8»), lo que llevas contado y la pantalla sin apagarse. Se avanza con el botón, las flechas o deslizando.
+5. **Fotos y libreta:** las fotos del ramo terminado (las suben quienes pueden corregir; se achican en el equipo antes de subir) y la **página original** de la libreta para comparar la letra.
+6. **Corregir y Nueva receta** (Administrador, Ingeniero, Digitador, Supervisor, Formador, Supervisora y Formador de empaque, o quien tenga edición propia «editar»): código, receta nº, cliente, grado, nota, rosas y verdes, y «Ya la revisé contra la libreta» para quitar «por verificar».
+7. **Resumen de la libreta** (plegado): los verdes que más se usan, el tamaño de los ramos, la leyenda de siglas y la lista de lo que falta verificar.
+
+**Nada se borra:** «Quitar» desactiva una línea o una foto, «Archivar» saca la receta de la lista y cada guardado deja una copia completa en el **Historial de cambios** (tabla `ram_version`). La base además rechaza cualquier borrado. Los datos viven en la base de **BONIFICACIONES** (tablas `ram_*`); sin internet se ve la última copia del equipo; si aún no se corrió el SQL, se ve la libreta original solo para leer.
 
 ### Indirectos · Aseguramiento
 
@@ -567,6 +602,173 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.65.0 — 20/12/2026 · Presentación y PDF de los 10 dojos, cartilla renovada y Formación solo para quien enseña (≈ 1 día)
+
+- **Presentación de los 10 dojos** (Dojos → recuadro de arriba): 58 diapositivas con fotos del manual, la mascota y entradas animadas para el televisor; modo **Leer** con todo seguido e **Imprimir**; botón **PDF** con el archivo listo (58 hojas, índice que se toca).
+- **Se quitaron los «Dojos en audio»** de Material y de los Dojos (y sus archivos, 17 MB menos). Su contenido quedó en la presentación y en la cartilla.
+- **Cartilla renovada** con la identidad de los Dojos: tipografía del manual, colores por capítulo, portada con foto y mascota, separadores con foto, tarjetas del glosario más claras.
+- **Ilustraciones nuevas** en la cartilla y en los retos: la rosa con sus partes, el tallo sobre la regleta («¿Este tallo pasa o no pasa?»), la apertura en 3 puntos y los 6 cm de la flor a la lámina.
+- **Formación y Formación · Aprendizaje solo para Administrador, Ingeniero, Supervisor y Formador.**
+- **Más liviano:** la cartilla y la presentación se cargan solo al abrirlas; las ilustraciones salieron a un archivo aparte para que los Dojos no carguen la cartilla entera.
+- **Video guía de Formación actualizado:** la Parte 6 muestra la presentación, la cartilla nueva y Material sin audios (se vuelve a abrir una sola vez).
+
+### Versión 1.64.1 — 20/12/2026 · Video guía de Formación con lo nuevo (≈ 0,5 días)
+
+- **Video guía de Formación actualizado:** nueva **Parte 7 · Recetas de ramos y Aprendizaje** (12 min en total), grabada en la app con las recetas reales de la libreta: el módulo Formación · Aprendizaje, buscar y filtrar recetas, la receta con su cuenta y su dibujo, la regla de armado, «Armar ahora», corregir, fotos, historial, el resumen de la libreta y cómo en temporada Recetas queda dentro de la Formación de temporada. Portada y resumen al día.
+- El botón **Video guía** también está en Formación · Aprendizaje. El video se vuelve a abrir una sola vez para quien ya había visto el anterior.
+
+### Versión 1.64.0 — 20/12/2026 · Formación · Aprendizaje: la Formación de todo el año, con Recetas de ramos (≈ 0,5 días)
+
+- **Módulo nuevo «Formación · Aprendizaje»** (menú Gestión), para todos: temas sencillos de formación cuando no hay temporada. Trae **Recetas de ramos**, **Dojos**, **Ruta de formación** y **Material**.
+- **Se turna con la Formación de temporada:** al activar la temporada se apaga y aparece la de temporada; al cerrarla vuelve. Nunca salen las dos a la vez (menú, celular y búsqueda de comandos).
+- **Recetas de ramos queda en los dos módulos:** pestaña propia en la Formación de temporada y en Formación · Aprendizaje. Ya no sale como módulo suelto en el menú; el enlace `/ramos` lleva a donde toca.
+- En Formación · Aprendizaje los Dojos son práctica libre (no hay personas en formación ni bitácora fuera de temporada).
+
+### Versión 1.63.0 — 20/12/2026 · Recetas de ramos: la libreta de armado dentro de la app (≈ 2 días)
+
+- **Módulo nuevo «Recetas de ramos» (Mesa de armado)** en el menú de Operación, para todos: la libreta de recetas de la finca con sus 89 recetas.
+- **Base de BONIFICACIONES:** tablas nuevas `ram_catalogo`, `ram_receta`, `ram_rosa`, `ram_verde`, `ram_foto` y `ram_version`, más el almacenamiento privado `ramos-fotos` (SQL `ramos_bonificaciones.sql` y las recetas en `ramos_bonificaciones_semilla.sql`). Todo pasa por `/api/bonificaciones`.
+- **Nada se borra:** la base rechaza cualquier borrado en estas tablas; quitar desactiva, archivar oculta y cada guardado deja su respaldo completo en el historial.
+- **Visual nuevo:** portada con el ramo más completo armándose solo, tarjetas con el dibujo de cada ramo, la cuenta grande rosas + verdes = total, la **regla de armado** (dónde va cada verde según la distancia), «Armar ahora» a pantalla completa y el resumen de la libreta.
+- Fotos del ramo (se achican antes de subir) y la página original de la libreta para comparar.
+- Sin internet se ve la última copia del equipo; sin el SQL, la libreta original solo para leer.
+
+### Versión 1.62.1 — 19/12/2026 · Dojos sin cinturones y certificado con código (≈ 1 día)
+
+- **Se quitaron los cinturones.** En su lugar, cada dojo completo deja un sello con el color de su capítulo y su número.
+- **Código único en el certificado** con la forma `TM-DOJ-AAMM-XXXXX-V`: año y mes en que terminó, cinco letras propias y una letra de control que avisa si el código se copió mal. Se crea una sola vez por persona y siempre sale el mismo.
+- Video guía de Formación actualizado.
+
+### Versión 1.62.0 — 19/12/2026 · Formación: Dojos (≈ 4 días)
+
+- **La «Escuela de poscosecha» ahora se llama «Dojos».** Misma identidad del Manual (Anton, Poppins, franjas de rosas, mascota y madera blanca).
+- **Sello por dojo:** cada dojo terminado deja su sello con el color de su capítulo del manual.
+- **«Mis errores»:** lo que se falla en las lecciones se guarda; el botón «Repasar mis errores» arma una lección corta solo con eso. Lo que se acierta después sale de la lista.
+- **Meta del día** (anillo de 30 puntos) y **sonidos** al acertar, fallar y terminar, que se pueden apagar.
+- **Audio original del dojo:** las lecciones que coinciden con uno de los 10 dojos grabados traen el botón «Escuchar el dojo original».
+- **Tablero del formador:** se abre en la misma pestaña y muestra a todas las personas en formación con sus lecciones, sus dojos completos y el último día, leído de la bitácora («Dojos: …» en la nota; también entiende las notas viejas «Escuela: …»).
+- **Certificado:** quien termina las 24 lecciones recibe un certificado con su nombre para imprimir.
+- Video guía de Formación actualizado.
+
+### Versión 1.61.0 — 19/12/2026 · Formación: Escuela de poscosecha (≈ 5 días)
+
+- **Pestaña «Escuela de poscosecha»** (reemplaza al Cuaderno como pantalla principal de aprendizaje): un camino de lecciones cortas, como en las apps de idiomas, con la identidad visual del *Manual de Poscosecha*: títulos en Anton, textos en Poppins, la franja de rosas teñida con el color de cada capítulo (rojo, magenta, verde, azul, morado, turquesa y naranja), la mascota, la madera blanca y la cinta con la frase de cada capítulo.
+- **6 unidades y 24 pasos:** bienvenida, del cultivo al cliente, conocer la flor, armar el ramo, sanidad y frío, calidad y trazabilidad, más repasos por unidad, las 10 reglas de oro y la evaluación final. Cada lección dura de 3 a 5 minutos.
+- **Una idea por pantalla** con las fotos reales del manual (84 fotos: punto de corte, tallos torcidos, ácaros y trips, etiquetas, la posco…), comparaciones lado a lado, datos con su fuente e ilustraciones que se tocan.
+- **Retos que responden al instante:** opciones con foto, verdadero o falso, ordenar el viaje, medir la cabeza en la regleta, clasificar la rosa, ¿pasa o no pasa?, tocar la etiqueta y checklist. Lo que se falla vuelve a salir una vez al final. Puntos, estrellas y días seguidos.
+- **¿Quién aprende?:** se elige a la persona en formación; al terminar cada lección queda anotada en su bitácora de hoy (tema de la unidad y «Escuela: …» en la nota). «Abrir todas» deja al formador ir a cualquier lección. «Cartilla para imprimir» abre el cuaderno completo en PDF.
+- Video guía de Formación actualizado.
+
+### Versión 1.60.0 — 18/12/2026 · Formación: Cuaderno de aprendizaje de poscosecha (≈ 4 días)
+
+- **La pestaña «Aprende» ahora es el «Cuaderno de aprendizaje»:** una sola pieza continua, como un cuaderno, donde se ve todo. Portada con el nombre de la persona, índice por capítulos a un lado (como separadores) y 18 páginas con todo el Manual de Poscosecha y lo que explican los dojos, ya escrito (no hace falta escuchar los audios).
+- **Ilustraciones que se tocan:** el viaje de una rosa, las partes de la rosa, la regleta de cabeza (se mueve la altura y dice el grado), el punto de corte (la rosa se abre del 1 al 3), los tercios del tallo, los grupos color, la distancia de la lámina (6 cm y 4 cm en 1-800) y el termómetro de la flor.
+- **Datos investigados con su fuente:** cuánto pesa Colombia en las flores de Estados Unidos, la temperatura recomendada (0–1 °C), cómo se triplica la respiración con el calor, por qué se dobla el cuello de la rosa y cómo se previene la botrytis. Página nueva «La flor sigue viva» y página de fuentes.
+- **Prácticas dentro de la página** (clasifica la rosa, ¿pasa o no pasa?, grupo color, código flor-color, plagas, etiquetas, glosario, el viaje), listas para chulear por puesto, sello «Lo entendí» por página, notas por capítulo, las 10 reglas de oro y la evaluación final (se guarda en la bitácora de la persona).
+- **Imprimir / PDF:** saca la cartilla completa en papel. «Pantalla completa» para la sala de formación.
+- **Material:** se quitaron las fotos de las fichas impresas. Quedan los videos (con subtítulos) y los dojos en audio con su texto.
+- El video guía de Formación muestra el Cuaderno.
+
+### Versión 1.59.1 — 18/12/2026 · Desglose de clasificación: pasos 2 y 3 (≈ 1 día)
+
+- En la Ruta de formación, hoja de desglose de **Clasificación**: el paso 2 ahora es «Medir (cabeza y tallo)» y el paso 3 «Observar y despetalar», cada uno con sus puntos clave y razones.
+
+### Versión 1.59.0 — 18/12/2026 · Formación: Academia de poscosecha (Aprende) (≈ 4 días)
+
+- **Pestaña «Aprende» en Formación:** la Academia de poscosecha, hecha con el *Manual de Poscosecha* y los 10 dojos en audio. Cinco capítulos (Del cultivo al cliente, Conocer la flor, Armar el ramo, Sanidad vegetal, Calidad y trazabilidad) con lo que se aprende, lo esencial, las láminas del manual para ver en grande y un quiz por capítulo.
+- **Dojos en audio con su texto:** los 10 audios se escucharon y se pasaron a texto con sus tiempos. Mientras suena, la frase se resalta; tocando una frase se salta ahí; velocidad 0,85× a 1,5×. Cada audio tiene ahora su nombre (la cabeza, punto de corte, el tallo, grados, color, tipos de ramos, deshoje y despetale, láminas, plagas y enfermedades, calidad).
+- **9 prácticas:** el viaje de una rosa, glosario en tarjetas, «Clasifica la rosa» (cabeza, longitud y calibre: el parámetro menor manda), «¿Pasa o no pasa?» (tallos torcidos), grupo color, arma y descifra el código flor-color, plaga o enfermedad y qué hacer, lee la etiqueta, y la cuenta de la ayuda frecuente (conformidad y rendimiento parcial, como en el video).
+- **Evaluación final:** 14 preguntas al azar de los 5 capítulos (aprueba con 80 %). Si se elige a una persona en formación, el resultado se guarda en su bitácora de hoy (nota y tema «Evaluación»); el avance de juegos y quizzes se recuerda en el dispositivo. Botón «Pantalla completa» para proyectar en la sala de formación.
+- **Material:** los videos traen subtítulos en español y los audios su texto.
+- **Video guía de Formación** rehecho con lo de ahora: curva de 9 días al 80 %, bitácora, código temporal, Plan de hoy y Aprende.
+- Donde el audio y el manual no coinciden manda el manual: despetale **máximo 3 pétalos** (el audio de despetale dice 4).
+
+### Versión 1.58.0 — 18/12/2026 · Formación: bitácora diaria, código temporal, ruta y material (≈ 3 días)
+
+- **Curva de aprendizaje automática:** en Configuración → Curva, se pone la meta (t/h), los días de formación (9) y el % del último día (80 %). La app reparte el avance en una curva S (arranca lento, sube a mitad y se asienta): 5 · 12 · 24 · 39 · 54 · 65 · 73 · 78 · 80 %. Con meta 450 en boncheo: 23 · 54 · 108 · 176 · 243 · 293 · 329 · 351 · 360 t/h. Si cambias una celda queda «Ajustada a mano»; «Volver a la curva automática» la recalcula.
+- **Bitácora de cada persona (Formación → ficha):** un registro por día desde que llega: si vino, qué hizo (bonchó, clasificó, inducción, dojo), con qué flor (nacional o exportación), con qué código, temas del plan vistos, ayuda frecuente (muestra y defectos → % de conformidad) y nota. Si ese día hay rendimiento se asume flor de exportación.
+- **Código temporal:** si la persona bonchó con el código de otra, se anota ese código en esos días y el rendimiento y las devoluciones de ese código esos días se le cuentan a ella. Es la única excepción a «un código por persona» y solo vale dentro de Formación; Rendimientos, Ranking y Bonificaciones no cambian.
+- **Plan de hoy:** una tarjeta por persona en formación con lo que toca hoy (instrucción de trabajo, ayuda frecuente, seguimiento), si ya se anotó el día y la acción sugerida.
+- **Ruta de formación:** la ruta de aprendizaje postcosecha (fichas de fundamentos, clasificación, boncheo, encapuche y empaque) dentro de la app, con los colores de la marca.
+- **Material:** los 2 videos (comunicación en 7 pasos y ayuda frecuente), 10 audios y 17 fichas para ver en grande.
+- Pueden anotar la bitácora: Administrador, Ingeniero, Digitador, Supervisor y Formador. Necesita el SQL `BASE_BONIFICACIONES_formacion_bitacora.sql` en la BASE DE BONIFICACIONES; sin él, la ficha avisa y lo demás sigue igual.
+
+### Versión 1.57.4 — 18/12/2026 · Personas: códigos repetidos y buscar por nombre, código o ID (≈ 1 día)
+
+- **Alerta de códigos repetidos:** si dos o más personas ACTIVAS tienen el mismo código (mesa), Personas lo muestra arriba de la tabla en rojo, con quiénes son («Código 45 → ANA … (Emp.Cod …) · LUIS … (Emp.Cod …)»), y la campana avisa a quien puede editar. Tocar una fila filtra la tabla a esas personas para corregir la mesa. Aparte, en amarillo y solo informativo, los códigos de una activa que también tiene alguien inactivo (normal cuando la mesa se reasignó). El Emp.Cod/ID no se puede repetir: la base no lo permite.
+- **Buscar por:** Todo · Nombre · Código (mesa) · Emp.Cod / ID. Por nombre, las palabras en cualquier orden. Por código o por ID la búsqueda es EXACTA y dice quién es: «Código 45 → NOMBRE (Emp.Cod …, activa, rol)», «Nadie tiene el código 45» o «El código 45 está REPETIDO: …».
+
+### Versión 1.57.3 — 18/12/2026 · Bonchador y clasificador: cualquier persona de la base (≈ 1 día)
+
+- En Líneas → «Asigna un clasificador a un bonchador», el bonchador y el clasificador pueden ser **cualquier persona de la base**, activa o inactiva, con o sin formador ese día. Debajo del nombre se avisa si está inactiva o si ya clasifica a otro bonchador (al elegirla se cambia). Lo único que no se puede es poner a la misma persona en los dos pasos.
+
+### Versión 1.57.2 — 16/12/2026 · «Formadores», cualquier persona como bonchador (≈ 1 día)
+
+- **Formadores:** en toda la app se dice «formador / formadores» en vez de «formadora / formadoras» (títulos, tablas, presentación, ayudas). Los nombres internos de la base no cambian.
+- **Clasificador ↔ bonchador (Líneas):** el bonchador puede ser **cualquier persona** del módulo Personas (antes tenía que estar asignada a un formador ese día); primero salen las asignadas. El clasificador también puede ser cualquiera. Si alguien no se puede elegir, al buscarlo sale en gris con el **porqué** (está inactiva, ya es clasificador ese día, o ya la elegiste en el otro paso); si no está en Personas, lo dice.
+- **Presentar:** la vista de Líneas quedó como estaba (se deshizo el cambio de la 1.57.1). Se mantiene solo que las tarjetas de formador no se corten en el televisor.
+
+### Versión 1.57.0 — 16/12/2026 · Clave para eliminar varias cosas a la vez, Personas solo de manufactura y empaque, Devoluciones en el celular (≈ 1 día)
+
+- **Eliminar VARIAS cosas a la vez pide la clave** (orden del usuario: solo lo masivo): eliminar todas las inactivas vencidas, las personas de otras áreas, todo lo cargado de un día en Empaque, una temporada, las tablas completas, vaciar o depurar. Quitar UNA cosa (una pareja, una asignación de línea, un registro, una formadora, un corte) **no** pide clave; igual queda en la papelera y se puede recuperar. La base principal da permiso por 2 minutos tras una clave correcta y **rechaza cualquier borrado de varias filas sin ese permiso**, aunque alguien se salte la pantalla; en Bonificaciones el servidor cuenta las filas y pide la clave si son más de una. Todo queda en Auditoría → «Registro de eliminaciones» con el nombre de quien lo hizo.
+- **Personas, solo manufactura y empaque:** al subir la nómina ya no se agregan personas de otras áreas (cultivo, administración…), ni activas, ni retiradas, ni inactivas. Formación se sigue aceptando porque son las nuevas de manufactura. El cuadre muestra las de otras áreas que ya están en la app con el botón **«Eliminar de la base»** (Administrador + clave): se eliminan las que no tienen ningún registro; las que tienen historial se dejan inactivas para no perder históricos.
+- **Devoluciones en Android:** el Top 3 por causa ya no se sale de la pantalla (los nombres completos se ven en dos líneas), los mínimos bajan de línea y la tabla del Resumen muestra sus 4 columnas (Día, Semana, Mes, Histórico) sin deslizar.
+- **Requiere** correr en la base **PRINCIPAL** `supabase/clave_todo_borrado.sql`. Mientras no se corra, los botones de eliminar no eliminan nada (avisan que falta el SQL).
+
+### Versión 1.56.5 — 14/12/2026 · El Histórico se lee completo (≈ 0,3 días)
+
+- **Arreglado:** Supabase entrega como máximo 1.000 filas por consulta y la app leía el Histórico de una sola vez. Con más de 1.000 registros (hoy 1.699), reportes, ranking, TIC, curva, formación y bonificaciones se quedaban solo con los 1.000 más recientes y Configuración mostraba «1.000 registros». Ahora el Histórico, sus bloques de hora, las asignaciones del ranking de formadoras y la clasificación por hora se leen por páginas, completos.
+- Configuración cuenta los registros directamente en la base.
+- No requiere cambios en ninguna base de datos.
+
+### Versión 1.56.4 — 14/12/2026 · La copia también guarda el registro de eliminaciones (≈ 0,1 días)
+
+- La copia de seguridad completa (cada 5 días y «Generar copia ahora») ahora también lleva el **Registro de eliminaciones** (quién eliminó qué y cuándo). Con eso la copia tiene 63 tablas: 43 de la base principal y 20 de la base de Bonificaciones.
+- No requiere cambios en ninguna base de datos.
+
+### Versión 1.56.3 — 14/12/2026 · Eliminar con clave y registro de quién lo hizo (≈ 1 día)
+
+- **Los botones de eliminar vuelven, con clave:** «Eliminar tabla Histórico» y «Eliminar tabla Snapshot Actual» (Configuración), «Vaciar la base de datos», «Depuración semestral», «Reemplazar» al importar una copia y eliminar una copia guardada (Auditoría), y eliminar una temporada (Bonificaciones). Todos piden la **clave para eliminar**, que revisa la base de datos (la app no la conoce). Solo el Administrador. 5 intentos equivocados seguidos bloquean al usuario 15 minutos.
+- **Registro de quién lo hizo:** Auditoría → «Registro de eliminaciones» muestra quién eliminó qué, cuándo y cuántas filas, en las dos bases (también las claves equivocadas). Lo que se borra fila por fila también aparece, con el nombre de quien lo borró.
+- **Todo se puede recuperar:** lo eliminado queda en la papelera; en el registro, el botón **«Recuperar»** lo devuelve (sin pisar nada).
+- Sin la clave, la base sigue rechazando borrados grandes y vaciar tablas.
+- Para cambiar la clave: en el editor SQL de la base PRINCIPAL, `update clave_borrado set hash = extensions.crypt('NUEVA', extensions.gen_salt('bf')) where id = 1;`
+- **Copias recuperadas:** las 3 copias (23/10, 01/11 y 01/12) unidas en un solo SQL: Histórico del 12/09 al 30/10 y del 19/11 al 28/11 (1.655 registros) y todo lo demás que traen.
+
+### Versión 1.56.2 — 14/12/2026 · Nada se borra y copia completa cada 5 días (≈ 1 día)
+
+- **Revisión en vivo (14/12/2026):** el Histórico de rendimiento tenía solo 44 registros (12/12). Los bloques de hora del mismo Histórico estaban completos desde septiembre, y en la versión publicada (1.55.1) lo único que vacía todo el Histórico es el botón «Eliminar tabla Histórico» de Configuración (junto a «Eliminar tabla Snapshot Actual»). Pasó dos veces: entre el 31/10 y el 19/11, y entre el 01/12 y el 12/12. No quedó registro de quién lo usó (ese botón no lo anotaba).
+- **Copias:** se pueden recuperar del 12/09 al 30/10 (copia del 01/11) y del 19/11 al 28/11 (copia del 01/12). Del 31/10 al 18/11 y del 29/11 al 11/12 no hay copia: hay que volver a subir los Excel de Histórico de esos días.
+- **Copia COMPLETA cada 5 días:** toda la información de la app — todas las tablas de la base principal y TODA la base de Bonificaciones (bonificaciones, empaque, formación, indirectos). El servidor la guarda en las dos bases (si una se pierde, la copia sigue en la otra). **Ninguna copia se borra**: se quitó el botón de eliminar copias y la base ya no lo permite.
+- **Clasificación:** el histórico de cada día queda igual a la **última carga** de ese día. Ya no se borra nada: lo que la última carga no trae queda en cero (y lo anterior queda en la papelera). El detalle hora a hora tampoco se borra.
+- **Nada se borra:** la base principal y la de Bonificaciones rechazan borrados masivos y vaciar tablas (histórico de boncheo y de clasificación: no se puede borrar ni una fila de la clasificación). Toda fila editada o borrada queda en la papelera. Ya no se borran bloques viejos, registros de eventos ni copias. Importar una copia también devuelve lo de Bonificaciones y nunca pisa nada.
+- SQL: `supabase/proteccion_historico.sql` (BASE PRINCIPAL) y `supabase/proteccion_bonificaciones.sql` (BASE DE BONIFICACIONES).
+
+### Versión 1.56.1 — 14/12/2026 · El histórico ya no se puede borrar (≈ 1 día)
+
+- **Qué pasó:** la copia automática del 01/12/2026 muestra que el Histórico de rendimiento solo tenía del 19 al 28 de noviembre, mientras que los bloques de hora del mismo Histórico iban del 10 de septiembre al 28 de noviembre. Eso es exactamente lo que hacía el botón **«Eliminar tabla Histórico»** de Configuración (vaciaba los totales diarios, no los bloques). Además la app borraba sola los bloques de más de 90 días.
+- **Ya no existe ninguna forma de borrar el histórico desde la app:** se quitó el botón «Eliminar tabla Histórico»; importar una copia **siempre combina** (solo agrega lo que falta, «Reemplazar» quedó desactivado); «Vaciar la base de datos» y la «Depuración semestral» quedaron desactivadas; ya no se borran bloques antiguos.
+- **La base de datos también lo impide** (SQL `supabase/proteccion_historico.sql`, BASE PRINCIPAL): rechaza borrar muchas filas de una vez y rechaza vaciar las tablas históricas (histórico, bloques, clasificación, devoluciones, metas, asignaciones, tablero, formadora-línea, descansos). Cada fila que se edita o se borra una por una queda copiada en la **papelera** (`papelera_historial`) con quién y cuándo.
+- **Copias automáticas todos los días** (antes cada 15): se guardan las últimas 60 y la primera de cada mes para siempre. El aviso de «copia pendiente» salta si pasan 3 días sin copia.
+- Para recuperar: Auditoría → Copia de seguridad → Importar copia (siempre combina, no borra nada), o los SQL `RESTAURAR_*.sql` generados desde la copia.
+
+### Versión 1.56.0 — 12/12/2026 · Ficha del día y guías en video (≈ 2 días)
+
+- **Bonificaciones → Ficha del día:** en **Diario** (y en el detalle de **Liquidación**) se toca a una persona y se abre su ficha de ese día: cuánto ganó y, paso a paso, de dónde sale cada valor — ¿vino? y presentismo, calidad contra el mínimo, rol → paquete (y de dónde viene el rol: base, pareja o cambiado ese día), rendimiento con sus escalones (el alcanzado resaltado) y la línea o pareja que lo explica, meta global con la cuenta exacta, restricción y horas extras. Cada parte tiene botones para ir a donde se cambia ese dato. Con ◀ ▶ (o las flechas del teclado) se ven los demás días de la misma persona.
+- **Guías en video dentro de la app:** Bonificaciones y Formación tienen un video real, paso a paso y con leyendas, que **se abre solo** la primera vez de cada temporada (y al activar una temporada en Configuración). Después queda el botón **«Video guía»** arriba del módulo, con la lista de partes para saltar directo.
+- No requiere cambios en ninguna base de datos.
+
+### Versión 1.55.3 — 12/12/2026 · Tarjetas de carga legibles (≈ 0,5 días)
+
+- **Bonificaciones → Asistencia:** las tres tarjetas para subir Excel (marcación, ausencias y horas extras) quedaban tan angostas que el texto salía letra por letra. Ahora el título y la ayuda van arriba y los botones debajo; y al revisar un archivo, su tarjeta usa todo el ancho para ver bien los códigos y a quién se le carga.
+- No requiere cambios en la base de datos.
+
+### Versión 1.55.2 — 12/12/2026 · Horas extras por ID y «si no aparece nada, vino» (≈ 1 día)
+
+- **Horas extras con el reporte de incidencias de nómina** (ght_cargue_incidencias): cada fila se une con la persona por su **ID_HR** (antes no se reconocía esa columna y salían sin nombre), y las fechas con «AM/PM» se leen bien (12/11/2026 = 11 de diciembre). Se eligen los **códigos que son horas extra** (por defecto 030 y 032) viendo filas, horas y horario de cada código. Antes de guardar se ve a quién se le carga; los ID que no están en la temporada salen con su nombre de Personas.
+- **Asistencia:** se ven todas las personas y, si de una persona **no aparece nada** ese día, **se asume que vino** y cobra el presentismo (se puede cambiar a «Exigir marcación» con un botón arriba). Solo deja de cobrar quien tiene una novedad anotada.
+- No requiere cambios en la base de datos.
 
 ### Versión 1.55.1 — 09/12/2026 · Televisor, curva amarrada a la meta y quitar de formación (≈ 1 día)
 

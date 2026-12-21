@@ -41,7 +41,7 @@ export default function TicPublico({ d }) {
       </div>
       {p && <div className="cr-bloque"><h3>Presentismo</h3><div className="cr-rend-n"><b>{p.pct}%</b><span>vino {p.asistidos} de {p.laborados} días laborados</span></div><div className="cr-barra"><i style={{ width: `${Math.min(100, p.pct)}%` }} /></div></div>}
       {d.empaque && <BloqueEmpaque e={d.empaque} />}
-      <div className="cr-bloque"><h3>Equipo</h3><dl className="cr-mini">{e.formadora && <div><dt>Formadora</dt><dd>{e.formadora}</dd></div>}{e.linea && <div><dt>Línea</dt><dd>{e.linea}</dd></div>}{e.puesto && <div><dt>Puesto</dt><dd>{e.puesto} de {e.total}</dd></div>}
+      <div className="cr-bloque"><h3>Equipo</h3><dl className="cr-mini">{e.formadora && <div><dt>Formador</dt><dd>{e.formadora}</dd></div>}{e.linea && <div><dt>Línea</dt><dd>{e.linea}</dd></div>}{e.puesto && <div><dt>Puesto</dt><dd>{e.puesto} de {e.total}</dd></div>}
         {e.rend_equipo != null && <div><dt>Prom. equipo</dt><dd>{nf(e.rend_equipo)}</dd></div>}{e.rend_general != null && <div><dt>Prom. finca</dt><dd>{nf(e.rend_general)}</dd></div>}</dl></div>
       {d.lecturas?.length > 0 && <div className="cr-bloque"><h3>Lectura automática</h3><ul className="cr-lect">{d.lecturas.map((l, i) => <li key={i} className={l.tono}>{l.texto}</li>)}</ul></div>}
     </section>

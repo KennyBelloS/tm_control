@@ -103,9 +103,11 @@
 .bon-resultado{ margin:0; font-size:12.5px; padding:8px 10px; border-radius:10px; background:#fff; border:1px dashed var(--regla, #e5e7e1); }
 .bon-plegable{ margin-top:12px; }
 .bon-plegable summary{ cursor:pointer; font-weight:600; font-size:13px; color:var(--primary); }
-.bon-cargas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+.bon-cargas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; align-items:start; }
 .bon-carga{ border:1px solid var(--regla, #e5e7e1); border-radius:14px; padding:12px; background:#fff; }
-.bon-carga-cab{ display:flex; align-items:center; gap:10px; }
+.bon-carga-cab{ display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; }
+.bon-carga .bon-carga-cab > div{ flex:1 1 calc(100% - 40px); }               /* título y ayuda arriba; los botones debajo (antes se apretaba el texto letra por letra) */
+.bon-carga-cab > .btn{ flex:0 0 auto; }
 .bon-carga-cab > i{ font-size:20px; color:var(--primary); }
 .bon-carga-cab div{ flex:1; min-width:0; }
 .bon-carga-cab small{ display:block; font-size:11.5px; color:var(--text-light,#6b7a70); }
@@ -261,3 +263,46 @@ td.bon-escalones{ white-space:normal !important; min-width:220px; max-width:520p
 .bon-vino button{ border:0; background:#fff; padding:5px 10px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--text-light,#5b6b60); }
 .bon-vino button.si.on{ background:var(--primary-light,#2F9E4F); color:#fff; } .bon-vino button.no.on{ background:var(--vino,#A91D3A); color:#fff; }
 .bon-vino button:disabled{ cursor:not-allowed; opacity:.6; }
+.bon-regla-asis{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:4px 0 12px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb,var(--primary) 6%,#fff); font-size:13.5px; }
+.bon-codigos{ margin:8px 0; } .bon-codigos p{ margin:0 0 6px; font-size:13px; }
+.bon-carga:has(.bon-vista){ grid-column:1 / -1; }   /* al revisar un archivo, la tarjeta usa todo el ancho */
+
+/* v1.56.0 · Ficha del día (ReciboDia) */
+.rd .rd-cab{ align-items:center; }
+.rd-eyebrow{ display:block; color:var(--gold,#C9932B); font-weight:700; font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; }
+.rd-nav{ display:flex; align-items:center; gap:8px; } .rd-nav b{ min-width:92px; text-align:center; }
+.rd-scroll{ overflow:auto; display:flex; flex-direction:column; gap:12px; padding-right:4px; }
+.rd-total{ display:grid; grid-template-columns:auto 1fr; gap:10px 18px; align-items:center; padding:14px 16px; border-radius:16px; background:linear-gradient(135deg,#eef7f0,#fff); border:1px solid #d7eadb; }
+.rd-total.no{ background:linear-gradient(135deg,#fbeef1,#fff); border-color:#efd0d7; }
+.rd-total > div:first-child span{ display:block; font-size:12px; color:var(--text-light,#5b6b60); }
+.rd-total > div:first-child b{ font-size:30px; color:var(--primary,#166534); line-height:1.1; }
+.rd-total.no > div:first-child b{ color:#A91D3A; }
+.rd-total > div:first-child small{ display:block; font-size:11.5px; color:var(--text-light,#5b6b60); }
+.rd-barra{ display:flex; gap:2px; height:14px; border-radius:8px; overflow:hidden; background:#eef1ee; }
+.rd-barra i{ display:block; min-width:4px; transform-origin:left; animation:rd-crece .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rd-crece{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+.rd-leyenda{ grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px 16px; margin:0; padding:0; list-style:none; font-size:12.5px; }
+.rd-leyenda li{ display:flex; align-items:center; gap:6px; } .rd-leyenda i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+.rd-p{ background:#166534; } .rd-c{ background:#2F9E4F; } .rd-r{ background:#C9932B; } .rd-m{ background:#0F3D22; } .rd-d{ background:#A91D3A; }
+.rd-pasos{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+.rd-paso{ display:grid; grid-template-columns:34px 1fr; gap:10px; padding:12px; border-radius:14px; border:1px solid #e3e8e4; background:#fff; animation:rd-entra .45s ease both; animation-delay:calc(var(--i) * 60ms); }
+@keyframes rd-entra{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+.rd-paso.bien{ border-left:4px solid #2F9E4F; } .rd-paso.mal{ border-left:4px solid #A91D3A; } .rd-paso.aviso{ border-left:4px solid #C9932B; }
+.rd-num{ width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:#166534; color:#fff; font-weight:800; }
+.rd-cuerpo header{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; margin-bottom:6px; }
+.rd-cuerpo h4{ margin:0; font-size:14px; } .rd-cuerpo h4 i{ color:var(--primary,#166534); }
+.rd-valor{ font-size:17px; color:var(--primary,#166534); white-space:nowrap; } .rd-paso.mal .rd-valor{ color:#A91D3A; }
+.rd-fila{ display:grid; grid-template-columns:minmax(110px,38%) 1fr; gap:2px 10px; padding:4px 0; border-bottom:1px dashed #e6ebe7; font-size:13px; }
+.rd-fila span{ color:var(--text-light,#5b6b60); } .rd-fila small{ grid-column:2; font-size:11.5px; color:var(--text-light,#5b6b60); }
+.rd-de{ margin:6px 0; font-size:12.5px; line-height:1.45; }
+.rd-ir{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12.5px; }
+.rd-escalones{ display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:4px; margin:8px 0 4px; }
+.rd-escalones > div{ padding:5px 7px; border-radius:8px; background:#f4f6f4; font-size:11.5px; display:flex; flex-direction:column; }
+.rd-escalones > div span{ color:var(--text-light,#5b6b60); }
+.rd-escalones > div.pasado{ background:#e4f2e7; }
+.rd-escalones > div.on{ background:#166534; color:#fff; box-shadow:0 0 0 2px #C9932B; } .rd-escalones > div.on span{ color:#d8f0dd; }
+.rd-escalones > div.tope{ background:#fbeef1; }
+.bon-diario tbody tr{ cursor:pointer; }
+html[data-tema="oscuro"] .rd-paso, html[data-tema="oscuro"] .rd-total{ background:var(--superficie-2,#16201a); border-color:#2a3a30; }
+html[data-tema="oscuro"] .rd-escalones > div{ background:#1d2a22; }
+@media (max-width:640px){ .rd-pasos{ grid-template-columns:1fr; } .rd-total{ grid-template-columns:1fr; } .rd-nav b{ min-width:70px; font-size:12.5px; } }

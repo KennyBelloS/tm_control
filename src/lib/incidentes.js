@@ -11,7 +11,7 @@ export const SEVERIDAD = {
   rendimiento: { orden: 3, texto: 'Rendimiento', grupo: 'advertencia', ayuda: 'Operaciones lentas; no son un fallo funcional.' },
   info: { orden: 4, texto: 'Informativo', grupo: 'advertencia', ayuda: 'No requiere intervención.' },
 };
-const MODULOS = { '': 'Inicio', personas: 'Personas', rendimientos: 'Rendimientos', reportes: 'Reportes', ranking: 'Ranking', lineas: 'Líneas', clasificacion: 'Clasificación', devoluciones: 'Devoluciones', colaborador: 'TIC', tableros: 'Tableros', ayuda: 'Cómo se usa', indirectos: 'Indirectos', gerencia: 'Gerencia', configuracion: 'Configuración', usuarios: 'Usuarios', auditoria: 'Auditoría', seguridad: 'Seguridad', resumenes: 'Resúmenes', login: 'Inicio de sesión' };
+const MODULOS = { ramos: 'Recetas de ramos', aprendizaje: 'Formación · Aprendizaje', '': 'Inicio', personas: 'Personas', rendimientos: 'Rendimientos', reportes: 'Reportes', ranking: 'Ranking', lineas: 'Líneas', clasificacion: 'Clasificación', devoluciones: 'Devoluciones', colaborador: 'TIC', tableros: 'Tableros', ayuda: 'Cómo se usa', indirectos: 'Indirectos', gerencia: 'Gerencia', configuracion: 'Configuración', usuarios: 'Usuarios', auditoria: 'Auditoría', seguridad: 'Seguridad', resumenes: 'Resúmenes', login: 'Inicio de sesión' };
 export const moduloDe = ruta => { const k = String(ruta || '/').split('?')[0].split('/').filter(Boolean)[0] || ''; return MODULOS[k] || (k ? k[0].toUpperCase() + k.slice(1) : 'Inicio'); };
 
 /** Qué falló, en una sola etiqueta (la misma para los registros equivalentes). */

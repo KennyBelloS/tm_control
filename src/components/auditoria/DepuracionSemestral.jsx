@@ -1,3 +1,4 @@
+import { pedirClave } from '../PedirClave';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSesion } from '../../lib/useSesion';
 import { iniciarTarea } from '../../lib/actualizacionApp';
@@ -56,7 +57,9 @@ export default function DepuracionSemestral() {
   async function depurar() {
     if (faltan.length) return;
     setDepurando(true); setErrorDep(''); const liberar = iniciarTarea();
-    try { setResultado(await depurarAnteriores(estado.corte)); avisar('Depuración semestral terminada.'); }
+    const clave = await pedirClave({ titulo: 'Depuración semestral', detalle: 'Se elimina lo anterior a la fecha de corte. Escribe la clave para eliminar.' });
+    if (!clave) return;
+    try { setResultado(await depurarAnteriores(estado.corte, clave)); avisar('Depuración semestral terminada.'); }
     catch (e) { setErrorDep(/schema cache|does not exist|Could not find/i.test(e?.message || '') ? 'Falta ejecutar la sección 30 del SQL en Supabase.' : (e.message || 'No se pudo depurar.')); } finally { liberar(); setDepurando(false); }
   }
   const aEliminar = anteriores ? Object.entries(anteriores).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]) : [];
@@ -91,7 +94,7 @@ export default function DepuracionSemestral() {
                 </section>
                 <section className={`vb-paso ${respaldo?.verificado ? '' : 'bloqueado'}`}>
                   <h3>2 · Eliminar lo anterior al {fCorta(estado.corte)}</h3>
-                  {anteriores && <div className="vb-resumen"><div className="vb-quitar"><h4><i className="fa-solid fa-trash"></i> Se eliminan {fmt(total)} filas</h4><ul>{aEliminar.map(([t, n]) => <li key={t}><span>{hoja(t)}</span><b>{fmt(n)}</b></li>)}{aEliminar.length === 0 && <li><span>No hay nada anterior a esa fecha</span></li>}</ul></div><div className="vb-queda"><h4><i className="fa-solid fa-shield-halved"></i> Se conserva</h4><ul><li><span>Todo desde el {fCorta(estado.corte)}</span></li><li><span>Personas, líneas, formadoras</span></li><li><span>Usuarios y configuración</span></li></ul></div></div>}
+                  {anteriores && <div className="vb-resumen"><div className="vb-quitar"><h4><i className="fa-solid fa-trash"></i> Se eliminan {fmt(total)} filas</h4><ul>{aEliminar.map(([t, n]) => <li key={t}><span>{hoja(t)}</span><b>{fmt(n)}</b></li>)}{aEliminar.length === 0 && <li><span>No hay nada anterior a esa fecha</span></li>}</ul></div><div className="vb-queda"><h4><i className="fa-solid fa-shield-halved"></i> Se conserva</h4><ul><li><span>Todo desde el {fCorta(estado.corte)}</span></li><li><span>Personas, líneas, formadores</span></li><li><span>Usuarios y configuración</span></li></ul></div></div>}
                   <p className="vb-aviso"><i className="fa-solid fa-circle-exclamation"></i> Esto <b>no se puede deshacer</b> (salvo importando la copia). Escribe esta frase (no se puede pegar):</p>
                   <code className="vb-frase" onCopy={e => e.preventDefault()}>{frase}</code>
                   <input className="vb-input" type="text" value={escrita} onChange={e => setEscrita(e.target.value)} onPaste={e => e.preventDefault()} onDrop={e => e.preventDefault()} autoComplete="off" spellCheck={false} placeholder="Escribe la frase de arriba" disabled={!respaldo?.verificado} aria-label="Frase de confirmación" />

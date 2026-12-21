@@ -311,7 +311,7 @@ export default function Reportes() {
         )}
 
         {(resumenPorLinea.length > 0 || resumenPorFormadora.length > 0) && (
-          <Plegable icono="fa-industry" titulo="Resumen por línea y por formadora" nota="toca para ver">
+          <Plegable icono="fa-industry" titulo="Resumen por línea y por formador" nota="toca para ver">
           <div className="two-col-panels">
             <section className="table-panel">
               <div className="panel-header">
@@ -338,12 +338,12 @@ export default function Reportes() {
 
             <section className="table-panel">
               <div className="panel-header">
-                <div><h2><i className="fa-solid fa-chalkboard-user" style={{ color: 'var(--accent)', marginRight: 8 }}></i>Resumen por Formadora</h2>
-                  <p>{rango.etiqueta} — personas, tallos y rendimiento por formadora.</p></div>
+                <div><h2><i className="fa-solid fa-chalkboard-user" style={{ color: 'var(--accent)', marginRight: 8 }}></i>Resumen por Formador</h2>
+                  <p>{rango.etiqueta} — personas, tallos y rendimiento por formador.</p></div>
               </div>
               <div className="table-scroll">
                 <table>
-                  <thead><tr><th>Formadora</th><th>Línea(s)</th><th>Personas</th><th>Tallos</th><th>Rendimiento</th></tr></thead>
+                  <thead><tr><th>Formador</th><th>Línea(s)</th><th>Personas</th><th>Tallos</th><th>Rendimiento</th></tr></thead>
                   <tbody>
                     {resumenPorFormadora.length === 0 && <tr><td colSpan={5}><EstadoVacio titulo="Sin asignaciones en este período" /></td></tr>}
                     {resumenPorFormadora.map(f => (

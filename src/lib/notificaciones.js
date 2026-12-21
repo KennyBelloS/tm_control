@@ -37,7 +37,7 @@ function ampliar(n, h, bajos) {
   if (id.startsWith('historico-')) { const u = h.historico.ultimaFecha, f = diasFaltantes(u, hoy); return { clave: `historico-${u}`, detalle: [`Último día cargado: ${ddmm(u)}.`, `Días de trabajo sin cargar: ${f.map(ddmm).join(', ') || 'ayer'}.`, 'En Rendimientos sube el reporte de boncheo y guárdalo en Histórico; revisa también los descuentos de tiempo.'] }; }
   if (id.startsWith('clasif-sin-asignar-')) return { detalle: ['En Líneas elige un bonchador y un clasificador (se busca por nombre).', 'Ese día el clasificador toma la asistencia, el rendimiento y las devoluciones de su bonchador.'] };
   if (id.startsWith('almacenamiento-')) { const a = h.almacenamiento; return { clave: n.severidad === 'critica' ? 'almacenamiento-critico' : 'almacenamiento-alto', detalle: [`Usado: ${a.usoMB} MB de ${a.limiteMB} MB (${String(a.pct).replace('.', ',')} %).`, 'En Auditoría ves cuándo se llenaría y qué tablas pesan más.', 'Haz una copia (.tmbackup) y luego depura lo de más de 6 meses.'] }; }
-  if (id.startsWith('backup-pendiente-')) return { detalle: ['La copia automática se genera sola cada 15 días.', 'Si no aparece: confirma que el almacenamiento «respaldos» y la tarea programada de Vercel estén configurados.', 'Mientras tanto, haz una copia manual en Auditoría → Copia de seguridad.'] };
+  if (id.startsWith('backup-pendiente-')) return { detalle: ['La copia automática completa se genera sola cada 5 días.', 'Si no aparece: confirma que el almacenamiento «respaldos» y la tarea programada de Vercel estén configurados.', 'Mientras tanto, haz una copia manual en Auditoría → Copia de seguridad.'] };
   if (id.startsWith('backup-hecho-')) return { detalle: ['Se guardó en la nube y se puede importar desde Auditoría si hace falta recuperar datos.', 'Se conservan las últimas 12 copias.'] };
   if (id.startsWith('depuracion-')) return { detalle: ['La depuración borra lo anterior al corte, pero antes descarga dos respaldos (Excel y .tmbackup).', 'Te pedirá escribir una frase de seguridad para confirmar.'] };
   if (id.startsWith('novedades-')) return { detalle: ['Cada versión trae cosas nuevas o mejoradas.', 'Toca «Ver novedades» para ver todo lo que cambió, con dibujos.'] };
@@ -72,6 +72,15 @@ export function construirNotificaciones(h) {
     const n = diasOrdinariosPendientes(h.historico.ultimaFecha, hoy);
     if (n >= 1) add({ id: `historico-${h.historico.ultimaFecha}-${hoy}`, severidad: n >= 2 ? 'importante' : 'info', categoria: 'datos', icono: 'fa-calendar-xmark', titulo: n >= 2 ? `El Histórico lleva ${n} días de trabajo sin actualizarse` : 'Falta un día en el Histórico', descripcion: `El último día cargado es el ${ddmm(h.historico.ultimaFecha)}. Revisa si falta cargar un día o ajustar tiempos muertos.`, accion: { ruta: '/rendimientos', etiqueta: 'Ir a Rendimientos' }, caduca: finDelDia(hoy) });
   }
+  // v1.57.4 · Organización: códigos (mesa) repetidos entre personas activas
+  if (h.puedeEditar && h.repetidos?.length) {
+    const r = h.repetidos, primero = r[0];
+    const ns = primero.personas.map(p => p.nombre), quien = ns.length > 1 ? `${ns.slice(0, -1).join(', ')} y ${ns.at(-1)}` : ns[0];
+    add({ id: `codigos-repetidos-${r.map(x => `${x.tipo}${x.valor}`).join('_').slice(0, 120)}`, severidad: 'importante', categoria: 'organizacion', icono: 'fa-clone',
+      titulo: r.length === 1 ? `El código ${primero.valor} está repetido` : `${r.length} códigos repetidos en Personas`,
+      descripcion: r.length === 1 ? `Lo tienen ${quien}. Corrige la mesa de una de ellas en Personas.` : `Por ejemplo, el código ${primero.valor} lo tienen ${quien}. En Personas está la lista completa para corregirlos.`,
+      accion: { ruta: '/personas', etiqueta: 'Revisar' } });
+  }
   // Organización: nadie asignado como clasificador hoy (solo si ya se usa y es día de trabajo)
   if (h.puedeEditar && h.clasificadores?.existen && h.clasificadores.asignadosHoy === 0 && tipoDia(hoy) === 'ordinario' && h.hora >= 7)
     add({ id: `clasif-sin-asignar-${hoy}`, severidad: 'info', categoria: 'organizacion', icono: 'fa-people-arrows', titulo: 'Hoy no hay clasificadores asignados', descripcion: 'Asígnalos a un bonchador para que tomen su asistencia, rendimiento y devoluciones.', accion: { ruta: '/lineas', etiqueta: 'Asignar' }, caduca: finDelDia(hoy) });
@@ -91,9 +100,9 @@ export function construirNotificaciones(h) {
   }
   if (admin && h.respaldo) {
     const ultimo = h.respaldo.ultimoMensual ? String(h.respaldo.ultimoMensual).slice(0, 10) : null, diasSin = ultimo ? Math.round((Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${ultimo}T12:00:00Z`)) / 864e5) : null;
-    if (diasSin === null || diasSin >= 17) add({ id: `backup-pendiente-${hoy.slice(0, 7)}-${hoy.slice(8) < '16' ? 1 : 2}`, severidad: 'importante', categoria: 'sistema', icono: 'fa-box-archive', titulo: diasSin === null ? 'Todavía no hay copia automática' : `Hace ${diasSin} días que no hay copia automática`, descripcion: 'Se genera sola cada 15 días cuando un administrador abre la app. Si no aparece, revisa que la base esté preparada y haz una copia manual.', accion: { ruta: '/auditoria', etiqueta: 'Ir a Auditoría' } });
+    if (diasSin === null || diasSin >= 7) add({ id: `backup-pendiente-${hoy.slice(0, 7)}-${hoy.slice(8) < '16' ? 1 : 2}`, severidad: 'importante', categoria: 'sistema', icono: 'fa-box-archive', titulo: diasSin === null ? 'Todavía no hay copia automática' : `Hace ${diasSin} días que no hay copia automática`, descripcion: 'Se genera sola cada 15 días cuando un administrador abre la app. Si no aparece, revisa que la base esté preparada y haz una copia manual.', accion: { ruta: '/auditoria', etiqueta: 'Ir a Auditoría' } });
     // La copia automática que sale bien NO avisa: queda en Auditoría.
-    if (h.respaldo.semestral?.toca) add({ id: `depuracion-${h.respaldo.semestral.corte}`, severidad: 'importante', categoria: 'sistema', icono: 'fa-broom', titulo: 'Toca la depuración semestral', descripcion: `Hay información anterior al ${ddmm(h.respaldo.semestral.corte)}/${h.respaldo.semestral.corte.slice(0, 4)} que puedes depurar, con respaldo en Excel y en base de datos.`, accion: { ruta: '/auditoria', etiqueta: 'Ir a Auditoría' } });
+    if (false && h.respaldo.semestral?.toca) add({ id: `depuracion-${h.respaldo.semestral.corte}`, severidad: 'importante', categoria: 'sistema', icono: 'fa-broom', titulo: 'Toca la depuración semestral', descripcion: `Hay información anterior al ${ddmm(h.respaldo.semestral.corte)}/${h.respaldo.semestral.corte.slice(0, 4)} que puedes depurar, con respaldo en Excel y en base de datos.`, accion: { ruta: '/auditoria', etiqueta: 'Ir a Auditoría' } });
   }
   return out.map(n => ({ clave: n.id, detalle: [], ...n, ...ampliar(n, h, bajos) }));
 }

@@ -68,7 +68,7 @@ export function parametrosPorDefecto() {
     meta_global_valor: 2600,           // $ por cada…
     meta_global_cada: 25000,           // …tallos por encima de la meta global del día (4.000 × 0,65)
     empaque_divisor: 320,              // meta de cajas = meta global ÷ 320
-    exigir_marcacion: true,            // para cobrar el día debe aparecer en la marcación de horas…
+    exigir_marcacion: false,           // v1.55.2: si no hay ningún dato de la persona ese día, se asume que vino (si se activa, debe aparecer en la marcación…)
     evidencia_rendimiento: true,       // …o tener rendimiento de boncheo ese día (prueba de que vino)
     tope_ausencias: null,              // con MÁS de este número de ausencias no se le da bonificación (vacío = sin tope)
     pagar_retirados: false,            // a los retirados no se les paga (como en la nómina del Excel)

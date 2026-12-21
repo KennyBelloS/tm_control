@@ -268,7 +268,7 @@ function SlideLineas({ datos, etiquetas, porPagina }) {
             <small>Línea líder</small>
             <h3>{nombre(lider.linea)}</h3>
             {etiquetas[lider.linea]?.formadora && (
-              <div className="pres-lider-formadora"><span className="pres-lider-avatar">{inicialesDe(etiquetas[lider.linea].formadora)}</span><span>Formadora <strong>{etiquetas[lider.linea].formadora}</strong></span></div>
+              <div className="pres-lider-formadora"><span className="pres-lider-avatar">{inicialesDe(etiquetas[lider.linea].formadora)}</span><span>Formador <strong>{etiquetas[lider.linea].formadora}</strong></span></div>
             )}
             <div className="pres-lider-cifra">{fmtN(lider.totalHoy)}</div>
             <span className="pres-lider-etq">tallos movidos hoy</span>
@@ -286,7 +286,7 @@ function SlideLineas({ datos, etiquetas, porPagina }) {
             return (
               <div key={l.linea} className={`pres-linea-fila ${esLider ? 'pres-linea-lider' : ''}`}>
                 <span className="pres-linea-puesto">{esLider ? '👑' : l.linea === LINEA_SUPPORT ? '·' : i + 1}</span>
-                <div className="pres-linea-nombre"><strong>{nombre(l.linea)}</strong><small>{etiquetas[l.linea]?.formadora || (l.linea === LINEA_SUPPORT ? 'mesa sin número' : 'sin formadora')}</small></div>
+                <div className="pres-linea-nombre"><strong>{nombre(l.linea)}</strong><small>{etiquetas[l.linea]?.formadora || (l.linea === LINEA_SUPPORT ? 'mesa sin número' : 'sin formador')}</small></div>
                 <div className="pres-linea-barra"><i style={{ width: `${Math.max(3, (l.totalHoy / maxTallos) * 100)}%` }}></i></div>
                 <strong className="pres-linea-tallos">{fmtN(l.totalHoy)}</strong>
                 {hayAyer && hayBase ? <span className={`pres-chip pres-chip-${l.estado}`}>{flechaN(l.diferencia)}</span> : <span></span>}
@@ -324,7 +324,7 @@ function SlideFormadoras({ datos, metaHora, porPagina }) {
   const visibles = grupos.slice(pagina * porPagina, (pagina + 1) * porPagina);
   return (
     <div className="pres-slide-lista">
-      <h2 className="slide-titulo"><i className="fa-solid fa-chalkboard-user"></i> Resumen por Formadora</h2>
+      <h2 className="slide-titulo"><i className="fa-solid fa-chalkboard-user"></i> Resumen por Formador</h2>
       <p className="pres-slide-sub">{etiquetaFuente} · {datos.fecha.split('-').reverse().join('/')}</p>
       {lider && (
         <div className="pres-form-lider">
@@ -595,7 +595,7 @@ export default function ModoPresentacion({ ranking, metaHora, totalTallos, metaH
       render: () => <SlideHoraAHora ranking={rankingConPromedio} metaHora={metaHora} />
     },
     clasif && { id: 'lineas', nombre: 'Líneas', render: () => <SlideLineas datos={clasif.datos} etiquetas={clasif.etiquetas} porPagina={porPaginaLineas(tamano)} /> },
-    formadorasDatos && { id: 'formadoras', nombre: 'Formadoras', render: () => <SlideFormadoras datos={formadorasDatos} metaHora={metaHora} porPagina={porPaginaFormadoras(tamano)} /> },
+    formadorasDatos && { id: 'formadoras', nombre: 'Formadores', render: () => <SlideFormadoras datos={formadorasDatos} metaHora={metaHora} porPagina={porPaginaFormadoras(tamano)} /> },
     empaque && { id: 'empaque', nombre: 'Empaque', render: () => <SlideEmpaque datos={empaque} /> },
     ultimaFechaHistorico && {
       id: 'hist-dia', nombre: 'Histórico diario',

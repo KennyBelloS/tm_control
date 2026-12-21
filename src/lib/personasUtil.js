@@ -176,17 +176,18 @@ export function cruzarNomina(filasCrudas, actuales) {
   const idsCatalogo = new Set(actuales.map(p => Number(p.id)));
   const confiable = porCodigo.length < 5 || coincidencia >= 0.5;
   const faltanEnCatalogo = activasArea.filter(f => !enCatalogo.has(f.id) && !idsCatalogo.has(f.id) && !nombresCatalogo.has(clavePorNombre(f.nombre))).map(f => ({ id: f.id, nombre: f.nombre, area: f.area }));
-  const otrasAreas = conArea ? filas.filter(f => f.estado === 'ACTIVO' && !esAreaNomina(f.area) && !idsCatalogo.has(f.id) && !nombresCatalogo.has(clavePorNombre(f.nombre))).map(f => ({ id: f.id, nombre: f.nombre, area: f.area })) : [];
+  // v1.57.0: de OTRAS áreas (cultivo, administración, MIPE…) no se agrega a nadie, ni activa ni inactiva: no ocupan espacio en la base.
+  const otrasAreas = [];
   const repetidas = filasCrudas.length - filas.length;
   // v1.53.3: nadie ACTIVO en nómina se queda «perdido» sin avisar.
   // · Está en la app pero INACTIVO → se lista para activarlo (lo decide la persona que sube, nunca solo).
-  const inactivasEnApp = encontradas.filter(e => !e.p.activo && e.fila.estado === 'ACTIVO' && (e.porNombre || parecidoNombres(e.p.nombre, e.fila.nombre) >= 0.5))
+  const inactivasEnApp = encontradas.filter(e => !e.p.activo && e.fila.estado === 'ACTIVO' && areaValida(e.fila) && (e.porNombre || parecidoNombres(e.p.nombre, e.fila.nombre) >= 0.5))
     .map(e => ({ id: e.p.id, nombre: e.p.nombre, nombreNomina: e.fila.nombre, area: e.fila.area }));
   // · Su ID ya está en la app pero con OTRO nombre (por eso no se encuentra buscando su nombre) → se propone poner el de la nómina.
-  const otroNombreNomina = porCodigo.filter(e => e.fila.estado === 'ACTIVO' && parecidoNombres(e.p.nombre, e.fila.nombre) < 0.5)
+  const otroNombreNomina = porCodigo.filter(e => e.fila.estado === 'ACTIVO' && areaValida(e.fila) && parecidoNombres(e.p.nombre, e.fila.nombre) < 0.5)
     .map(e => ({ id: e.p.id, antes: e.p.nombre, nombre: e.fila.nombre, activo: e.p.activo, area: e.fila.area }));
   // v1.53.4: el HISTÓRICO de la nómina (RETIRADO / TRASLADO) que no está en la app: se puede agregar como INACTIVA para que todo el libro se vea.
-  const retiradasFaltan = filas.filter(f => f.estado !== 'ACTIVO' && !idsCatalogo.has(f.id) && !nombresCatalogo.has(clavePorNombre(f.nombre))).map(f => ({ id: f.id, nombre: f.nombre, area: f.area, estado: f.estado, activo: false }));
+  const retiradasFaltan = filas.filter(f => f.estado !== 'ACTIVO' && areaValida(f) && !idsCatalogo.has(f.id) && !nombresCatalogo.has(clavePorNombre(f.nombre))).map(f => ({ id: f.id, nombre: f.nombre, area: f.area, estado: f.estado, activo: false }));
   return { retiradasFaltan, inactivasEnApp, otroNombreNomina, usable, confiable, evaluadas: porCodigo.length, iguales, coincidencia, retirar, reactivar, estadoDe, areaDe, fueraDeArea, activasArea: activasArea.length, faltanEnCatalogo, otrasAreas, conArea, repetidas, porNombreHalladas: encontradas.filter(e => e.porNombre).length };
 }
 /**
@@ -246,7 +247,14 @@ export function repetidasSinCodigo(actuales = []) {
  * → { archivo, fecha, activasExcel, activasBien, faltanActivas[], inactivasEnApp[], historicoExcel, historicoEnApp, faltanHistorico[], activasRetiradas[] }
  */
 export function cuadrarConNomina(filasCrudas, personasApp, archivo = '') {
-  const filas = consolidarNomina(filasCrudas);
+  const todas = consolidarNomina(filasCrudas);
+  const conArea = todas.some(f => f.area);
+  // v1.57.0: el cuadre solo mira manufactura, empaque (y formación, que son las nuevas de manufactura). Las de otras áreas que ya están en la app
+  // se listan aparte para poder eliminarlas de la base (con clave; solo las que no tienen ningún registro).
+  const filas = conArea ? todas.filter(f => esAreaNomina(f.area)) : todas;
+  const otraArea = new Map(conArea ? todas.filter(f => !esAreaNomina(f.area)).map(f => [Number(f.id), f]) : []);
+  const otrasAreasEnApp = personasApp.filter(p => !esSinCodigo(p)).map(p => ({ p, f: otraArea.get(Number(p.id)) }))
+    .filter(x => x.f && parecidoNombres(x.p.nombre, x.f.nombre) >= 0.5).map(x => ({ id: x.p.id, nombre: x.p.nombre, area: x.f.area, estado: x.p.activo === false ? 'inactiva' : 'activa' }));
   const porId = new Map(personasApp.map(p => [Number(p.id), p]));
   const porNombre = new Map(personasApp.map(p => [clavePorNombre(p.nombre), p]));
   const enApp = f => porId.get(Number(f.id)) || porNombre.get(clavePorNombre(f.nombre)) || null;
@@ -265,5 +273,30 @@ export function cuadrarConNomina(filasCrudas, personasApp, archivo = '') {
   const activasRetiradas = personasApp.filter(p => p.activo !== false && !esSinCodigo(p)).map(p => ({ p, f: estadoNomina.get(Number(p.id)) }))
     .filter(x => x.f && nominaRetirado(x.f.estado) && parecidoNombres(x.p.nombre, x.f.nombre) >= 0.5).map(x => ({ id: x.p.id, nombre: x.p.nombre, area: x.f.area }));
   return { archivo, fecha: new Date().toISOString(), activasExcel: activas.length, activasBien, faltanActivas, inactivasEnApp,
-    historicoExcel: historico.length, historicoEnApp: historico.length - faltanHistorico.length, faltanHistorico, activasRetiradas };
+    historicoExcel: historico.length, historicoEnApp: historico.length - faltanHistorico.length, faltanHistorico, activasRetiradas, otrasAreasEnApp };
+}
+
+
+/**
+ * v1.57.4 · Códigos (mesa) repetidos: dos o más personas ACTIVAS con la misma mesa. (El Emp.Cod/ID no se puede repetir: la base no lo deja.)
+ * También el «código de empleado» antiguo repetido entre activas. Devuelve [{ tipo:'mesa'|'codigo', valor, personas:[{id,nombre,activo}] }]
+ * y, aparte, las mesas de una persona activa que también tiene alguna INACTIVA (normal cuando la mesa se reasignó; solo informativo).
+ */
+export function codigosRepetidos(personas) {
+  const vis = m => { const n = Number(m); return Number.isFinite(n) && n > 0 ? n : null; };
+  const agrupar = (lista, clave) => { const g = new Map(); for (const p of lista) { const k = clave(p); if (k == null || k === '') continue; if (!g.has(k)) g.set(k, []); g.get(k).push(p); } return g; };
+  const activas = personas.filter(p => p.activo !== false);
+  const repetidos = [];
+  for (const [valor, ps] of agrupar(activas, p => vis(p.mesa))) if (ps.length > 1) repetidos.push({ tipo: 'mesa', valor, personas: ps.map(p => ({ id: p.id, nombre: p.nombre, activo: true })) });
+  for (const [valor, ps] of agrupar(activas, p => String(p.codigo_empleado ?? '').trim() || null)) {
+    if (ps.length > 1 && new Set(ps.map(p => String(p.id))).size > 1) repetidos.push({ tipo: 'codigo', valor, personas: ps.map(p => ({ id: p.id, nombre: p.nombre, activo: true })) });
+  }
+  repetidos.sort((a, b) => (a.tipo === b.tipo ? Number(a.valor) - Number(b.valor) : a.tipo === 'mesa' ? -1 : 1));
+  const mesasActivas = new Set(activas.map(p => vis(p.mesa)).filter(v => v != null));
+  const conInactivas = [];
+  for (const [valor, ps] of agrupar(personas.filter(p => p.activo === false && mesasActivas.has(vis(p.mesa))), p => vis(p.mesa))) {
+    conInactivas.push({ valor, activas: activas.filter(a => vis(a.mesa) === valor).map(a => a.nombre), inactivas: ps.map(p => p.nombre) });
+  }
+  conInactivas.sort((a, b) => a.valor - b.valor);
+  return { repetidos, conInactivas };
 }

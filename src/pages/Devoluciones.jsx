@@ -22,7 +22,7 @@ import { minimosValidos } from '../lib/devolucionesAnalisis';
 import { avisar } from '../lib/avisos';
 import { fechaLocalISO } from '../lib/clasificacionCalculos';
 
-const TABS = [['resumen', 'Resumen', 'fa-table-cells'], ['top', 'Top 5', 'fa-ranking-star'], ['causas', 'Causas', 'fa-chart-pie'], ['tendencia', 'Tendencia', 'fa-chart-line'], ['colaborador', 'Colaborador', 'fa-user'], ['formadoras', 'Formadoras', 'fa-people-group']];
+const TABS = [['resumen', 'Resumen', 'fa-table-cells'], ['top', 'Top 5', 'fa-ranking-star'], ['causas', 'Causas', 'fa-chart-pie'], ['tendencia', 'Tendencia', 'fa-chart-line'], ['colaborador', 'Colaborador', 'fa-user'], ['formadoras', 'Formadores', 'fa-people-group']];
 
 export default function Devoluciones() {
   const { sesion } = useSesion();

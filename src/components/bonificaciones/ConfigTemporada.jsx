@@ -1,13 +1,16 @@
+import { pedirClave } from '../PedirClave';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activarTemporada, cerrarTemporada, editarTemporada, eliminarTemporada, listarTemporadas, refrescarTemporada } from '../../lib/temporada';
 import { avisar } from '../../lib/avisos';
 import { diagnosticarBon } from '../../lib/bonificaciones/baseBon';
 import { fFecha } from './util';
+import { ReproductorGuia } from '../GuiaVideo';
+import { marcarGuiaVista } from '../../lib/guias';
 
 /** Configuración → Temporada de bonificaciones (solo el Administrador la activa o la cierra). */
 export default function ConfigTemporada({ esAdmin }) {
-  const [lista, setLista] = useState(null), [error, setError] = useState(''), [form, setForm] = useState(null), [ocupado, setOcupado] = useState(false), [diag, setDiag] = useState(null);
+  const [lista, setLista] = useState(null), [error, setError] = useState(''), [form, setForm] = useState(null), [ocupado, setOcupado] = useState(false), [diag, setDiag] = useState(null), [guia, setGuia] = useState(null);
   const cargar = () => listarTemporadas().then(l => { setLista(l); setError(''); }).catch(e => { setError(e.message); setLista([]); });
   useEffect(() => { cargar(); refrescarTemporada(); }, []);
   const activa = (lista || []).find(x => x.activa);
@@ -17,7 +20,7 @@ export default function ConfigTemporada({ esAdmin }) {
 
   async function hacer(fn, ok) {
     setOcupado(true);
-    try { await fn(); avisar(ok); setForm(null); await cargar(); } catch (e) { setError(e.message || 'No se pudo.'); }
+    try { const r = await fn(); avisar(ok); setForm(null); await cargar(); if (r?.activa && !form?.editar) setGuia(r.id ?? 'nueva'); } catch (e) { setError(e.message || 'No se pudo.'); }
     finally { setOcupado(false); }
   }
 
@@ -74,7 +77,8 @@ export default function ConfigTemporada({ esAdmin }) {
                   const t = prompt(`Vas a ELIMINAR la temporada «${x.nombre}» con todos sus datos (personas, días, parámetros y cortes de pago). No se puede deshacer.\n\nPara confirmar escribe el nombre exacto de la temporada:`);
                   if (t === null) return;
                   if (t.trim() !== x.nombre.trim()) { setError('El nombre no coincide: no se eliminó nada.'); return; }
-                  hacer(() => eliminarTemporada(x.id), 'Temporada eliminada.');
+                  pedirClave({ titulo: `Eliminar la temporada «${x.nombre}»`, detalle: 'Se elimina con todos sus datos. Escribe la clave para eliminar.' })
+                    .then(clave => { if (clave) hacer(() => eliminarTemporada(x.id, clave), 'Temporada eliminada. Quedó anotado con tu nombre.'); });
                 }}><i className="fa-solid fa-trash"></i> Eliminar</button>
               </li>
             ))}
@@ -94,6 +98,7 @@ export default function ConfigTemporada({ esAdmin }) {
           </div>
         </div>
       )}
+      {guia != null && <ReproductorGuia modulo="bonificaciones" onClose={() => { marcarGuiaVista('bonificaciones', guia); setGuia(null); }} />}
     </section>
   );
 }

@@ -131,8 +131,8 @@ export default function ClasificacionLineasDashboard() {
             <small>Línea líder en clasificación</small>
             <h3>{infoLider.nombre || nombreLineaClasificacion(lider.linea)}</h3>
             {infoLider.formadora
-              ? <div className="clsd-lider-formadora"><span className="clsd-lider-avatar">{iniciales(infoLider.formadora)}</span><span>Formadora <strong>{infoLider.formadora}</strong></span></div>
-              : <div className="clsd-lider-formadora"><span>Sin formadora asignada · asígnala en Líneas</span></div>}
+              ? <div className="clsd-lider-formadora"><span className="clsd-lider-avatar">{iniciales(infoLider.formadora)}</span><span>Formador <strong>{infoLider.formadora}</strong></span></div>
+              : <div className="clsd-lider-formadora"><span>Sin formador asignado · asígnalo en Líneas</span></div>}
           </div>
           <div className="clsd-lider-cifras">
             <strong>{fmt(lider.totalHoy)}</strong>

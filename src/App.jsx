@@ -20,6 +20,8 @@ const Ranking = lazy(cargadores['/ranking']);
 const Lineas = lazy(cargadores['/lineas']);
 const Configuracion = lazy(cargadores['/configuracion']);
 const Indirectos = lazy(cargadores['/indirectos']);
+const Ramos = lazy(cargadores['/ramos']);
+const FormacionBasica = lazy(cargadores['/aprendizaje']);
 const Gerencia = lazy(cargadores['/gerencia']);
 const Tableros = lazy(cargadores['/tableros']);
 const Clasificacion = lazy(cargadores['/clasificacion']);
@@ -90,6 +92,8 @@ export default function App() {
         <Route path="/ranking" element={<ProtectedRoute modulo="ranking"><Ranking /></ProtectedRoute>} />
         <Route path="/lineas" element={<ProtectedRoute modulo="lineas"><Lineas /></ProtectedRoute>} />
         <Route path="/indirectos" element={<ProtectedRoute modulo="indirectos"><Indirectos /></ProtectedRoute>} />
+        <Route path="/ramos" element={<ProtectedRoute modulo="ramos"><Ramos /></ProtectedRoute>} />
+        <Route path="/aprendizaje" element={<ProtectedRoute modulo="aprendizaje"><FormacionBasica /></ProtectedRoute>} />
         <Route path="/gerencia" element={<ProtectedRoute modulo="gerencia"><Gerencia /></ProtectedRoute>} />
         <Route path="/clasificacion" element={<ProtectedRoute modulo="clasificacion"><Clasificacion /></ProtectedRoute>} />
         <Route path="/colaborador" element={<ProtectedRoute modulo="colaborador"><TableroColaborador /></ProtectedRoute>} />

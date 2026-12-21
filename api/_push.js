@@ -19,7 +19,7 @@ export async function procesarAviso({ admin, enviar, token, cuerpo }) {
   const fila = { clave: aviso.clave, tipo: aviso.evento, titulo: aviso.titulo, detalle: aviso.cuerpo, ruta: aviso.ruta, fecha: aviso.fecha, creado_por: u.user.id };
   const { error: ei } = await admin.from('eventos_app').insert(fila);
   if (ei) return /duplicate|23505|unique/i.test(`${ei.code || ''} ${ei.message || ''}`) ? { status: 200, ok: true, duplicado: true, enviados: 0 } : { status: 500, ok: false, error: 'No se pudo guardar el aviso.' };
-  try { await admin.from('eventos_app').delete().lt('creado_en', new Date(Date.now() - 30 * 864e5).toISOString()); } catch { /* limpieza: si falla, no importa */ }
+  // v1.56.1: el registro de eventos ya no se borra (nada se borra).
 
   if (!enviar) return { status: 200, ok: true, enviados: 0, sinPush: true };
   const { data: dest } = await admin.from('perfiles').select('id').eq('activo', true).contains('push_eventos', [aviso.evento]);

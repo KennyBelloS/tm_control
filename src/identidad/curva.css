@@ -185,3 +185,18 @@ html[data-tema="oscuro"] .cv-esperado{ background:var(--panel,#1c2a22) }
 .pe-cuadre.ok h3 i{ color:var(--primary); } .pe-cuadre.alerta h3 i{ color:#C9932B; }
 .pe-cuadre-item{ background:none; border:0; padding:2px 0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
 .pe-cuadre-item:hover, .pe-cuadre-item:focus-visible{ color:var(--primary); text-decoration:underline; }
+
+/* v1.57.4 · Personas: códigos repetidos y respuesta exacta al buscar por código / Emp.Cod */
+.pe-repetidos{ margin:0 0 10px; padding:10px 14px; border-radius:12px; background:color-mix(in srgb, var(--danger, #A91D3A) 7%, #fff); border:1px solid color-mix(in srgb, var(--danger, #A91D3A) 30%, #fff); font-size:13px; }
+.pe-repetidos summary{ cursor:pointer; font-weight:700; color:var(--danger, #A91D3A); }
+.pe-repetidos summary i{ margin-right:6px; }
+.pe-repetidos ul{ list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.pe-repetidos-info{ background:color-mix(in srgb, var(--gold, #C9932B) 8%, #fff); border-color:color-mix(in srgb, var(--gold, #C9932B) 30%, #fff); }
+.pe-repetidos-info summary{ color:#7A5A12; font-weight:600; }
+.pe-respuesta{ margin:0 0 10px; padding:10px 14px; border-radius:12px; font-size:14px; line-height:1.45; border:1px solid var(--border); background:#fff; }
+.pe-respuesta i{ margin-right:4px; }
+.pe-respuesta-uno{ border-color:color-mix(in srgb, var(--primary, #166534) 35%, #fff); background:color-mix(in srgb, var(--primary, #166534) 6%, #fff); }
+.pe-respuesta-uno i{ color:var(--primary, #166534); }
+.pe-respuesta-repetido{ border-color:color-mix(in srgb, var(--danger, #A91D3A) 35%, #fff); background:color-mix(in srgb, var(--danger, #A91D3A) 6%, #fff); }
+.pe-respuesta-repetido i, .pe-respuesta-mal i{ color:var(--danger, #A91D3A); }
+.pe-respuesta-nadie{ background:color-mix(in srgb, var(--gold, #C9932B) 8%, #fff); }

@@ -119,6 +119,15 @@ const Indirectos = () => (
     </div>
   </Marco>
 );
+const Ramos = () => (
+  <Marco titulo="Recetas de ramos" clase="rv-res">
+    <div className="rv-tarjeta">
+      <div className="rv-cab"><img src={logoUrl} alt="" /><div><b>B513 · Receta 2</b><small>Mesa de armado</small></div></div>
+      <div className="rv-kpis">{[['Rosas', 12, 'amarilla y roja'], ['Verdes', 9, 'helecho, spark'], ['Total', 21, 'tallos']].map(([n, v, f], i) => <div key={n} style={d(i, .4, .2)}><small>{n}</small><b><Conteo a={v} /></b><em>{f}</em></div>)}</div>
+      <div className="rv-lineas"><i></i><i></i></div>
+    </div>
+  </Marco>
+);
 const Auditoria = () => (
   <Marco titulo="Auditoría" clase="rv-aud">
     <div className="rv-medidor"><small>Base de datos</small><div><i style={{ '--w': '42%' }}></i></div><b>42 % usado</b></div>
@@ -145,4 +154,4 @@ const Listo = () => (
   </Marco>
 );
 
-export const VISUAL = { bienvenida: Bienvenida, dashboard: Dashboard, rendimientos: Rendimientos, personas: Personas, reportes: Reportes, ranking: Ranking, lineas: Lineas, clasificacion: Clasificacion, devoluciones: Devoluciones, tic: Tic, presentar: Presentar, tableros: Tableros, config: Config, indirectos: Indirectos, auditoria: Auditoria, seguridad: Seguridad, campana: Campana, listo: Listo };
+export const VISUAL = { bienvenida: Bienvenida, dashboard: Dashboard, rendimientos: Rendimientos, personas: Personas, reportes: Reportes, ranking: Ranking, lineas: Lineas, clasificacion: Clasificacion, devoluciones: Devoluciones, tic: Tic, presentar: Presentar, tableros: Tableros, config: Config, indirectos: Indirectos, ramos: Ramos, auditoria: Auditoria, seguridad: Seguridad, campana: Campana, listo: Listo };

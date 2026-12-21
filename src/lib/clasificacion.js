@@ -1,3 +1,4 @@
+import { paginar } from './paginar';
 import { supabase } from './supabaseClient';
 import { armarComparacion, fechaLocalISO } from './clasificacionCalculos';
 export * from './clasificacionCalculos';
@@ -26,10 +27,13 @@ export async function guardarClasificacionDia({ fecha, resumen }) {
   let r = await supabase.from('clasificacion_hora').upsert(filas, { onConflict: 'fecha,linea,hora' });
   if (r.error) throw errorAmigable(r.error);
 
-  await supabase.from('clasificacion_hora').delete().eq('fecha', fecha).gt('hora', resumen.ultimaHora);
-  await supabase.from('clasificacion_hora').delete().eq('fecha', fecha).lt('hora', resumen.horaInicial);
+  // v1.56.1 · NADA SE BORRA: el día queda como la ÚLTIMA carga. Lo que la última carga ya no trae (horas fuera del corte,
+  // líneas que no vienen) se deja en CERO en vez de borrarse; su valor anterior queda en la papelera de la base.
+  const cero = { tallos: 0, movimientos: 0 };
+  await supabase.from('clasificacion_hora').update(cero).eq('fecha', fecha).gt('hora', resumen.ultimaHora).neq('tallos', 0);
+  await supabase.from('clasificacion_hora').update(cero).eq('fecha', fecha).lt('hora', resumen.horaInicial).neq('tallos', 0);
   const listaLineas = `(${resumen.lineas.join(',')})`;
-  await supabase.from('clasificacion_hora').delete().eq('fecha', fecha).not('linea', 'in', listaLineas);
+  await supabase.from('clasificacion_hora').update(cero).eq('fecha', fecha).not('linea', 'in', listaLineas).neq('tallos', 0);
 
   const ahora = new Date().toISOString();
   const historico = resumen.lineas.map(l => {
@@ -42,7 +46,7 @@ export async function guardarClasificacionDia({ fecha, resumen }) {
   });
   r = await supabase.from('clasificacion_historico').upsert(historico, { onConflict: 'fecha,linea' });
   if (r.error) throw errorAmigable(r.error);
-  await supabase.from('clasificacion_historico').delete().eq('fecha', fecha).not('linea', 'in', listaLineas);
+  await supabase.from('clasificacion_historico').update({ total_tallos: 0, movimientos: 0, actualizado_en: ahora }).eq('fecha', fecha).not('linea', 'in', listaLineas).neq('total_tallos', 0);
 
   r = await supabase.from('clasificacion_cargas').upsert({
     fecha, corte_min: Math.min(resumen.corteMin, 1439), ultima_hora: resumen.ultimaHora,
@@ -66,9 +70,9 @@ export async function getComparacionClasificacion(fecha, comparar = null) {
   const cargaHoy = (cargas || []).find(c => c.fecha === fecha) || null;
   const previas = (cargas || []).filter(c => c.fecha < fecha);
   const fechas = [fecha, ...previas.map(c => c.fecha)];
-  const { data: filas, error: e2 } = await supabase
-    .from('clasificacion_hora').select('fecha, linea, hora, tallos, movimientos').in('fecha', fechas);
-  if (e2) throw errorAmigable(e2);
+  let filas;
+  try { filas = await paginar(() => supabase.from('clasificacion_hora').select('fecha, linea, hora, tallos, movimientos').in('fecha', fechas).order('fecha').order('linea').order('hora')); }
+  catch (e2) { throw errorAmigable(e2); }
   const conDetalle = previas.map(c => c.fecha).filter(f => (filas || []).some(x => x.fecha === f));
   const fechaAyer = comparar && conDetalle.includes(comparar) ? comparar : (conDetalle[0] || null);
   const datos = armarComparacion({
@@ -104,5 +108,6 @@ export async function limpiarClasificacionAntigua() {
   const corrido = new Date(Date.now() - 5 * 3600 * 1000);
   corrido.setDate(corrido.getDate() - (DIAS_DETALLE - 1));
   const limite = fechaLocalISO(corrido);
-  await supabase.from('clasificacion_hora').delete().lt('fecha', limite);
+  // v1.56.1: el detalle hora a hora ya NO se borra (nada se borra). Se deja la función para no romper a quien la llama.
+  return limite;
 }

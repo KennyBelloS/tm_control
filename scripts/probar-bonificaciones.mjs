@@ -38,7 +38,8 @@ igual('meta global +32.547 tallos → 3.384,89', uno({ rol: 'BONCHADOR', dp: { r
 
 // 3) Reglas
 igual('ausencia → 0', uno({ rol: 'BONCHADOR', dp: { rend: 600, asistencia: 'AUS' } }).filas[0].total, 0);
-igual('sin marcación → 0', uno({ rol: 'BONCHADOR', dp: { rend: 600, marcacion: false } }).filas[0].total, 0);
+igual('sin marcación → 0 (si se exige marcación)', uno({ rol: 'BONCHADOR', dp: { rend: 600, marcacion: false }, params: { ...P, exigir_marcacion: true } }).filas[0].total, 0);
+igual('sin ningún dato → se asume que vino (por defecto)', uno({ rol: 'BONCHADOR', dp: { marcacion: false } }).filas[0].presentismo, dia);
 igual('calidad 69 % → sin calidad', uno({ rol: 'BONCHADOR', dp: { rend: 0, calidad: 0.69 } }).filas[0].calidad, 0);
 igual('calidad 70 % → con calidad', uno({ rol: 'BONCHADOR', dp: { rend: 0, calidad: 0.7 } }).filas[0].calidad, dia);
 igual('línea 49,8 % redondea a 50 % → 3250', uno({ rol: 'PATINADOR', linea: 1, lineaDia: { meta: 73010, dato: 36369 } }).filas[0].rend, 3250);

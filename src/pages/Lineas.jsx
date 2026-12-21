@@ -259,7 +259,7 @@ export default function Lineas() {
   }
   async function guardarEdicionFormadora(id) {
     const nombre = borradorForm.trim();
-    if (!nombre) { setMensaje({ tipo: 'err', texto: 'La formadora necesita un nombre.' }); return; }
+    if (!nombre) { setMensaje({ tipo: 'err', texto: 'El formador necesita un nombre.' }); return; }
     try {
       await actualizarFormadora(id, limpiarTexto(nombre, 80));
       setEditandoFormId(null);
@@ -318,7 +318,7 @@ export default function Lineas() {
   }
   async function asignarDirecto(colaboradorId) {
     if (!asigFormadora || !asigLinea) {
-      setMensaje({ tipo: 'err', texto: 'Primero elige la formadora y la línea arriba.' });
+      setMensaje({ tipo: 'err', texto: 'Primero elige el formador y la línea arriba.' });
       return;
     }
     try {
@@ -338,7 +338,7 @@ export default function Lineas() {
 
   return (
     <>
-      <PageHeader title="Líneas" subtitle="Líneas de producción, formadoras, y asignación diaria de personal." />
+      <PageHeader title="Líneas" subtitle="Líneas de producción, formadores, y asignación diaria de personal." />
       <div className="page">
 
         <section className="cards">
@@ -349,7 +349,7 @@ export default function Lineas() {
           <div className="card acento-oro"><div className="icon"><i className="fa-solid fa-gauge-high"></i></div>
             <div><span>Cumplimiento Promedio</span><h2>{resumen.promedioCumplimiento}%</h2><small>líneas con producción</small></div></div>
           <div className="card acento-rojo"><div className="icon"><i className="fa-solid fa-chalkboard-user"></i></div>
-            <div><span>Formadoras</span><h2>{formadoras.filter(f => f.activa).length}</h2><small>activas</small></div></div>
+            <div><span>Formadores</span><h2>{formadoras.filter(f => f.activa).length}</h2><small>activas</small></div></div>
         </section>
 
         {mensaje && mensaje.tipo !== 'ok' && <div className={`alert ${mensaje.tipo === 'ok' ? 'ok' : 'err'}`}>
@@ -422,17 +422,17 @@ export default function Lineas() {
 
           <section className="table-panel">
             <div className="panel-header">
-              <div><h2>Formadoras <span className="badge-count">{formadoras.length}</span></h2><p>Agrega las que necesites; solo las activas aparecen para asignar.</p></div>
+              <div><h2>Formadores <span className="badge-count">{formadoras.length}</span></h2><p>Agrega las que necesites; solo las activas aparecen para asignar.</p></div>
             </div>
             {puedeModificar && (
               <div className="form-row" style={{ gridTemplateColumns: '1fr auto', padding: '0 20px 14px' }}>
-                <input type="text" placeholder="Nombre de la formadora" value={nuevaFormadora} onChange={e => setNuevaFormadora(e.target.value)} />
+                <input type="text" placeholder="Nombre del formador" value={nuevaFormadora} onChange={e => setNuevaFormadora(e.target.value)} />
                 <button className="btn-primary" onClick={agregarFormadora}><i className="fa-solid fa-plus"></i> Agregar</button>
               </div>
             )}
             <div className="table-scroll">
               <table>
-                <thead><tr><th>Formadora</th><th>Estado</th>{puedeModificar && <th>Acción</th>}</tr></thead>
+                <thead><tr><th>Formador</th><th>Estado</th>{puedeModificar && <th>Acción</th>}</tr></thead>
                 <tbody>
                   {formadoras.map(f => (
                     <tr key={f.id}>
@@ -465,7 +465,7 @@ export default function Lineas() {
         </div>
 
         <section className="step-panel">
-          <h3><i className="fa-solid fa-user-plus"></i> Asignación de personas a formadora y línea</h3>
+          <h3><i className="fa-solid fa-user-plus"></i> Asignación de personas a formador y línea</h3>
           <div className="asig-fecha">
             <div>
               <label>Fecha de la asignación</label>
@@ -479,8 +479,8 @@ export default function Lineas() {
           </div>
 
           <div className="linea-formadora">
-            <h4><i className="fa-solid fa-link"></i> Líneas y formadora a cargo · {formatoFecha(fechaAsignacion)}</h4>
-            <p>Marca qué líneas trabajan este día y elige qué formadora lleva cada una: los tallos de clasificación de esa línea se cuentan para ella. Si no eliges, se asigna sola la primera vez que le pones gente a una línea.</p>
+            <h4><i className="fa-solid fa-link"></i> Líneas y formador a cargo · {formatoFecha(fechaAsignacion)}</h4>
+            <p>Marca qué líneas trabajan este día y elige qué formador lleva cada una: los tallos de clasificación de esa línea se cuentan para ella. Si no eliges, se asigna sola la primera vez que le pones gente a una línea.</p>
             <div className="linea-formadora-grid">
               {lineas.map(l => {
                 const trabaja = lineasDia.has(l.id) ? lineasDia.get(l.id) : l.activa;
@@ -505,7 +505,7 @@ export default function Lineas() {
 
           {formadoras.filter(f => f.activa).length === 0 && (
             <div className="alert-inline" style={{ marginBottom: 14 }}>
-              <i className="fa-solid fa-triangle-exclamation"></i> Todavía no tienes ninguna <strong>formadora activa</strong> — agrégala en la tabla "Formadoras" de arriba primero.
+              <i className="fa-solid fa-triangle-exclamation"></i> Todavía no tienes ningún <strong>formador activo</strong> — agrégalo en la tabla "Formadores" de arriba primero.
             </div>
           )}
           {lineasActivas.length === 0 && (
@@ -518,9 +518,9 @@ export default function Lineas() {
             <div className="asignacion-paso">
               <span className="asignacion-paso-num">1</span>
               <div className="asignacion-paso-campo">
-                <label>Formadora</label>
+                <label>Formador</label>
                 <select value={asigFormadora} onChange={e => setAsigFormadora(e.target.value)}>
-                  <option value="">Elige la formadora...</option>
+                  <option value="">Elige el formador...</option>
                   {formadoras.filter(f => f.activa).map(f => <option key={f.id} value={f.id}>{f.nombre}</option>)}
                 </select>
               </div>
@@ -560,14 +560,14 @@ export default function Lineas() {
             </div>
           ) : (
             <div className="alert-inline" style={{ marginTop: 14 }}>
-              <i className="fa-solid fa-circle-info"></i> Elige primero la formadora y la línea arriba para poder buscar y asignar personas.
+              <i className="fa-solid fa-circle-info"></i> Elige primero el formador y la línea arriba para poder buscar y asignar personas.
             </div>
           )}
 
           {verDev && resumenDevFormadoras.length > 0 && (
-            <div className="dev-formadoras-strip" aria-label="Devoluciones por formadora, según las personas asignadas">
+            <div className="dev-formadoras-strip" aria-label="Devoluciones por formador, según las personas asignadas">
               <div className="dev-strip-cab">
-                <span className="dev-strip-titulo"><i className="fa-solid fa-rotate-left"></i> Devoluciones de la gente de cada formadora · {etiquetaPeriodo(periodoDev, fechaAsignacion, devPersonas.ultima)}</span>
+                <span className="dev-strip-titulo"><i className="fa-solid fa-rotate-left"></i> Devoluciones de la gente de cada formador · {etiquetaPeriodo(periodoDev, fechaAsignacion, devPersonas.ultima)}</span>
                 <FiltroDevoluciones periodo={periodoDev} onCambio={setPeriodoDev} />
               </div>
               {resumenDevFormadoras.map(f => (
@@ -580,7 +580,7 @@ export default function Lineas() {
           )}
           <div className="table-scroll" style={{ marginTop: 18 }}>
             <table>
-              <thead><tr><th>Código (mesa)</th><th>Colaborador</th><th>Formadora</th><th>Línea</th>{verDev && <th className="th-dev" title="Devoluciones de esta persona en el período elegido (filtro «Devoluciones»)">Devoluciones<small>{etiquetaPeriodo(periodoDev, fechaAsignacion, devPersonas.ultima)}</small></th>}<th>Acción</th></tr></thead>
+              <thead><tr><th>Código (mesa)</th><th>Colaborador</th><th>Formador</th><th>Línea</th>{verDev && <th className="th-dev" title="Devoluciones de esta persona en el período elegido (filtro «Devoluciones»)">Devoluciones<small>{etiquetaPeriodo(periodoDev, fechaAsignacion, devPersonas.ultima)}</small></th>}<th>Acción</th></tr></thead>
               <tbody>
                 {asignaciones.length === 0 && <tr><td colSpan={verDev ? 6 : 5}><EstadoVacio icono="fa-user-group" titulo="Todavía no hay asignaciones para esta fecha" /></td></tr>}
                 {asignaciones.map(a => (
@@ -656,14 +656,14 @@ export default function Lineas() {
         <section className="table-panel">
           <div className="panel-header">
             <div>
-              <h2><i className="fa-solid fa-table" style={{ color: 'var(--primary)', marginRight: 8 }}></i>Tablero Integrado de Formadoras</h2>
-              <p>Formadora, línea, fecha y rendimiento promedio se llenan solos (de Boncheo). Escribe a mano Semana, Meta, Resultado y Devoluciones — se guardan al salir del campo.</p>
+              <h2><i className="fa-solid fa-table" style={{ color: 'var(--primary)', marginRight: 8 }}></i>Tablero Integrado de Formadores</h2>
+              <p>Formador, línea, fecha y rendimiento promedio se llenan solos (de Boncheo). Escribe a mano Semana, Meta, Resultado y Devoluciones — se guardan al salir del campo.</p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn-secondary" disabled={!!exportandoTablero || tableroFilas.length === 0} onClick={verPreviaTablero}><i className="fa-solid fa-eye"></i> Vista previa</button>
               <button className="btn-secondary" disabled={!!exportandoTablero || tableroFilas.length === 0} onClick={() => descargarTablero('png')}><i className="fa-solid fa-file-image"></i> {exportandoTablero === 'png' ? 'Generando…' : 'Imagen'}</button>
               <button className="btn-secondary" disabled={!!exportandoTablero || tableroFilas.length === 0} onClick={() => descargarTablero('pdf')}><i className="fa-solid fa-file-pdf"></i> {exportandoTablero === 'pdf' ? 'Generando…' : 'PDF'}</button>
-              {previaTablero && <ModalVistaImagen titulo="Vista previa — Tablero de formadoras" src={previaTablero.src} onCerrar={() => setPreviaTablero(null)} acciones={[{ texto: 'Descargar imagen', icono: 'fa-file-image', primario: true, deshabilitado: !previaTablero.src || !!exportandoTablero, onClick: () => descargarTablero('png') }]} />}
+              {previaTablero && <ModalVistaImagen titulo="Vista previa — Tablero de formadores" src={previaTablero.src} onCerrar={() => setPreviaTablero(null)} acciones={[{ texto: 'Descargar imagen', icono: 'fa-file-image', primario: true, deshabilitado: !previaTablero.src || !!exportandoTablero, onClick: () => descargarTablero('png') }]} />}
             </div>
           </div>
           <div className="form-row" style={{ gridTemplateColumns: '1fr 1fr', padding: '0 20px 14px' }}>
@@ -680,16 +680,16 @@ export default function Lineas() {
             <table className="tablero-tabla">
               <thead>
                 <tr>
-                  <th>Semana</th><th>Fecha</th><th>Formadora</th><th>Línea</th>
+                  <th>Semana</th><th>Fecha</th><th>Formador</th><th>Línea</th>
                   <th>Meta tallos Clasificación</th><th>Resultado Clasificación</th>
                   <th>Rendimiento Promedio Boncheo</th><th>N° Devoluciones</th>
-                  {extrasTab.semana && <th className="th-dev" title="Devoluciones de la gente que esta formadora tenía asignada, en la semana (domingo a sábado) de esa fecha. Se calcula solo.">Devol. semana</th>}
-                  {extrasTab.mes && <th className="th-dev" title="Devoluciones de la gente que esta formadora tenía asignada, en el mes de esa fecha. Se calcula solo.">Devol. mes</th>}
+                  {extrasTab.semana && <th className="th-dev" title="Devoluciones de la gente que este formador tenía asignada, en la semana (domingo a sábado) de esa fecha. Se calcula solo.">Devol. semana</th>}
+                  {extrasTab.mes && <th className="th-dev" title="Devoluciones de la gente que este formador tenía asignada, en el mes de esa fecha. Se calcula solo.">Devol. mes</th>}
                 </tr>
               </thead>
               <tbody>
                 {cargandoTablero && <FilasEsqueleto columnas={columnasTab} />}
-                {!cargandoTablero && tableroFilas.length === 0 && <tr><td colSpan={columnasTab}><EstadoVacio icono="fa-table" titulo="Sin asignaciones en este rango — asigna personas a formadoras arriba para que aparezcan aquí" /></td></tr>}
+                {!cargandoTablero && tableroFilas.length === 0 && <tr><td colSpan={columnasTab}><EstadoVacio icono="fa-table" titulo="Sin asignaciones en este rango — asigna personas a formadores arriba para que aparezcan aquí" /></td></tr>}
                 {tableroFilas.map(f => {
                   const clave = `${f.fecha}_${f.formadora_id}`;
                   const guardando = guardandoFilaTablero === clave;
@@ -715,7 +715,7 @@ export default function Lineas() {
                       <td className={claseRend}><strong>{f.rendimientoPromedio || '—'}</strong></td>
                       <td className={claseDev}>
                         <input type="number" min="0" style={{ width: 80 }} value={f.devoluciones} placeholder={f.devolucionesAuto != null ? String(f.devolucionesAuto) : ''} onChange={e => actualizarCampoTablero(f.fecha, f.formadora_id, 'devoluciones', e.target.value)} onBlur={() => guardarFilaTableroAhora(f)} />
-                        {f.devoluciones === '' && f.devolucionesAuto != null && <span className="tab-auto-dev" title="Calculado desde el módulo de Devoluciones con las personas que esta formadora tenía asignadas ese día. Escribe un número para cambiarlo.">auto</span>}
+                        {f.devoluciones === '' && f.devolucionesAuto != null && <span className="tab-auto-dev" title="Calculado desde el módulo de Devoluciones con las personas que este formador tenía asignadas ese día. Escribe un número para cambiarlo.">auto</span>}
                         {guardando && <i className="fa-solid fa-spinner fa-spin" style={{ marginLeft: 6, color: 'var(--gray)' }}></i>}
                       </td>
                       {extrasTab.semana && <td className="td-dev"><CifraDev valor={f.devolucionesSemana} ultima={f.devolucionesUltima} periodo="semana" fecha={f.fecha} /></td>}
@@ -733,13 +733,13 @@ export default function Lineas() {
               <div className="tablero-export-cab">
                 <img src={logo} alt="" />
                 <div>
-                  <h3>Tablero Integrado de Formadoras</h3>
+                  <h3>Tablero Integrado de Formadores</h3>
                   <p>{formatoFecha(tableroDesde)} al {formatoFecha(tableroHasta)} · Meta de rendimiento: {metaHora} tallos/h</p>
                 </div>
               </div>
               <table className="tablero-export-tabla">
                 <thead>
-                  <tr><th>Semana</th><th>Fecha</th><th>Formadora</th><th>Línea</th><th>Meta tallos<br />Clasificación</th><th>Resultado<br />Clasificación</th><th>Rendimiento<br />Promedio Boncheo</th><th>N° de<br />devoluciones</th>{extrasTab.semana && <th>Devol.<br />semana</th>}{extrasTab.mes && <th>Devol.<br />mes</th>}</tr>
+                  <tr><th>Semana</th><th>Fecha</th><th>Formador</th><th>Línea</th><th>Meta tallos<br />Clasificación</th><th>Resultado<br />Clasificación</th><th>Rendimiento<br />Promedio Boncheo</th><th>N° de<br />devoluciones</th>{extrasTab.semana && <th>Devol.<br />semana</th>}{extrasTab.mes && <th>Devol.<br />mes</th>}</tr>
                 </thead>
                 <tbody>
                   {tableroFilas.map(f => (

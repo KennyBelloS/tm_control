@@ -72,6 +72,8 @@ import { instalarAgua } from './identidad/agua/agua';
 import './styles/cambiar-persona.css';          // v1.43.4: cambiar la persona de un registro del Histórico
 import './styles/movil-compacto.css';          // v1.45: celular compacto (barra inferior, tablas en rejilla, áreas seguras del iPhone)
 import './styles/movil-ordenado.css';          // v1.50: celular con el menú al lado izquierdo (como antes) y pantallas ordenadas
+import './styles/guia-video.css';
+import './styles/clave.css';                     // v1.56.3: clave para eliminar + registro de eliminaciones               // v1.56.0: guías en video de Bonificaciones y Formación
 import './styles/fluidez.css';                  // v1.43.4: fluidez (animaciones solo con opacidad/transform), SIEMPRE al final
 import ErrorBoundary from './components/ErrorBoundary';
 import { aplicarAjustesIniciales } from './lib/ajustesUI';

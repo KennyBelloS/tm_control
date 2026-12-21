@@ -15,12 +15,12 @@ export function validarDestino(f) {
   if (nombre.length < 2) errores.nombre = 'Escribe el nombre (mínimo 2 letras).'; else if (nombre.length > 60) errores.nombre = 'El nombre es muy largo (máximo 60).';
   if (!numeroValido(f.numero)) errores.numero = 'El número debe tener entre 8 y 15 dígitos (ej. 300 123 4567 o +57 300 123 4567).';
   if (!['general', 'formadora'].includes(f.tipo)) errores.tipo = 'Elige qué resumen recibe.';
-  if (f.tipo === 'formadora' && !f.formadoraId) errores.formadoraId = 'Elige la formadora cuyo equipo resume.';
+  if (f.tipo === 'formadora' && !f.formadoraId) errores.formadoraId = 'Elige el formador cuyo equipo resume.';
   if (!f.semanal && !f.mensual) errores.frecuencia = 'Elige al menos una frecuencia: semanal o mensual.';
   return { ok: Object.keys(errores).length === 0, errores, datos: { nombre, numero: limpiarNumero(f.numero), tipo: f.tipo, formadora_id: f.tipo === 'formadora' ? Number(f.formadoraId) : null, semanal: !!f.semanal, mensual: !!f.mensual } };
 }
 export const describirProgramacion = d => [d.semanal && 'cada lunes a las 9:00 a. m.', d.mensual && 'el día 1 de cada mes a las 9:00 a. m.'].filter(Boolean).join(' y ') || 'sin programación';
-export const describirResumen = (d, nombreFormadora) => (d.tipo === 'formadora' ? `Equipo de ${nombreFormadora || 'la formadora'}` : 'Resumen general de la finca');
+export const describirResumen = (d, nombreFormadora) => (d.tipo === 'formadora' ? `Equipo de ${nombreFormadora || 'el formador'}` : 'Resumen general de la finca');
 
 /** El próximo envío automático de un destinatario desde hoy (hoy mismo cuenta si es antes de las 9 a. m. y no pasó): { fecha, frecuencia, texto } o null. */
 export function proximoEnvio(d, hoy, hora = 0) {

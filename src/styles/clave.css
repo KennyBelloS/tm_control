@@ -1,0 +1,15 @@
+/* v1.56.3 · ventana de clave para eliminar (PedirClave.jsx) y registro de eliminaciones */
+.pc-fondo{ position:fixed; inset:0; z-index:1400; background:rgba(15,30,20,.5); display:grid; place-items:center; padding:16px; animation:pc-in .2s ease both; }
+@keyframes pc-in{ from{ opacity:0; } to{ opacity:1; } }
+.pc{ width:min(420px,100%); background:#fff; border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,.3); }
+.pc-icono{ width:46px; height:46px; border-radius:50%; display:grid; place-items:center; background:#fbeef1; color:#A91D3A; font-size:20px; }
+.pc h3{ margin:0; font-size:19px; color:#0F3D22; } .pc p{ margin:0; font-size:13.5px; color:var(--text-light,#5b6b60); }
+.pc label{ display:flex; flex-direction:column; gap:6px; font-weight:600; font-size:13px; }
+.pc input{ font-size:22px; letter-spacing:.3em; padding:10px 12px; border-radius:10px; border:1px solid #cfd8d2; text-align:center; }
+.pc input:focus{ outline:2px solid #166534; outline-offset:1px; }
+.pc-nota{ background:#f4f1e6; border-radius:10px; padding:8px 10px; } .pc-nota i{ color:#C9932B; }
+.pc-botones{ display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
+.rb-tabla td, .rb-tabla th{ white-space:nowrap; }
+.rb-accion{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; background:#eef1ee; }
+.rb-accion.peligro{ background:#fbeef1; color:#A91D3A; } .rb-accion.bien{ background:#e4f2e7; color:#166534; } .rb-accion.aviso{ background:#fff4dc; color:#8a5a00; }
+html[data-tema="oscuro"] .pc{ background:var(--superficie-2,#16201a); } html[data-tema="oscuro"] .pc h3{ color:#e7f3ea; }

@@ -96,6 +96,14 @@ export const MODULOS_GESTION = [{
   temporada: true,
   nuevo: true
 }, {
+  to: '/aprendizaje',
+  icon: 'fa-graduation-cap',
+  label: 'Formación',
+  sub: 'Aprendizaje',
+  key: 'aprendizaje',
+  sinTemporada: true,                   // la Formación de todo el año: se apaga al activar la temporada y vuelve al cerrarla
+  nuevo: true
+}, {
   to: '/indirectos',
   icon: 'fa-user-gear',
   label: 'Indirectos',
@@ -138,7 +146,7 @@ export default function Sidebar({
   const rol = sesion?.rol;
   const principales = MODULOS_PRINCIPALES.filter(m => puedeVer(rol, m.key));
   const { temporada } = useTemporada();
-  const gestion = MODULOS_GESTION.filter(m => puedeVer(rol, m.key) && (!m.temporada || temporada));      // Bonificaciones solo existe con una temporada activa
+  const gestion = MODULOS_GESTION.filter(m => puedeVer(rol, m.key) && (!m.temporada || temporada) && (!m.sinTemporada || !temporada));      // Bonificaciones solo existe con una temporada activa
   const tecnicos = MODULOS_TECNICOS.filter(m => puedeVer(rol, m.key));
   const navRef = useRef(null);
   const { pathname } = useLocation();

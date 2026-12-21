@@ -36,6 +36,14 @@ export const MODULOS = {
   lineas: {
     roles: ['administrador', 'ingeniero', 'profesional', 'digitador', 'supervisor', 'formador', 'super_empaque']
   },
+  aprendizaje: {
+    // Formación · Aprendizaje (fuera de temporada): Recetas de ramos, Dojos, Ruta y Material. La ven todos; se apaga con la temporada.
+    roles: ['administrador', 'ingeniero', 'supervisor', 'formador']
+  },
+  ramos: {
+    // Recetas de ramos («Mesa de armado»): la ven todos; corregir, crear y subir fotos lo dice /api/bonificaciones (ram_*).
+    roles: ['administrador', 'ingeniero', 'supervisor', 'formador']
+  },
   indirectos: {
     roles: ['administrador', 'ingeniero', 'profesional', 'digitador']
   },
@@ -73,7 +81,7 @@ export const MODULOS = {
   formacion: {
     // Formación (solo con temporada activa): personas en sus días de formación, por formadora, línea y persona. Lo ven quienes siguen la operación;
     // asignar o cerrar formaciones solo quien puede editar (la base lo impide con puede_editar()).
-    roles: ['administrador', 'ingeniero', 'profesional', 'supervisor', 'formador']
+    roles: ['administrador', 'ingeniero', 'supervisor', 'formador']   // v1.65: solo Administrador, Ingeniero, Supervisor y Formador (orden del usuario)
   },
   empaque: {
     // Empaque: rendimientos, calidad y presentación del empaque. Administrador, Ingeniero, Supervisora de empaque y Formador de empaque.

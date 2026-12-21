@@ -7,6 +7,7 @@ import { ultimoEventoDe, fechaMasAntigua } from './respaldoBDDatos';
 import { estadoSemestral } from './respaldoBD';
 import { leerAjustesEfectos } from './efectos';
 import { fiestaDelDia } from './fiestas';
+import { codigosRepetidos } from './personasUtil';
 
 /** Junta los hechos que cada rol necesita (cada fuente que falle se omite: la campana siempre funciona con lo que haya). */
 export async function reunirHechos({ rol, puedeEditar, hoy, hora }) {
@@ -25,5 +26,12 @@ export async function reunirHechos({ rol, puedeEditar, hoy, hora }) {
   // Invitación festiva: solo si el ambiente festivo está apagado y todavía no se ofreció esta festividad este año
   let fiesta = null;
   try { const f = !leerAjustesEfectos().activo && fiestaDelDia(hoy); if (f) { const clave = `tm_fiesta_inv_${f.id}_${hoy.slice(0, 4)}`; if (!localStorage.getItem(clave)) fiesta = { id: f.id, nombre: f.nombre, emoji: f.emoji, clave }; } } catch { /* sin almacenamiento */ }
-  return { hoy, hora, rol, puedeEditar, eventosApp, bajoRendimiento: bajoRendimiento || [], almacenamiento, devoluciones, respaldo, clasificadores, fiesta, historico, novedades: null };
+  // v1.57.4: códigos (mesa) repetidos entre personas activas
+  let repetidos = null;
+  if (puedeEditar) try {
+    const filas = [];
+    for (let d = 0; ; d += 1000) { const { data, error } = await supabase.from('personas').select('id, nombre, mesa, codigo_empleado, activo').eq('activo', true).order('id').range(d, d + 999); if (error) throw error; filas.push(...(data || [])); if (!data || data.length < 1000) break; }
+    repetidos = codigosRepetidos(filas).repetidos;
+  } catch { repetidos = null; }
+  return { hoy, hora, rol, puedeEditar, eventosApp, repetidos, bajoRendimiento: bajoRendimiento || [], almacenamiento, devoluciones, respaldo, clasificadores, fiesta, historico, novedades: null };
 }

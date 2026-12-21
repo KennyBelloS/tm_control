@@ -5,7 +5,7 @@
  */
 const CEL = '(max-width:1023px) and (pointer:coarse), (max-width:640px)';
 const MIN = 200;                                                   // caracteres a partir de los cuales se recoge
-const SALTAR = 'table, dialog, [role="dialog"], .modal, .vp-hoja, .mv-hoja, .rail, .topbar, .fest, .toast, .toasts, .notif-panel, .nt-panel, .menu-usuario-panel, .bon-error, .alert, [data-sin-recoger]';
+const SALTAR = 'table, dialog, [role="dialog"], .modal, .vp-hoja, .mv-hoja, .rail, .topbar, .fest, .toast, .toasts, .notif-panel, .nt-panel, .menu-usuario-panel, .bon-error, .alert, .cu, .ac, [data-sin-recoger]';
 
 function procesar(p) {
   if (p.dataset.mvLargo) return;

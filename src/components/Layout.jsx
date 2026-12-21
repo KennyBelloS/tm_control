@@ -41,7 +41,7 @@ import { activarCalendarios } from '../lib/calendarioDom';
 import CalendarioGlobal from './CalendarioGlobal';
 const MODULOS = { '': ['Operación', '01', 'Dashboard'], personas: ['Operación', '02', 'Personas'], rendimientos: ['Operación', '03', 'Rendimientos'], reportes: ['Análisis', '04', 'Reportes'],
   ranking: ['Operación', '05', 'Ranking'], lineas: ['Operación', '06', 'Líneas'], clasificacion: ['Operación', '07', 'Clasificación'], devoluciones: ['Operación', '08', 'Devoluciones'],
-  tic: ['Operación', '09', 'TIC'], tableros: ['Gestión', '10', 'Tableros'], ayuda: ['Gestión', '11', 'Cómo se usa'], indirectos: ['Gestión', '12', 'Indirectos'], gerencia: ['Gestión', '13', 'Gerencia'],
+  tic: ['Operación', '09', 'TIC'], tableros: ['Gestión', '10', 'Tableros'], ayuda: ['Gestión', '11', 'Cómo se usa'], ramos: ['Gestión', '18', 'Recetas de ramos'], aprendizaje: ['Gestión', '19', 'Formación'], indirectos: ['Gestión', '12', 'Indirectos'], gerencia: ['Gestión', '13', 'Gerencia'],
   configuracion: ['Sistema', '14', 'Configuración'], usuarios: ['Sistema', '15', 'Usuarios'], auditoria: ['Sistema', '16', 'Auditoría'], seguridad: ['Sistema', '17', 'Seguridad'] };
 /** Cabecera grande de cada módulo: solo decoración (aria-hidden); el título real sigue en la barra superior. */
 function HeroModulo({ pathname }) {

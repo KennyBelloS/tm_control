@@ -37,7 +37,7 @@ export default function PanoramaForm({ lista: todas }) {
   if (d.decidir.length) hallazgos.push({ i: 'fa-flag-checkered', t: <><b>{lista(d.decidir)}</b> {d.decidir.length === 1 ? 'terminó' : 'terminaron'} sin llegar al estándar: hay que decidir.</> });
   if (d.riesgo.length) hallazgos.push({ i: 'fa-circle-exclamation', t: <>En riesgo: <b>{lista(d.riesgo)}</b>.</> });
   if (d.faltas.length) hallazgos.push({ i: 'fa-calendar-xmark', t: <>Con días sin registro: <b>{lista(d.faltas)}</b>. Verificar asistencia.</> });
-  if (d.fs.length >= 2 && d.fs[0].p - d.fs.at(-1).p >= 15) hallazgos.push({ i: 'fa-people-group', t: <>Entre formadoras hay <b>{d.fs[0].p - d.fs.at(-1).p} puntos</b> de diferencia: {d.fs[0].f} ({d.fs[0].p} %) frente a {d.fs.at(-1).f} ({d.fs.at(-1).p} %).</> });
+  if (d.fs.length >= 2 && d.fs[0].p - d.fs.at(-1).p >= 15) hallazgos.push({ i: 'fa-people-group', t: <>Entre formadores hay <b>{d.fs[0].p - d.fs.at(-1).p} puntos</b> de diferencia: {d.fs[0].f} ({d.fs[0].p} %) frente a {d.fs.at(-1).f} ({d.fs.at(-1).p} %).</> });
 
   const R = 54, C = 2 * Math.PI * R;
   return (

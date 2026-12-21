@@ -8,6 +8,7 @@
 import { bon } from '../bonificaciones/baseBon';
 import { emparejador } from './calidad';
 import { leerRolesPersonas, guardarRolPersona } from './datos';
+import { claveParaBorrar } from '../claveBorrado';
 
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const limpio = s => String(s ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -128,5 +129,6 @@ export async function descartarPendienteReporte(fecha, nombre) {
 }
 /** Borra lo cargado del Excel para un día (por si se subió el archivo equivocado). */
 export async function borrarReporteDia(fecha) {
-  const r = await bon.from('emp_reporte').delete().eq('fecha', fecha); if (r.error) throw new Error(r.error.message);
+  const c = await claveParaBorrar('Borrar lo cargado de ese día', `Se elimina de la base el reporte de Empaque del ${fecha}.`);
+  const r = await bon.from('emp_reporte').delete().eq('fecha', fecha).conClave(c); if (r.error) throw new Error(r.error.message);
 }

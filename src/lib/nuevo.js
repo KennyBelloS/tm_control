@@ -5,6 +5,10 @@
 export const DIAS_NUEVO = 2;
 /** id → versión en que llegó. Las claves de módulos del menú (ayuda, resumenes…) son las mismas del Sidebar. */
 export const FUNCIONES_NUEVAS = {
+  'dojos-presentacion': '1.65.0',       // presentación y PDF de los 10 dojos, cartilla renovada, sin audios
+  'guia-formacion-ramos': '1.64.1',      // video guía de Formación: Parte 7 (Recetas de ramos y Aprendizaje)
+  'formacion-aprendizaje': '1.64.0',     // Formación · Aprendizaje (fuera de temporada) con Recetas de ramos dentro
+  'recetas-ramos': '1.63.0',             // Recetas de ramos: la libreta de armado (base de Bonificaciones)
   ayuda: '1.6.0',                      // Cómo se usa: lecciones que avanzan solas, paso a paso, íconos
   resumenes: '1.6.0',                  // Resumen por finca, proceso o persona
   'resumen-alcance': '1.6.0',          // el selector «Por proceso / Por persona»
@@ -98,6 +102,25 @@ export const FUNCIONES_NUEVAS = {
   'curva-tal-cual': '1.54.3',
   'bon-diario': '1.55.0',
   'tv-y-curva': '1.55.1',
+  'extras-por-id': '1.55.2',
+  'escuela-poscosecha': '1.61.0',     // Escuela de poscosecha: camino de lecciones con la identidad del manual
+  'dojos': '1.62.0',
+  'dojos-certificado': '1.62.1',      // Dojos sin cinturones: sello por dojo y certificado con código                  // Dojos: sellos por dojo, mis errores, meta del día, tablero del formador y certificado
+  'cuaderno-aprendizaje': '1.60.0',   // Cuaderno de aprendizaje de poscosecha (reemplaza Aprende)
+  'desglose-clasificacion': '1.59.1', // desglose de clasificación: Medir es el paso 2, Observar y despetalar el 3
+  'academia-poscosecha': '1.59.0',  // Aprende: manual de poscosecha, dojos con texto, prácticas y evaluación
+  'formacion-bitacora': '1.58.0',    // bitácora diaria, código temporal, curva 9 días al 80 %, ruta y material
+  'personas-codigos': '1.57.4',      // códigos repetidos + buscar por nombre, código o ID
+  'pareja-cualquiera': '1.57.3',     // bonchador y clasificador: cualquier persona de la base
+  'formadores-bonchador': '1.57.2',  // «formadores» + cualquier persona como bonchador
+  'clave-todo-borrado': '1.57.0',    // eliminar varias cosas a la vez pide la clave + personas solo manufactura/empaque + Devoluciones en el celular
+  'historico-completo': '1.56.5',    // el Histórico se lee completo (antes se cortaba en 1.000 registros)
+  'copia-con-registro': '1.56.4',    // la copia también guarda el registro de eliminaciones
+  'eliminar-con-clave': '1.56.3',    // eliminar pide la clave, queda quién lo hizo y se puede recuperar
+  'nada-se-borra': '1.56.2',         // copia completa cada 5 días (las dos bases) + clasificación sin borrados
+  'historico-protegido': '1.56.1',   // el histórico ya no se puede borrar + papelera + copia diaria
+  'guias-video': '1.56.0',          // Ficha del día (cuánto gana y por qué) + guías en video de Bonificaciones y Formación
+  'cargas-anchas': '1.55.3',
   'curva-clara': '1.41.2',
   'logo-y-carga': '1.41.3',
   'movimiento-movil': '1.26.0',

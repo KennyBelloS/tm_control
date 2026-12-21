@@ -1,3 +1,4 @@
+import ReciboDia from './ReciboDia';
 import { useEffect, useMemo, useState } from 'react';
 import { pagadoPorPersona } from '../../lib/bonificaciones/calculo';
 import { fmt$, fmtN, fmtPct, fFecha, lineaTxt, valorRend } from './util';
@@ -7,7 +8,7 @@ const COLS = [['nombre', 'Nombre'], ['rol', 'Rol'], ['diasCobra', 'Días'], ['au
 
 export default function LiquidacionBon({ D, L, t, hasta, irA }) {
   const pagado = useMemo(() => pagadoPorPersona(D.cortes), [D.cortes]);
-  const [q, setQ] = useState(''), [rol, setRol] = useState(''), [filtro, setFiltro] = useState('todos'), [orden, setOrden] = useState(['pagable', -1]), [pagina, setPagina] = useState(1), [detalle, setDetalle] = useState(null);
+  const [q, setQ] = useState(''), [rol, setRol] = useState(''), [filtro, setFiltro] = useState('todos'), [orden, setOrden] = useState(['pagable', -1]), [pagina, setPagina] = useState(1), [detalle, setDetalle] = useState(null), [ficha, setFicha] = useState(null);
   useEffect(() => setPagina(1), [q, rol, filtro, orden]);
   const roles = useMemo(() => [...new Set(L.resumen.map(s => s.rol).filter(Boolean))].sort(), [L]);
   const filas = useMemo(() => {
@@ -66,17 +67,18 @@ export default function LiquidacionBon({ D, L, t, hasta, irA }) {
               <table className="bon-tabla" data-sin-tarjetas>
                 <thead><tr><th>Día</th><th>Asistencia</th><th>Rol · línea</th><th className="num">Calidad</th><th className="num">Rend.</th><th className="num">Presentismo</th><th className="num">$ Calidad</th><th className="num">$ Rend.</th><th className="num">Meta global</th><th className="num">Total</th><th></th></tr></thead>
                 <tbody>{detFilas.map(f => (
-                  <tr key={f.fecha} className={f.cobra ? '' : 'bon-no-cobra'}>
+                  <tr key={f.fecha} className={`bon-clic ${f.cobra ? '' : 'bon-no-cobra'}`} onClick={() => setFicha(f.fecha)} title="Ver la ficha del día">
                     <td>{fFecha(f.fecha, true)}</td><td>{f.cobra ? 'Asistió' : f.motivo}</td><td><small>{f.rol} · {lineaTxt(f.linea)}</small></td>
                     <td className="num">{fmtPct(f.calidadPct)}</td><td className="num" title={f.rendOrigen}>{valorRend(f)}<small className="bon-origen">{f.rendOrigen}</small></td>
                     <td className="num">{fmt$(f.presentismo)}</td><td className="num">{fmt$(f.calidad)}</td><td className="num">{fmt$(f.rend)}</td><td className="num">{fmt$(f.metaGlobal)}</td><td className="num"><b>{fmt$(f.total)}</b></td>
-                    <td>{f.revisar.length > 0 && <button className="btn btn-secondary btn-sm" title={f.revisar.join(' · ')} onClick={() => { setDetalle(null); irA('dia', f.fecha); }}><i className="fa-solid fa-triangle-exclamation"></i> Corregir</button>}</td>
+                    <td>{f.revisar.length > 0 && <button className="btn btn-secondary btn-sm" title={f.revisar.join(' · ')} onClick={e => { e.stopPropagation(); setDetalle(null); irA('dia', f.fecha); }}><i className="fa-solid fa-triangle-exclamation"></i> Corregir</button>}</td>
                   </tr>))}</tbody>
               </table>
             </div>
           </div>
         </div>
       )}
+      {det && ficha && <ReciboDia D={D} L={L} fecha={ficha} id={det.id} setFecha={setFicha} onClose={() => setFicha(null)} irA={(k, fe) => { setDetalle(null); irA(k, fe); }} />}
     </div>
   );
 }

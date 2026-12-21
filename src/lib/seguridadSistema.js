@@ -3,7 +3,7 @@
  * ÍNDICE DE SEGURIDAD (0 a 100), la lista de revisiones con qué hacer en cada una y el estado de cada cuenta. No consulta nada: la pantalla le pasa los datos.
  * Regla de oro: si un dato NO se pudo leer, la revisión dice «sin datos» (cuenta la mitad); NUNCA se inventa («nunca entró» solo si se sabe que no entró).
  */
-export const DIAS_SIN_ENTRAR = 60, DIAS_EDITOR_SIN_ENTRAR = 30, DIAS_COPIA = 20, USO_ALTO = 80, EDITORES = ['administrador', 'ingeniero', 'digitador'];
+export const DIAS_SIN_ENTRAR = 60, DIAS_EDITOR_SIN_ENTRAR = 30, DIAS_COPIA = 7, USO_ALTO = 80, EDITORES = ['administrador', 'ingeniero', 'digitador'];
 export const ERRORES_AVISO = 5, ERRORES_CRITICO = 30;
 const dias = (iso, ahora) => (iso ? Math.max(0, Math.floor((Date.parse(ahora) - Date.parse(iso)) / 864e5)) : null);
 const lista = (l, max = 3) => (l.length <= max ? l.join(', ') : `${l.slice(0, max).join(', ')} y ${l.length - max} más`);
