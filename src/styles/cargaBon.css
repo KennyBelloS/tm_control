@@ -1,0 +1,22 @@
+/* v1.66.0 · Estilos de la carga de Excel de Bonificaciones (CargaArchivoBon), también usada en Formación → Calidad. Copia de las reglas de bonificaciones.css (mismos valores). */
+.bon-nota{ display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--text-light,#5b6b60); margin:10px 0 0; line-height:1.45; }
+.bon-nota.aviso{ color:#7a4b00; background:color-mix(in srgb,var(--gold) 12%,#fff); border:1px solid color-mix(in srgb,var(--gold) 35%,transparent); padding:9px 12px; border-radius:10px; display:block; }
+.bon-nota.aviso summary{ cursor:pointer; font-weight:600; }
+.bon-error{ color:var(--vino); font-weight:600; font-size:13px; margin:10px 0 0; }
+.bon-acciones{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+.bon-acciones input{ min-width:240px; }
+.bon-acciones-fila{ display:flex; gap:6px; align-items:center; justify-content:flex-end; }
+.bon-cargas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; align-items:start; }
+.bon-carga{ border:1px solid var(--regla, #e5e7e1); border-radius:14px; padding:12px; background:#fff; }
+.bon-carga-cab{ display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; }
+.bon-carga .bon-carga-cab > div{ flex:1 1 calc(100% - 40px); }               /* título y ayuda arriba; los botones debajo (antes se apretaba el texto letra por letra) */
+.bon-carga-cab > .btn{ flex:0 0 auto; }
+.bon-carga-cab > i{ font-size:20px; color:var(--primary); }
+.bon-carga-cab div{ flex:1; min-width:0; }
+.bon-carga-cab small{ display:block; font-size:11.5px; color:var(--text-light,#6b7a70); }
+.bon-vista{ margin-top:12px; padding:12px 14px; border-radius:12px; background:color-mix(in srgb,var(--primary) 5%,#fff); border:1px solid color-mix(in srgb,var(--primary) 18%,transparent); font-size:13px; }
+.bon-vista p{ margin:0 0 6px; }
+.bon-plantilla{ white-space:nowrap; }
+.bon-codigos{ margin:8px 0; } .bon-codigos p{ margin:0 0 6px; font-size:13px; }
+.bon-carga:has(.bon-vista){ grid-column:1 / -1; }   /* al revisar un archivo, la tarjeta usa todo el ancho */
+.fo-cal-subir .bon-tabla{ width:100%; border-collapse:collapse; font-size:12.5px; } .fo-cal-subir .bon-tabla th, .fo-cal-subir .bon-tabla td{ padding:4px 8px; border-bottom:1px solid #eef0ec; text-align:left; }

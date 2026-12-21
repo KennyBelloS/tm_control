@@ -46,11 +46,13 @@ export default function ResumenForm({ lista, todos, filtro, ctx }) {
     try { await actualizarFormacion(a.f.id, { dias: a.n + 3 }); avisar(`${a.persona.nombre}: formación extendida a ${a.n + 3} días.`); ctx.recargar(); } catch (e) { avisar(e.message, 'error'); }
   };
 
-  if (!todos.length) return <div className="fo-bloque fo-vacio"><i className="fa-solid fa-graduation-cap"></i><h3>Todavía no hay nadie en formación</h3><p>Pon a una persona en formación (con su formador, línea y fecha de inicio) y desde ese día verás cómo le va cada día contra lo esperado.</p>{ctx.editar && <button className="btn-primary" onClick={() => ctx.irA('asignar')}><i className="fa-solid fa-user-plus"></i> Poner en formación</button>}</div>;
+  const avisoNac = (ctx.nacional || []).length > 0 && <p className="fo-nota-graf fo-aviso-nac"><i className="fa-solid fa-seedling"></i> <span><b>{ctx.nacional.length} {ctx.nacional.length === 1 ? 'persona' : 'personas'} en flor nacional</b> (ya ingresaron, todavía no cuentan aquí). <button type="button" className="fo-link" onClick={() => ctx.irA('asignar')}>Ver quiénes</button></span></p>;
+  if (!todos.length) return <>{avisoNac}<div className="fo-bloque fo-vacio"><i className="fa-solid fa-graduation-cap"></i><h3>Todavía no hay nadie en formación</h3><p>Pon a una persona en formación (con su formador, línea y fecha de inicio) y desde ese día verás cómo le va cada día contra lo esperado.</p>{ctx.editar && <button className="btn-primary" onClick={() => ctx.irA('asignar')}><i className="fa-solid fa-user-plus"></i> Poner en formación</button>}</div></>;
   if (!lista.length) return <div className="fo-bloque fo-vacio"><i className="fa-solid fa-filter"></i><h3>Nadie con esos filtros</h3><p>Cambia o quita los filtros para ver a las personas en formación.</p></div>;
 
   return (
     <div className="fo-resumen">
+      {avisoNac}
       <PanoramaForm lista={lista} />
       {/* 1. Cifras para decidir */}
       <section className="fo-kpis" aria-label="Resumen">

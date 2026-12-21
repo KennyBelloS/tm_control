@@ -32,6 +32,9 @@ const EMP_VEN = ['administrador', 'ingeniero', 'super_empaque', 'formador_empaqu
 const FORMACION_EDITAN = ['administrador', 'ingeniero', 'digitador'];
 // v1.58.0 · Bitácora diaria de formación (bon_formacion_dia): la llenan también Supervisor y Formador (son quienes acompañan a la persona nueva).
 const BITACORA_EDITAN = ['administrador', 'ingeniero', 'digitador', 'supervisor', 'formador'];
+// v1.66.0 · Calidad en Formación: los roles de Formación LEEN solo fecha, código y % de calidad de bon_dia_persona (nada de dinero ni horas).
+const FORMACION_VEN = ['administrador', 'ingeniero', 'supervisor', 'formador'];
+const SEL_CALIDAD = 'fecha,colaborador_id,calidad';
 // Indirectos · Aseguramiento (ind_*): lo ven los roles del módulo Indirectos; subir el Excel: Administrador, Ingeniero, Digitador o quien tenga edición propia («editar»).
 const IND_VEN = ['administrador', 'ingeniero', 'profesional', 'digitador'];
 const IND_EDITAN = ['administrador', 'ingeniero', 'digitador'];
@@ -165,6 +168,7 @@ export default async function handler(req, res) {
       if (b.tabla === 'ram_version' && b.op !== 'select' && b.op !== 'insert') return res.status(403).json({ error: 'El respaldo de las recetas no se cambia.', codigo: '42501' });
       if (!lectura && !ramEdita(yo)) return res.status(403).json({ error: 'Tu usuario solo puede ver las recetas (corregir: Administrador, Ingeniero, Digitador, Supervisor, Formador o empaque).', codigo: '42501' });
     } else if (b.tabla === 'bon_temporadas') { if (!lectura && yo.rol !== 'administrador') return res.status(403).json({ error: 'Solo el Administrador puede activar, cambiar o cerrar la temporada.', codigo: '42501' }); }
+    else if (b.tabla === 'bon_dia_persona' && lectura && FORMACION_VEN.includes(yo.rol) && String(b.select || '').replace(/\s+/g, '') === SEL_CALIDAD) { /* solo la calidad, para Formación */ }
     else if (!EDITAN.includes(yo.rol)) return res.status(403).json({ error: 'Tu usuario no tiene permiso para Bonificaciones (solo Administrador e Ingeniero).', codigo: '42501' });
 
     const sel = typeof b.select === 'string' ? b.select : '*';

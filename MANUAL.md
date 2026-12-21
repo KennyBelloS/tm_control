@@ -176,7 +176,7 @@ El **Formador de empaque** registra lo del día (horas, tiempos muertos, rendimi
 
 **Video guía:** la primera vez de cada temporada se abre sola una guía en video (paso a paso, con leyendas); después está en el botón **«Video guía»** arriba del módulo, con la lista de partes para saltar directo.
 
-1. **Poner en formación** (pestaña *Personas en formación*): busca una o varias personas, elige **formadora**, **línea**, **proceso** (Boncheo o Clasificación), la **fecha de inicio** (día 1) y los **días de formación** (10 por defecto). En *Personas* esa persona sale como **En formación · día X/10**.
+1. **Poner en formación** (pestaña *Personas en formación*): busca una o varias personas y elige la **etapa**: **En formación (exportación)** o **Flor nacional · aún no cuenta**. Hay **dos fechas**: la **fecha de ingreso** (cuando entró a la poscosecha) y la **fecha de formación** (día 1, cuando pasa a flor de exportación; desde ahí cuentan sus días y su rendimiento). Con solo la fecha de ingreso, la persona queda en **flor nacional**: se ve en la lista «En flor nacional · aún no cuentan» con los días hábiles desde que ingresó, su formador y su línea, pero **no cuenta** en el seguimiento, la curva ni el semáforo. Cuando pase a exportación, elige su fecha de formación y toca **Pasar a formación** (o **No continúa**, que la deja guardada). Elige también **formadora**, **línea**, **proceso** (Boncheo o Clasificación) y los **días de formación**. En *Personas* sale como **Flor nacional · desde dd/mm** o **En formación · día X/10**. Desde el ingreso, la persona no cuenta en el Ranking ni en las alertas de bajo rendimiento.
 2. **Mientras está en formación no cuenta en el Ranking ni en las alertas de bajo rendimiento** (para no bajar ni mezclar los promedios del resto). Su producción sí queda en el Histórico y en sus totales.
 3. **Seguimiento** (filtros: formadora, línea, persona —por **nombre, código, ID o mesa**, ej. «m5» o «mesa 5»—, proceso y estado):
    - **Panorama de hoy:** el anillo con el % del grupo que va en camino, una frase que resume el día y los hallazgos (quién está lista para aprobar, quién terminó sin llegar, quién está en riesgo, quién tiene días sin registro y la diferencia entre formadoras), con el reparto por estado.
@@ -192,6 +192,10 @@ El **Formador de empaque** registra lo del día (horas, tiempos muertos, rendimi
 **Reglas:** los días de formación son **días hábiles** desde el inicio (el domingo no cuenta). Lo esperado de cada día sale de *Configuración → Curva de aprendizaje* (días 3 a 10); los días 1 y 2 son de adaptación, sin mínimo. Colores: **≥110 %** destacado, **90–110 %** en camino, **75–90 %** atención, **<75 %** en riesgo. También queda **en riesgo** con 2 días seguidos bajo el 90 %, con 2 o más días sin registro, o si la proyección al último día no llega al 75 % del estándar. El día de hoy aparece cuando se carga al Histórico.
 
 **Base de datos:** tabla `bon_formacion` en la base de **BONIFICACIONES** (`supabase/formacion_bonificaciones.sql`), como el resto de la temporada; la app la lee y escribe por el servidor `/api/bonificaciones`. No afecta la liquidación de Bonificaciones: quien está en formación cobra normal.
+
+**Seguimiento desde el ingreso (v1.66.0).** Al tocar a una persona, arriba se ve su línea de tiempo: **ingreso** (fecha y días hábiles hasta hoy) → **flor nacional** (días hábiles antes de la formación, no cuentan) → **formación** (día X de N) → **resultado**. La fecha de ingreso se puede poner o corregir en «Decidir y ajustar».
+
+**Calidad en Formación (v1.66.0).** Es la **misma calidad de Bonificaciones → Calidad** (el % de cada día). Si ya se subió allá, Formación solo la lee: en *Seguimiento* → «Calidad en la formación» (plegada) se ve por persona los días con dato, el promedio, los días bajo 70 % y el % de cada día de formación; en el detalle de cada persona, la tarjeta **Calidad** y el % de cada día. Si no se ha subido, el **Administrador** o el **Ingeniero** pueden subir el Excel de calidad desde ahí mismo (FECHA, CODIGO o NOMBRE y %): queda guardado en Bonificaciones (el mismo dato que se paga) y reemplaza la calidad de esos días. Supervisor y Formador solo ven el % (no ven dinero ni horas). Solo hay calidad de quien está en la lista de personas de Bonificaciones de la temporada.
 
 ### Dojos: presentación, PDF y cartilla (Formación y Formación · Aprendizaje)
 
@@ -238,6 +242,16 @@ Reemplaza el Excel de bonificaciones de poscosecha. **Solo aparece cuando el Adm
 ### Tableros
 
 Tableros conectados de toda la operación dentro de la app. Quienes tienen la **nota de la clave** la ven enmascarada (`••••`) y pueden mostrarla u ocultarla. Si una herramienta no abre, usa **Reintentar**.
+
+### Guía de lectura (Formación y Formación · Aprendizaje)
+
+Pestaña **Guía de lectura**: el **Manual de Poscosecha v2.3** completo, página por página, y al lado **lo que explica cada dojo** (los 10 que antes eran audios) y los dos videos (comunicación y ayuda frecuente), escrito. Es **solo para leer**: no tiene preguntas ni evaluación (por eso no trae la autoevaluación ni sus respuestas).
+- **Índice** a la izquierda (en el celular, las partes arriba), con ✓ en las páginas ya leídas y **Seguir donde iba**.
+- **Buscar** cualquier palabra (con o sin tilde): quedan solo las páginas que la tienen, y se resalta en el texto.
+- Las **palabras subrayadas** son del glosario: al tocarlas se ve qué significan.
+- **Ver grande** abre la página con zoom; se pasa con las flechas y se cierra con Esc.
+- **A− / A+** cambia el tamaño de la letra. El avance se guarda en ese dispositivo.
+- Donde el audio no coincidía con el manual se corrigió al manual y se avisa (despetale: **máximo 3 pétalos**).
 
 ### Formación · Aprendizaje y Recetas de ramos (Mesa de armado)
 
@@ -602,6 +616,19 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.66.0 — 21/12/2026 · Flor nacional y fecha de ingreso, seguimiento desde el ingreso, calidad en Formación y Guía de lectura (≈ 1 día)
+
+- **Dos fechas al poner en formación:** fecha de **ingreso** a la poscosecha y fecha de **formación** (cuando pasa a exportación). Con solo la de ingreso, la persona queda en **flor nacional · aún no cuenta**: se ve con sus datos pero no cuenta en el seguimiento, la curva ni el semáforo. Botón **Pasar a formación** y **No continúa** (queda guardado).
+- **Seguimiento desde el ingreso:** línea de tiempo en el detalle de cada persona (ingreso → flor nacional → formación → resultado).
+- **Calidad en Formación:** la misma de Bonificaciones; si ya está, solo se lee; si no, el Administrador o el Ingeniero suben el Excel desde Formación y queda en el mismo sitio.
+- **Guía de lectura:** el Manual de Poscosecha v2.3 página por página con lo que explica cada dojo, escrito; índice, buscar, glosario al tocar, zoom y tamaño de letra. Sin preguntas.
+- **SQL nuevo** en la base de **BONIFICACIONES:** `supabase/formacion_ingreso_bonificaciones.sql` (solo agrega; no borra nada).
+
+### Versión 1.65.1 — 21/12/2026 · Arreglo: la «Ruta de formación» vuelve a verse en la app publicada (≈ 1 día)
+
+- En Vercel la pestaña **Ruta de formación** quedaba en blanco: las reglas de seguridad de la app no dejaban mostrar la página de las fichas dentro de la app ni ejecutar su código. Ahora esa página tiene su propia regla (solo se puede mostrar dentro de la misma app, nunca en otro sitio) y su código salió a un archivo aparte. «Abrir en pantalla completa» también funciona.
+- El resto de la app conserva exactamente la misma protección.
 
 ### Versión 1.65.0 — 20/12/2026 · Presentación y PDF de los 10 dojos, cartilla renovada y Formación solo para quien enseña (≈ 1 día)
 

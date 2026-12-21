@@ -13,6 +13,9 @@
  *  · Semáforo del último día trabajado: ≥110 % destacado · 90–110 % en camino · 75–90 % atención · <75 % en riesgo.
  *  · También queda «en riesgo» con 2 días seguidos bajo el 90 %, con 2 o más días hábiles sin registro, o si la proyección al último día no llega al 90 % del estándar.
  *  · Mientras está en formación, la persona NO cuenta en el Ranking ni en las alertas de bajo rendimiento (lib/db.js).
+ *  · v1.66.0 · DOS FECHAS: «fecha de ingreso» (entró a la poscosecha) y «fecha de formación» (= fecha_inicio: pasa a flor de exportación).
+ *    Con solo la de ingreso la persona queda en la etapa 'nacional': se ve con sus datos pero NO cuenta en Formación (ni seguimiento, ni curva, ni semáforo).
+ *    Desde el ingreso tampoco cuenta en el Ranking ni en las alertas. Al ponerle la fecha de formación pasa a 'formacion' y desde ahí cuentan sus días y su rendimiento.
  */
 import { bon } from './bonificaciones/baseBon';
 import { getHistorico } from './db';
@@ -22,7 +25,7 @@ import { listarManual } from './curvaDatos';
 import { leerCurva, CURVA_POR_DEFECTO } from './curvaParametros';
 import { traerDevolucionesRango, emparejarConDevoluciones } from './devoluciones';
 
-export const ESTADOS = { formacion: 'En formación', aprobada: 'Aprobada', no_continua: 'No continúa', cancelada: 'Cancelada' };
+export const ESTADOS = { nacional: 'Flor nacional · aún no cuenta', formacion: 'En formación', aprobada: 'Aprobada', no_continua: 'No continúa', cancelada: 'Cancelada' };
 export const PROCESOS = { boncheo: 'Boncheo', clasificacion: 'Clasificación' };
 export const SEMAFORO = {
   destacado: { t: 'Destacado', icono: 'fa-star', orden: 4 },
@@ -47,8 +50,29 @@ export function fechasFormacion(inicio, n) {
   return out;
 }
 export const finPrevisto = f => fechasFormacion(f.fecha_inicio, Number(f.dias) || 9).at(-1);
+/** Días hábiles (sin domingo) entre dos fechas, contando las dos puntas. */
+export function diasHabiles(desde, hasta) {
+  if (!desde || !hasta || hasta < desde) return 0;
+  let n = 0; const d = aFecha(desde), z = aFecha(hasta);
+  while (d <= z) { if (d.getUTCDay() !== 0) n++; d.setUTCDate(d.getUTCDate() + 1); }
+  return n;
+}
+const diaAntes = iso => { const d = aFecha(iso); d.setUTCDate(d.getUTCDate() - 1); return aISO(d); };
+/** v1.66.0 · Lo de la etapa de flor nacional y la antigüedad desde el ingreso (para la lista de nacional y el detalle). */
+export function datosIngreso(f, hoy = hoyISO()) {
+  const ingreso = f.fecha_ingreso ? String(f.fecha_ingreso).slice(0, 10) : null;
+  const formacion = f.fecha_inicio ? String(f.fecha_inicio).slice(0, 10) : null;
+  const finNacional = formacion ? diaAntes(formacion) : (f.estado === 'nacional' ? hoy : (f.fecha_cierre ? String(f.fecha_cierre).slice(0, 10) : hoy));
+  return {
+    ingreso, formacion,
+    diasDesdeIngreso: ingreso ? diasHabiles(ingreso, hoy) : null,           // días hábiles desde que entró (incluye hoy)
+    diasNacional: ingreso ? diasHabiles(ingreso, finNacional < hoy ? finNacional : hoy) : null,
+    calendario: ingreso ? Math.round((aFecha(hoy) - aFecha(ingreso)) / 864e5) : null,
+  };
+}
 /** Período en que la persona estuvo (o está) en formación: del inicio al último día previsto o al cierre, lo que pase primero. */
 export function periodoFormacion(f) {
+  if (!f.fecha_inicio) { const desde = String(f.fecha_ingreso || hoyISO()).slice(0, 10); return { desde, hasta: f.estado === 'nacional' ? hoyISO() : String(f.fecha_cierre || desde).slice(0, 10) }; }
   const fin = finPrevisto(f);
   const hasta = f.estado !== 'formacion' && f.fecha_cierre && f.fecha_cierre < fin ? f.fecha_cierre : fin;
   return { desde: String(f.fecha_inicio).slice(0, 10), hasta };
@@ -61,13 +85,17 @@ export async function listarFormaciones() {
   return { filas: data || [], sinTabla: false };
 }
 function errorAmigable(error) {
-  if (/uq_bon_formacion_abierta|duplicate key/i.test(error?.message || '')) return new Error('Esa persona ya tiene una formación abierta. Ciérrala antes de empezar otra.');
+  if (/fecha_ingreso|bon_formacion_estado_check|bon_formacion_fechas_check|null value in column "fecha_inicio"/i.test(error?.message || '')) return new Error('Falta preparar la base para la fecha de ingreso y la etapa de flor nacional: corre supabase/formacion_ingreso_bonificaciones.sql en la base de BONIFICACIONES.');
+  if (/uq_bon_formacion_abierta|duplicate key/i.test(error?.message || '')) return new Error('Esa persona ya está abierta (en flor nacional o en formación). Ciérrala antes de empezar otra.');
   if (error?.code === '42501' || /row-level security/i.test(error?.message || '')) return new Error('Tu usuario no tiene permiso para cambiar la formación (solo quien puede editar).');
   if (sinTabla(error)) return new Error('Falta preparar la base: corre supabase/formacion_bonificaciones.sql en la base de BONIFICACIONES.');
   return error instanceof Error ? error : new Error(error?.message || 'No se pudo guardar.');
 }
 export async function crearFormacion(r) {
-  const fila = { estado: 'formacion', persona_id: Number(r.persona_id), formadora_id: r.formadora_id ? Number(r.formadora_id) : null, linea_id: r.linea_id ? Number(r.linea_id) : null, proceso: r.proceso || 'boncheo', fecha_inicio: r.fecha_inicio, dias: Number(r.dias) || 9, nota: r.nota || null };
+  const ingreso = r.fecha_ingreso || null, inicio = r.fecha_inicio || null;
+  if (!ingreso && !inicio) throw new Error('Pon la fecha de ingreso o la fecha de formación.');
+  if (ingreso && inicio && ingreso > inicio) throw new Error('La fecha de ingreso no puede ser después de la fecha de formación.');
+  const fila = { estado: inicio ? 'formacion' : 'nacional', persona_id: Number(r.persona_id), formadora_id: r.formadora_id ? Number(r.formadora_id) : null, linea_id: r.linea_id ? Number(r.linea_id) : null, proceso: r.proceso || 'boncheo', fecha_ingreso: ingreso, fecha_inicio: inicio, dias: Number(r.dias) || 9, nota: r.nota || null };
   const { error } = await bon.from('bon_formacion').insert(fila);
   if (error) throw errorAmigable(error);
   olvidarPeriodos();
@@ -78,7 +106,13 @@ export async function actualizarFormacion(id, cambios) {
   olvidarPeriodos();
 }
 export const cerrarFormacion = (id, estado, nota) => actualizarFormacion(id, { estado, fecha_cierre: hoyISO(), ...(nota != null ? { nota } : {}) });
-export const reabrirFormacion = id => actualizarFormacion(id, { estado: 'formacion', fecha_cierre: null });
+/** v1.66.0 · Pasa a alguien de flor nacional a formación (exportación): desde esa fecha cuentan sus días y su rendimiento. */
+export async function pasarAFormacion(f, fecha, dias) {
+  if (!fecha) throw new Error('Pon la fecha de formación.');
+  if (f.fecha_ingreso && fecha < String(f.fecha_ingreso).slice(0, 10)) throw new Error('La fecha de formación no puede ser antes del ingreso.');
+  return actualizarFormacion(f.id, { estado: 'formacion', fecha_inicio: fecha, ...(dias ? { dias: Number(dias) } : {}) });
+}
+export const reabrirFormacion = (id, f) => actualizarFormacion(id, { estado: f && !f.fecha_inicio ? 'nacional' : 'formacion', fecha_cierre: null });
 export async function borrarFormacion(id) {
   const { error } = await bon.from('bon_formacion').delete().eq('id', id);
   if (error) throw errorAmigable(error);
@@ -129,8 +163,8 @@ export async function periodosFormacion() {
   if (cache && Date.now() - cacheT < 60000) return cache;
   const m = new Map();
   try {
-    const { data, error } = await bon.from('bon_formacion').select('persona_id, fecha_inicio, dias, estado, fecha_cierre').limit(5000);
-    if (!error) for (const f of (data || []).filter(x => x.estado !== 'cancelada')) { const p = periodoFormacion(f); const l = m.get(Number(f.persona_id)) || []; l.push(p); m.set(Number(f.persona_id), l); }
+    const { data, error } = await bon.from('bon_formacion').select('persona_id, fecha_ingreso, fecha_inicio, dias, estado, fecha_cierre').limit(5000);
+    if (!error) for (const f of (data || []).filter(x => x.estado !== 'cancelada')) { const p = periodoFormacion(f); if (f.fecha_ingreso && String(f.fecha_ingreso).slice(0, 10) < p.desde) p.desde = String(f.fecha_ingreso).slice(0, 10); const l = m.get(Number(f.persona_id)) || []; l.push(p); m.set(Number(f.persona_id), l); }
   } catch { /* sin tabla o sin conexión: no se quita a nadie */ }
   cache = m; cacheT = Date.now();
   return m;
@@ -299,4 +333,53 @@ export function analizarFormacion(f, base) {
   if (accion == null && f.estado === 'formacion' && devTotal != null && devTotal > 0 && trabajados.length) { const dpd = devTotal / trabajados.length; if (dpd >= 3) accion = { t: `Revisar calidad: ${dpd.toFixed(1).replace('.', ',')} devoluciones por día`, tipo: 'calidad' }; }
 
   return { f, dias, fechas, periodo: per, diaActual, n, estandar, trabajados: trabajados.length, ausencias, ultimo, ultimoMeta, proy, alcanzo, devTotal, promPct, pendiente, semaforo, razones, accion, termina, afProm, diasNacional, diasPrestado, temasVistos };
+}
+
+/* ------------------------------ v1.66.0 · Calidad (la misma de Bonificaciones) ------------------------------ */
+/** Mínimo de calidad que se marca en rojo (el de Bonificaciones por defecto: 70 %). */
+export const CALIDAD_MINIMA = 0.7;
+/**
+ * Lee la calidad por día de unas personas en la temporada activa: la que se subió en Bonificaciones → Calidad (o desde Formación).
+ * No copia nada: si ya está, solo se lee. Los roles de Formación leen SOLO fecha, código y % (el servidor no les deja ver dinero ni horas).
+ * → { porPersona: Map(id → Map(fecha → 0..1)), sinPermiso, sinBase }
+ */
+export async function cargarCalidad(temporada, ids) {
+  const porPersona = new Map();
+  const lista = [...new Set((ids || []).map(Number).filter(Boolean))];
+  if (!temporada?.id || !lista.length) return { porPersona, sinPermiso: false, sinBase: false };
+  for (let i = 0; i < lista.length; i += 150) {
+    for (let desde = 0; desde < 20000; desde += 1000) {
+      const { data, error } = await bon.from('bon_dia_persona').select('fecha,colaborador_id,calidad').eq('temporada_id', temporada.id).in('colaborador_id', lista.slice(i, i + 150)).order('fecha').range(desde, desde + 999);
+      if (error) {
+        if (error.code === '42501' || /permiso/i.test(error.message || '')) return { porPersona, sinPermiso: true, sinBase: false };
+        if (sinBase(error) || sinTabla(error) || /bon_dia_persona/.test(error.message || '')) return { porPersona, sinPermiso: false, sinBase: true };
+        throw new Error(error.message || 'No se pudo leer la calidad.');
+      }
+      for (const r of data || []) {
+        if (r.calidad == null) continue;
+        const m = porPersona.get(Number(r.colaborador_id)) || new Map();
+        m.set(String(r.fecha).slice(0, 10), Number(r.calidad)); porPersona.set(Number(r.colaborador_id), m);
+      }
+      if (!data || data.length < 1000) break;
+    }
+  }
+  return { porPersona, sinPermiso: false, sinBase: false };
+}
+/** Resumen de calidad de una persona en unas fechas: días con dato, promedio y días bajo el mínimo. */
+export function resumenCalidad(mapa, fechas) {
+  if (!mapa) return { dias: 0, prom: null, bajos: 0, porDia: [] };
+  const porDia = (fechas || [...mapa.keys()].sort()).map(f => ({ fecha: f, v: mapa.has(f) ? mapa.get(f) : null }));
+  const con = porDia.filter(d => d.v != null);
+  return { dias: con.length, prom: con.length ? con.reduce((a, d) => a + d.v, 0) / con.length : null, bajos: con.filter(d => d.v < CALIDAD_MINIMA - 1e-9).length, porDia };
+}
+export const pctCal = v => (v == null ? '—' : `${(Math.round(v * 1000) / 10).toLocaleString('es-CO')} %`);
+/** Personas de la temporada en Bonificaciones (para emparejar el Excel de calidad). Solo Administrador e Ingeniero (el servidor lo revisa). */
+export async function personasTemporada(temporada) {
+  const out = [];
+  for (let desde = 0; desde < 20000; desde += 1000) {
+    const { data, error } = await bon.from('bon_personas').select('*').eq('temporada_id', temporada.id).order('nombre').range(desde, desde + 999);
+    if (error) throw new Error(error.message || 'No se pudo leer la lista de personas de la temporada.');
+    out.push(...(data || [])); if (!data || data.length < 1000) break;
+  }
+  return out;
 }

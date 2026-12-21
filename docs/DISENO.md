@@ -1,4 +1,4 @@
-# Identidad visual · «Libro de producción de la finca» (v1.65.0)
+# Identidad visual · «Libro de producción de la finca» (v1.66.0)
 
 Cambio **solo visual**: no se tocó lógica, consultas, autenticación, permisos, roles, Supabase, variables de entorno ni notificaciones. Los colores de marca (verde `--primary`, dorado `--gold`, vino `--accent`) siguen siendo los mismos.
 

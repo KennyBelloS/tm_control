@@ -10,20 +10,22 @@ import { puedeEditar } from '../lib/roles';
 import { listarPersonasModulo } from '../lib/db';
 import { listarFormadoras, listarLineas } from '../lib/lineas';
 import { mesaVisible } from '../lib/mesa';
-import { listarFormaciones, cargarAnalisis, analizarFormacion, SEMAFORO, hoyISO, fLarga } from '../lib/formacion';
+import { listarFormaciones, cargarAnalisis, analizarFormacion, datosIngreso, cargarCalidad, SEMAFORO, hoyISO, fLarga } from '../lib/formacion';
 import ResumenForm from '../components/formacion/ResumenForm';
 import AsignarForm from '../components/formacion/AsignarForm';
 import DetalleForm from '../components/formacion/DetalleForm';
 import PlanHoy from '../components/formacion/PlanForm';
 const RutaForm = lazy(() => import('../components/formacion/RutaForm'));
 const MaterialForm = lazy(() => import('../components/formacion/MaterialForm'));
+const GuiaLectura = lazy(() => import('../components/formacion/academia/GuiaLectura'));
 const EscuelaForm = lazy(() => import('../components/formacion/academia/EscuelaForm'));
 const RecetasRamos = lazy(() => import('./Ramos').then(m => ({ default: m.RecetasRamos })));
 import '../styles/formacion.css';
 
+const CalidadForm = lazy(() => import('../components/formacion/CalidadForm'));
 const CurvaAprendizaje = lazy(() => import('../components/colaborador/CurvaAprendizaje'));
-const TABS = [['resumen', 'Seguimiento', 'fa-gauge'], ['plan', 'Plan de hoy', 'fa-list-check'], ['asignar', 'Personas en formación', 'fa-user-plus'], ['curva', 'Curva de aprendizaje', 'fa-chart-line'], ['aprende', 'Dojos', 'fa-graduation-cap'], ['ramos', 'Recetas de ramos', 'fa-seedling'], ['ruta', 'Ruta de formación', 'fa-route'], ['material', 'Material', 'fa-image']];
-const SIN_FILTROS = ['curva', 'aprende', 'ramos', 'ruta', 'material'];
+const TABS = [['resumen', 'Seguimiento', 'fa-gauge'], ['plan', 'Plan de hoy', 'fa-list-check'], ['asignar', 'Personas en formación', 'fa-user-plus'], ['curva', 'Curva de aprendizaje', 'fa-chart-line'], ['aprende', 'Dojos', 'fa-graduation-cap'], ['guia', 'Guía de lectura', 'fa-book-open'], ['ramos', 'Recetas de ramos', 'fa-seedling'], ['ruta', 'Ruta de formación', 'fa-route'], ['material', 'Material', 'fa-image']];
+const SIN_FILTROS = ['curva', 'aprende', 'guia', 'ramos', 'ruta', 'material'];
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const restar = (iso, d) => { const x = new Date(`${iso}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - d); return x.toISOString().slice(0, 10); };
 
@@ -49,6 +51,7 @@ export default function Formacion() {
   const [error, setError] = useState('');
   const [filtro, setFiltro] = useState({ formadora: '', linea: '', persona: '', proceso: '', estado: 'curso' });
   const [detalle, setDetalle] = useState(null);       // id de formación abierta en el panel
+  const [calidad, setCalidad] = useState(null);       // v1.66.0 · { porPersona, sinPermiso, sinBase } (la de Bonificaciones; se lee, no se copia)
 
   const recargar = useCallback(async () => {
     setError('');
@@ -57,12 +60,19 @@ export default function Formacion() {
       setPersonas(ps); setFormadoras(fs); setLineas(ls); setLista(fm);
       // se analizan las abiertas y las cerradas de los últimos 120 días (para comparar formadoras y ver resultados)
       const desde = restar(hoyISO(), 120);
-      const analizar = fm.filas.filter(f => f.estado === 'formacion' || String(f.fecha_inicio) >= desde);
+      const analizar = fm.filas.filter(f => f.fecha_inicio && (f.estado === 'formacion' || String(f.fecha_inicio) >= desde));   // v1.66: la etapa de flor nacional (sin fecha de formación) no se analiza
       setAvance('Leyendo el rendimiento…');
       setBase({ ...(await cargarAnalisis(analizar, ps, setAvance)), ids: new Set(analizar.map(f => f.id)) });
     } catch (e) { setError(e.message || 'No se pudo leer la formación.'); } finally { setAvance(''); }
   }, []);
   useEffect(() => { if (temporada) recargar(); }, [temporada, recargar]);
+  // v1.66.0 · Calidad: se lee después de lo demás (no frena la pantalla); si falla, el resto sigue igual
+  const recargarCalidad = useCallback(async () => {
+    if (!temporada || !lista) return;
+    try { setCalidad(await cargarCalidad(temporada, lista.filas.filter(f => f.estado === 'formacion' || f.estado === 'nacional' || (base?.ids.has(f.id))).map(f => f.persona_id))); }
+    catch { setCalidad({ porPersona: new Map(), sinPermiso: false, sinBase: true }); }
+  }, [temporada, lista, base]);
+  useEffect(() => { if (base) recargarCalidad(); }, [base, recargarCalidad]);
 
   const porId = useMemo(() => new Map(personas.map(p => [Number(p.id), p])), [personas]);
   const nombreFormadora = useMemo(() => new Map(formadoras.map(f => [Number(f.id), f.nombre])), [formadoras]);
@@ -75,6 +85,15 @@ export default function Formacion() {
       return { ...a, persona: p || { id: f.persona_id, nombre: `Código ${f.persona_id}` }, formadora: nombreFormadora.get(Number(f.formadora_id)) || 'Sin formador', linea: nombreLinea.get(Number(f.linea_id)) || 'Sin línea' };
     });
   }, [lista, base, porId, nombreFormadora, nombreLinea]);
+
+  // v1.66.0 · Etapa de flor nacional: ya ingresaron, todavía no cuentan en Formación (solo información)
+  const nacional = useMemo(() => {
+    if (!lista) return [];
+    const hoy = hoyISO();
+    return lista.filas.filter(f => f.estado === 'nacional').map(f => ({ f, ...datosIngreso(f, hoy), persona: porId.get(Number(f.persona_id)) || { id: f.persona_id, nombre: `Código ${f.persona_id}` },
+      formadora: nombreFormadora.get(Number(f.formadora_id)) || 'Sin formador', linea: nombreLinea.get(Number(f.linea_id)) || 'Sin línea' }))
+      .sort((a, b) => String(a.ingreso).localeCompare(String(b.ingreso)) || a.persona.nombre.localeCompare(b.persona.nombre));
+  }, [lista, porId, nombreFormadora, nombreLinea]);
 
   const visibles = useMemo(() => {
     // Persona: por nombre (sin importar tildes), código de empleado, ID o mesa («m5», «mesa 5» o «5»)
@@ -92,9 +111,9 @@ export default function Formacion() {
 
   const abierto = detalle != null ? todos.find(a => a.f.id === detalle) : null;
   const personaCurva = params.get('id') ? porId.get(Number(params.get('id'))) || null : null;
-  const ctx = { sesion, editar, personas, formadoras, lineas, recargar, abrir: setDetalle, irA, nombreFormadora, nombreLinea, hayDevoluciones: !!base?.hayDevoluciones, curva: base?.curva, sinBitacora: !!base?.sinBitacora };
+  const ctx = { sesion, editar, temporada, nacional, calidad, recargarCalidad, personas, formadoras, lineas, recargar, abrir: setDetalle, irA, nombreFormadora, nombreLinea, hayDevoluciones: !!base?.hayDevoluciones, curva: base?.curva, sinBitacora: !!base?.sinBitacora };
 
-  if (!temporada) return <Navigate to={`/aprendizaje${['ramos', 'aprende', 'ruta', 'material'].includes(tab) ? `?vista=${tab}` : ''}`} replace />;   // fuera de temporada vive la Formación · Aprendizaje
+  if (!temporada) return <Navigate to={`/aprendizaje${['ramos', 'aprende', 'guia', 'ruta', 'material'].includes(tab) ? `?vista=${tab}` : ''}`} replace />;   // fuera de temporada vive la Formación · Aprendizaje
 
   const nCurso = todos.filter(a => a.f.estado === 'formacion').length;
   return (
@@ -122,9 +141,11 @@ export default function Formacion() {
 
         {!SIN_FILTROS.includes(tab) && !base && !error && !lista?.sinTabla && <BloqueCargando alto={420} etiqueta={avance || 'Leyendo la formación…'} />}
         {tab === 'resumen' && base && <ResumenForm lista={visibles} todos={todos} filtro={filtro} ctx={ctx} />}
+        {tab === 'resumen' && base && <Suspense fallback={null}><CalidadForm lista={visibles} ctx={ctx} /></Suspense>}
         {tab === 'plan' && base && <PlanHoy lista={visibles} ctx={ctx} />}
         {tab === 'ruta' && <Suspense fallback={<BloqueCargando alto={420} etiqueta="Abriendo la ruta…" />}><RutaForm /></Suspense>}
         {tab === 'aprende' && <Suspense fallback={<BloqueCargando alto={360} etiqueta="Abriendo los dojos…" />}><EscuelaForm lista={todos} ctx={ctx} /></Suspense>}
+        {tab === 'guia' && <Suspense fallback={<BloqueCargando alto={420} etiqueta="Abriendo la guía…" />}><GuiaLectura /></Suspense>}
         {tab === 'ramos' && <Suspense fallback={<BloqueCargando alto={360} etiqueta="Abriendo la libreta…" />}><RecetasRamos incrustado /></Suspense>}
         {tab === 'material' && <Suspense fallback={<BloqueCargando alto={320} etiqueta="Abriendo el material…" />}><MaterialForm /></Suspense>}
         {tab === 'asignar' && (base || lista?.sinTabla) && <AsignarForm lista={visibles} todos={todos} ctx={ctx} sinTabla={!!lista?.sinTabla} />}

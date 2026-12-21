@@ -349,3 +349,41 @@ circle.fo-c-destacado{ fill:var(--fo-dest); } circle.fo-c-en_camino{ fill:#5fb87
 .fo-mat-visor img{ max-width:100%; max-height:80vh; object-fit:contain; border-radius:8px; }
 .fo-mat-visor figcaption{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13px; }
 @media (max-width:640px){ .fo-ruta-marco{ height:82vh; min-height:540px; border-radius:12px; } .fo-ed-temas{ grid-template-columns:1fr; } }
+
+/* ===== v1.66.0 · Etapa (formación / flor nacional), lista de nacional, línea de tiempo desde el ingreso y calidad ===== */
+.fo-etapa{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin:4px 0 14px; }
+.fo-etapa button{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:2px; align-items:center; text-align:left; padding:12px 14px; border-radius:14px; border:1.5px solid #dfe5df; background:#fff; cursor:pointer; font:inherit; color:inherit; }
+.fo-etapa button i{ grid-row:span 2; width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:#eef5ef; color:var(--primary); font-size:16px; }
+.fo-etapa button b{ font-size:14.5px; } .fo-etapa button small{ color:var(--fo-suave,#5d6b61); font-size:12.5px; }
+.fo-etapa button.on{ border-color:var(--primary,#166534); background:#f3f9f4; box-shadow:0 0 0 3px #16653418; }
+.fo-etapa button.on i{ background:var(--primary,#166534); color:#fff; }
+.fo-etapa button:focus-visible{ outline:3px solid var(--gold,#C9932B); outline-offset:2px; }
+.fo-nacional{ background:linear-gradient(180deg,#fbfaf3,#fff 60%); box-shadow:0 0 0 1px #eadfbf, 0 18px 34px -28px rgba(120,90,20,.35); }
+.fo-nacional .fo-cab h3 i{ color:#8a6a1c; }
+.fo-pasar{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.fo-pasar input{ font:inherit; font-size:14px; padding:6px 8px; border-radius:10px; border:1px solid #d6ddd6; }
+.fo-pasar .btn-primary{ padding:7px 12px; font-size:13px; white-space:nowrap; }
+.fo-tenue{ color:#9aa59c; }
+/* línea de tiempo desde el ingreso (detalle) */
+.fo-tl{ list-style:none; margin:6px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; counter-reset:tl; }
+.fo-tl li{ position:relative; padding:10px 12px 10px 14px; border-radius:14px; background:#f6f8f5; border-left:4px solid #c9d3ca; }
+.fo-tl li small{ display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--fo-suave,#5d6b61); font-weight:600; }
+.fo-tl li b{ display:block; font-size:16px; margin-top:2px; } .fo-tl li em{ display:block; font-style:normal; font-size:12.5px; color:var(--fo-suave,#5d6b61); }
+.fo-tl li.ingreso{ border-left-color:var(--gold,#C9932B); } .fo-tl li.nacional{ border-left-color:#B8925E; background:#fbf7ee; }
+.fo-tl li.formacion{ border-left-color:var(--primary-light,#2F9E4F); } .fo-tl li.fin{ border-left-color:var(--primary,#166534); } .fo-tl li.vacio{ opacity:.6; }
+/* calidad en formación */
+.fo-cal-dia{ display:inline-block; min-width:44px; padding:2px 7px; border-radius:999px; font-weight:700; font-size:12.5px; text-align:center; background:#e9f5ec; color:#166534; }
+.fo-cal-dia.bajo{ background:#fbe9ec; color:var(--vino,#A91D3A); }
+.fo-cal-panel .bon-carga{ margin-top:8px; }
+.fo-cal-panel > summary{ cursor:pointer; list-style:none; } .fo-cal-panel > summary::-webkit-details-marker{ display:none; }
+.fo-cal-panel > summary h3::after{ content:'▾'; margin-left:8px; color:var(--fo-suave,#5d6b61); font-size:13px; display:inline-block; transition:transform .2s; }
+.fo-cal-panel[open] > summary h3::after{ transform:rotate(180deg); }
+.fo-cal-panel h3 small{ font-weight:500; color:var(--fo-suave,#5d6b61); font-size:13px; }
+.fo-cal-tira{ display:flex; gap:3px; flex-wrap:wrap; } .fo-cal-tira .fo-cal-dia{ min-width:32px; padding:2px 4px; font-size:11.5px; }
+.fo-cal-dia.vacio{ background:#f1f3f0; color:#9aa59c; font-weight:500; }
+.fo-cal-subir{ margin-top:14px; padding-top:12px; border-top:1px dashed #d9dfd8; } .fo-cal-subir h4{ margin:0 0 6px; font-size:14.5px; } .fo-cal-subir h4 i{ color:var(--primary); }
+.fo-seguimiento{ margin:0 0 14px; } .fo-seguimiento h3{ margin:0 0 4px; font-size:15px; } .fo-seguimiento h3 i{ color:var(--primary); }
+.fo-cal-det{ margin:12px 0; } .fo-cal-det h4{ margin:0 0 6px; font-size:14.5px; } .fo-cal-det h4 i{ color:var(--primary); } .fo-cal-det h4 small{ font-weight:500; color:var(--fo-suave,#5d6b61); }
+.fo-cal-det .fo-cal-tira .fo-cal-dia{ min-width:54px; }
+.fo-nacional .fo-pasar{ min-width:300px; flex-wrap:nowrap; } .fo-nacional .fo-pasar input{ width:150px; flex:0 0 auto; }
+@media (max-width:760px){ .fo-nacional .fo-pasar{ min-width:0; flex-wrap:wrap; } }

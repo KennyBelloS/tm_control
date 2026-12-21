@@ -39,7 +39,7 @@ export default function Personas() {
   // Estado «En formación» (módulo Formación): quien tiene una formación abierta, con el día en que va
   const [enFormacion, setEnFormacion] = useState(new Map());
   useEffect(() => { let vivo = true; listarFormaciones().then(r => { if (!vivo) return; const hoy = hoyForm(), m = new Map();
-    for (const f of r.filas) if (f.estado === 'formacion') { const fe = fechasFormacion(f.fecha_inicio, Number(f.dias) || 10); m.set(Number(f.persona_id), { dia: Math.max(1, fe.filter(x => x <= hoy).length), n: fe.length, hasta: periodoFormacion(f).hasta }); }
+    for (const f of r.filas) if (f.estado === 'formacion') { const fe = fechasFormacion(f.fecha_inicio, Number(f.dias) || 10); m.set(Number(f.persona_id), { dia: Math.max(1, fe.filter(x => x <= hoy).length), n: fe.length, hasta: periodoFormacion(f).hasta }); } else if (f.estado === 'nacional' && f.fecha_ingreso) m.set(Number(f.persona_id), { nacional: true, desde: String(f.fecha_ingreso).slice(0, 10) });
     setEnFormacion(m); }).catch(() => {}); return () => { vivo = false; }; }, []);
   const [horasPorPersona, setHorasPorPersona] = useState(new Map());
   const [cargando, setCargando] = useState(true);
@@ -508,7 +508,7 @@ export default function Personas() {
                       <td>{horas < UMBRAL_POCA_ACTIVIDAD_HORAS
                         ? <span className="badge-poco-tiempo"><i className="fa-solid fa-triangle-exclamation"></i> {horas} h</span>
                         : <span>{horas} h</span>}</td>
-                      <td>{enFormacion.has(Number(p.id)) && p.activo ? <span className="status warning pe-formacion" title={`En formación hasta el ${enFormacion.get(Number(p.id)).hasta}`}><i className="fa-solid fa-graduation-cap"></i> En formación · día {enFormacion.get(Number(p.id)).dia}/{enFormacion.get(Number(p.id)).n}</span> : <span className={`status ${p.activo ? 'success' : 'danger'}`}>{p.activo ? 'Activa' : 'Inactiva'}</span>}{(() => { const r = retenciones.get(p.id); if (!r) return null;
+                      <td>{enFormacion.get(Number(p.id))?.nacional && p.activo ? <span className="status info pe-formacion" title={`Ingresó el ${enFormacion.get(Number(p.id)).desde.split('-').reverse().join('/')}; trabaja con flor nacional y todavía no cuenta en Formación`}><i className="fa-solid fa-seedling"></i> Flor nacional · desde {enFormacion.get(Number(p.id)).desde.slice(5).split('-').reverse().join('/')}</span> : enFormacion.has(Number(p.id)) && p.activo ? <span className="status warning pe-formacion" title={`En formación hasta el ${enFormacion.get(Number(p.id)).hasta}`}><i className="fa-solid fa-graduation-cap"></i> En formación · día {enFormacion.get(Number(p.id)).dia}/{enFormacion.get(Number(p.id)).n}</span> : <span className={`status ${p.activo ? 'success' : 'danger'}`}>{p.activo ? 'Activa' : 'Inactiva'}</span>}{(() => { const r = retenciones.get(p.id); if (!r) return null;
                         if (r.tipo === 'conservar') return <small className="pe-reten ok" title="Se canceló la eliminación"><i className="fa-solid fa-shield"></i> Se conserva</small>;
                         if (r.tipo === 'vencida') return <small className="pe-reten mal"><i className="fa-solid fa-clock"></i> Plazo cumplido</small>;
                         if (r.tipo === 'plazo') return <small className="pe-reten" title={`Se pide confirmar la eliminación el ${r.limite}`}><i className="fa-regular fa-clock"></i> {r.dias > 45 ? `${Math.round(r.dias / 30)} meses` : `${r.dias} días`} para eliminar</small>;

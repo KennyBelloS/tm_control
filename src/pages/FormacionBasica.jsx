@@ -12,8 +12,9 @@ const RecetasRamos = lazy(() => import('./Ramos').then(m => ({ default: m.Receta
 const EscuelaForm = lazy(() => import('../components/formacion/academia/EscuelaForm'));
 const RutaForm = lazy(() => import('../components/formacion/RutaForm'));
 const MaterialForm = lazy(() => import('../components/formacion/MaterialForm'));
+const GuiaLectura = lazy(() => import('../components/formacion/academia/GuiaLectura'));
 
-export const TABS_BASICA = [['ramos', 'Recetas de ramos', 'fa-seedling'], ['aprende', 'Dojos', 'fa-graduation-cap'], ['ruta', 'Ruta de formación', 'fa-route'], ['material', 'Material', 'fa-image']];
+export const TABS_BASICA = [['ramos', 'Recetas de ramos', 'fa-seedling'], ['aprende', 'Dojos', 'fa-graduation-cap'], ['guia', 'Guía de lectura', 'fa-book-open'], ['ruta', 'Ruta de formación', 'fa-route'], ['material', 'Material', 'fa-image']];
 
 /**
  * FORMACIÓN · APRENDIZAJE (fuera de temporada). Temas sencillos para aprender y repasar cuando no hay temporada de bonificaciones:
@@ -48,6 +49,7 @@ export default function FormacionBasica() {
         <Suspense fallback={<BloqueCargando alto={360} etiqueta="Abriendo…" />}>
           {tab === 'ramos' && <RecetasRamos incrustado />}
           {tab === 'aprende' && <EscuelaForm lista={[]} ctx={ctx} />}
+          {tab === 'guia' && <GuiaLectura />}
           {tab === 'ruta' && <RutaForm />}
           {tab === 'material' && <MaterialForm />}
         </Suspense>

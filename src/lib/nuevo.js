@@ -5,6 +5,10 @@
 export const DIAS_NUEVO = 2;
 /** id → versión en que llegó. Las claves de módulos del menú (ayuda, resumenes…) son las mismas del Sidebar. */
 export const FUNCIONES_NUEVAS = {
+  'formacion-ingreso': '1.66.0',        // dos fechas (ingreso y formación), etapa de flor nacional, seguimiento desde el ingreso
+  'formacion-calidad': '1.66.0',        // calidad de Bonificaciones dentro de Formación (leer o subir el Excel)
+  'guia-lectura': '1.66.0',             // Guía de lectura: manual v2.3 + lo que explica cada dojo, sin preguntas
+  'formacion-ruta': '1.65.1',           // arreglo: la Ruta de formación vuelve a verse en la app publicada
   'dojos-presentacion': '1.65.0',       // presentación y PDF de los 10 dojos, cartilla renovada, sin audios
   'guia-formacion-ramos': '1.64.1',      // video guía de Formación: Parte 7 (Recetas de ramos y Aprendizaje)
   'formacion-aprendizaje': '1.64.0',     // Formación · Aprendizaje (fuera de temporada) con Recetas de ramos dentro
