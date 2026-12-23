@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { pct, puntos, MIN_AUDITORIAS, DIAS_SIN_AUDITAR, ESCALA } from '../../lib/indirectos/analisisInd';
 import { nf, fCorta, Clase, BarraPct } from './comunInd';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const ORDEN = {
   conformidad: (a, b) => (a.conformidad ?? 2) - (b.conformidad ?? 2),
@@ -46,6 +47,7 @@ export default function OperariosInd({ operarios, lista, abrirPersona }) {
 
 /** Panel lateral de una persona: su línea de tiempo de auditorías, lo que reincide y una recomendación concreta. */
 export function DetalleOperario({ o, onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   if (!o) return null;
   const aud = [...o.auditorias].reverse();
   const W = Math.max(680, o.auditorias.length * 24), H = 120;

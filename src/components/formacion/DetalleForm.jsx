@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ESTADOS, PROCESOS, fCorta, fLarga, pctTono, actualizarFormacion, cerrarFormacion, reabrirFormacion, borrarFormacion, datosIngreso, diasHabiles, resumenCalidad, pctCal, CALIDAD_MINIMA, hoyISO } from '../../lib/formacion';
+import { ESTADOS, PROCESOS, fCorta, fLarga, pctTono, actualizarFormacion, cerrarFormacion, reabrirFormacion, borrarFormacion, datosIngreso, diasHabiles, resumenCalidad, pctCal, CALIDAD_MINIMA, hoyISO, fDesv } from '../../lib/formacion';
 import { avisar } from '../../lib/avisos';
 import { ChipSemaforo } from './ResumenForm';
 import { useAncho } from './CohorteForm';
 import { mesaVisible } from '../../lib/mesa';
 import BitacoraForm from './BitacoraForm';
 import { PlanPersona } from './PlanForm';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const H = 210, M = { t: 18, r: 10, b: 28, l: 40 };
 
 /** Panel de una persona: su día a día, por qué tiene ese color, la proyección y los botones para decidir. */
 export default function DetalleForm({ a, ctx, onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const { f, persona } = a;
   const [ed, setEd] = useState({ formadora_id: f.formadora_id ?? '', linea_id: f.linea_id ?? '', dias: f.dias, nota: f.nota || '', fecha_inicio: String(f.fecha_inicio).slice(0, 10), fecha_ingreso: f.fecha_ingreso ? String(f.fecha_ingreso).slice(0, 10) : '', proceso: f.proceso });
   const [guardando, setGuardando] = useState(false);
@@ -54,7 +56,7 @@ export default function DetalleForm({ a, ctx, onCerrar }) {
         <div className={`fo-diag fo-s-${a.semaforo}`}><ChipSemaforo s={a.semaforo} /><ul>{a.razones.map(r => <li key={r}>{r}</li>)}</ul>{a.accion && <p><i className="fa-solid fa-lightbulb"></i> <b>Sugerencia:</b> {a.accion.t}.</p>}</div>
 
         <div className="fo-mini-kpis">
-          <div><small>Último día</small><b>{a.ultimo ? `${a.ultimo.rend} t/h` : '—'}</b><em>{a.ultimoMeta ? `${a.ultimoMeta.pct} % de lo esperado` : 'sin mínimo aún'}</em></div>
+          <div><small>Último día</small><b>{a.ultimo ? `${a.ultimo.rend} t/h` : '—'}</b><em>{a.ultimoMeta ? `${a.ultimoMeta.pct} % de lo esperado (${fDesv(a.ultimoMeta.desv)} t/h)` : 'sin mínimo aún'}</em></div>
           <div><small>Tendencia</small><b>{a.pendiente == null ? '—' : `${a.pendiente > 0 ? '+' : ''}${a.pendiente}`}</b><em>t/h por día</em></div>
           <div><small>Proyección día {a.n}</small><b>{a.proy ?? '—'}</b><em>estándar {a.estandar ?? '—'} t/h</em></div>
           <div><small>Días trabajados</small><b>{a.trabajados} / {a.diaActual}</b><em>{a.ausencias ? `${a.ausencias} sin registro` : 'sin faltas'}</em></div>
@@ -76,10 +78,10 @@ export default function DetalleForm({ a, ctx, onCerrar }) {
         <p className="fo-nota-graf"><i className="fo-l-esp"></i> Lo esperado cada día (Configuración → Curva de aprendizaje: el último día llega al 80 % de la meta). Las barras con código temporal salen del código con que trabajó.</p>
 
         {(cal.dias > 0 || calNac?.dias > 0) && <div className="fo-cal-det"><h4><i className="fa-solid fa-clipboard-check"></i> Calidad de cada día <small>(de Bonificaciones → Calidad)</small></h4>
-          <div className="fo-cal-tira">{cal.porDia.map((d, i) => <span key={d.fecha} title={`Día ${i + 1} · ${fCorta(d.fecha)}: ${d.v == null ? 'sin dato' : pctCal(d.v)}`} className={`fo-cal-dia ${d.v == null ? 'vacio' : d.v < CALIDAD_MINIMA ? 'bajo' : ''}`}>D{i + 1} {d.v == null ? '·' : `${Math.round(d.v * 100)}%`}</span>)}</div>
+          <div className="fo-cal-tira">{cal.porDia.map((d, i) => <span key={d.fecha} title={`Día ${i + 1} · ${fCorta(d.fecha)}: ${d.v == null ? 'sin dato' : pctCal(d.v)}${ctx.calidad?.dePareja?.get(Number(persona.id))?.has(d.fecha) ? ' · calidad de la pareja (el bonchador de ese día)' : ''}`} className={`fo-cal-dia ${d.v == null ? 'vacio' : d.v < CALIDAD_MINIMA ? 'bajo' : ''} ${ctx.calidad?.dePareja?.get(Number(persona.id))?.has(d.fecha) ? 'par' : ''}`}>D{i + 1} {d.v == null ? '·' : `${Math.round(d.v * 100)}%`}</span>)}</div>
           {calNac?.dias > 0 && <p className="fo-nota-graf"><span>En flor nacional: {calNac.dias} {calNac.dias === 1 ? "día" : "días"} con dato, promedio {pctCal(calNac.prom)}.</span></p>}</div>}
         <BitacoraForm a={a} ctx={ctx} />
-        <PlanPersona a={a} />
+        <PlanPersona a={a} irA={v => { onCerrar(); ctx.irA(v); }} />
 
         <div className="fo-panel-links">
           <Link className="btn-secondary" to={`/colaborador?id=${persona.id}`}><i className="fa-solid fa-id-card-clip"></i> Su TIC completo</Link>

@@ -250,3 +250,6 @@
   .ac-flip{ height:160px; }
 }
 @media (prefers-reduced-motion:reduce){ .ac *{ animation:none !important; transition:none !important; } }
+
+/* v1.69.1 · visor de láminas: cabe entre la hora del iPhone y la barra de abajo */
+.ac-visor{ padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px); }

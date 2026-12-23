@@ -1,3 +1,4 @@
+import { recargarLimpio } from '../lib/actualizacionApp';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { alternarMenu } from '../lib/ajustesUI';
@@ -226,7 +227,7 @@ export default function Sidebar({
         {grupo('Gestión', gestion)}
         {grupo('Técnico', tecnicos)}
       </nav>
-      <p className="rail-version" title="Versión de la aplicación que se está ejecutando">v{versionActual()}</p>
+      <button type="button" className="rail-version" title="Versión que se está ejecutando. Tócala para bajar la última versión (como Ctrl + Shift + R, sin cerrar la sesión)" onClick={() => { if (window.confirm(`Estás en la versión ${versionActual()}.\n\n¿Bajar la última versión publicada y recargar? No se cierra la sesión ni se pierde nada.`)) recargarLimpio(); }}>v{versionActual()} <i className="fa-solid fa-rotate"></i></button>
     {tip && <div className="rail-tip" style={{ top: tip.y }} role="tooltip">{tip.texto}</div>}
     </aside>;
 }

@@ -394,3 +394,8 @@ html[data-tema="oscuro"] .rm-guia-tit b{ color:var(--rm-tinta); }
 /* Dentro de otro módulo (Formación) */
 .rm-incrustado{ margin-top:4px; }
 .rm-barra-acc{ display:flex; justify-content:flex-end; margin:0 0 12px; }
+
+/* v1.69.1 · TELÉFONOS: guía paso a paso y visor de fotos por debajo de la hora del iPhone */
+.rm-guia{ padding-top:env(safe-area-inset-top, 0px); }
+.rm-visor{ padding-top:calc(20px + env(safe-area-inset-top, 0px)); padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+.rm-hoja{ padding-bottom:env(safe-area-inset-bottom, 0px); }

@@ -197,6 +197,12 @@ El **Formador de empaque** registra lo del día (horas, tiempos muertos, rendimi
 
 **Calidad en Formación (v1.66.0).** Es la **misma calidad de Bonificaciones → Calidad** (el % de cada día). Si ya se subió allá, Formación solo la lee: en *Seguimiento* → «Calidad en la formación» (plegada) se ve por persona los días con dato, el promedio, los días bajo 70 % y el % de cada día de formación; en el detalle de cada persona, la tarjeta **Calidad** y el % de cada día. Si no se ha subido, el **Administrador** o el **Ingeniero** pueden subir el Excel de calidad desde ahí mismo (FECHA, CODIGO o NOMBRE y %): queda guardado en Bonificaciones (el mismo dato que se paga) y reemplaza la calidad de esos días. Supervisor y Formador solo ven el % (no ven dinero ni horas). Solo hay calidad de quien está en la lista de personas de Bonificaciones de la temporada.
 
+**Control por formador (v1.67.0).** Pestaña *Control por formador*: la matriz del cuaderno del formador. Una tabla por **formador** y por **grupo** (las personas que se pusieron en formación el mismo día): filas = personas, columnas = fechas, y **arriba de cada fecha el día de curva** (Día 1, Día 2…). La fila «Esperado (curva)» trae lo que se espera cada día. Cada celda es el rendimiento de ese día (t/h) con su % de lo esperado (verde ≥ 100 %, dorado 90–99 %, rojo vino < 90 %), las devoluciones («dev») y con quién trabajó si cambió de pareja. Lo que no tiene dato lo dice: **Sin dato**, **No vino**, **Festivo**, **Nacional**. Al lado va la **curva de aprendizaje del grupo** (la punteada es lo esperado; pasa el dedo o el mouse por un nombre para resaltarlo). Toca una celda o un nombre para abrir el detalle. Filtros: **Formador** y **Grupo (día que entró)**, que muestra los grupos de ese formador.
+
+**Parejas en formación (v1.67.0).** Una persona de **clasificación** que trabaja en pareja toma, ese día, el **rendimiento y las devoluciones del bonchador** con el que clasificó (la misma regla del TIC). La pareja es la de *Líneas* (la tabla de asignaciones bonchador–clasificador, que queda guardada y entra en las copias). También se puede poner o cambiar desde la bitácora del día: «Pareja de este día (bonchador con el que clasificó)». Si ese día no tiene pareja ni producción propia, sale **Sin dato**; si el bonchador no tiene producción ese día, también lo dice.
+
+**Festivos (v1.67.0).** Un festivo **no es día de curva** salvo que la persona lo haya trabajado (producción, pareja, código temporal o bitácora que diga que vino). Así un festivo sin trabajo ya no cuenta como falta ni corre el «Día N».
+
 ### Dojos: presentación, PDF y cartilla (Formación y Formación · Aprendizaje)
 
 **Quién lo ve:** Administrador, Ingeniero, Supervisor y Formador (los dos módulos de Formación).
@@ -616,6 +622,91 @@ La campana avisa a cada persona, una sola vez por versión, que hay novedades.
 - `npm run verificar-secretos` revisa que no haya llaves escritas en el proyecto y que `.gitignore` proteja los `.env`.
 
 ## Historial de cambios
+
+### Versión 1.70.4 — 23/12/2026 · Hora de los datos en el Dashboard (≈ 1 día)
+- **Dashboard → tarjeta «Total Tallos» del Turno Actual:** donde decía «Última carga por hora» ahora sale **la hora de los datos** (por ejemplo «🕒 11:00 a. m.»): hasta dónde llega la última carga del turno. Si hoy no hay cargas, dice «Sin cargas hoy». Igual en la vista de presentación del Dashboard.
+- Sin SQL nuevo (la hora ya venía en los datos del turno).
+
+### Versión 1.70.3 — 23/12/2026 · Tabla estándar descargable y arreglo de «unsupported color function» (≈ 1 día)
+- **Configuración → Curva de aprendizaje:** debajo de la tabla de **Boncheo** y de la de **Clasificación** está la fila **«Descargar esta tabla»** (Imagen, PDF, Word y Excel). Descarga **lo que está en pantalla**, aunque todavía no se haya guardado.
+- **La tabla estándar, muy visual:** el sello **«Estándar»**, una franja con las cifras clave (meta del bonchador o clasificador, días de formación, el último día con sus tallos por hora y su % de la meta, y la calidad mínima), y la tabla con las mismas columnas de Configuración: Día · % mín. calidad (en píldora) · % mín. rendimiento (con su barra) · Rendimiento mín. esperado (con su barra y el número grande). El último día va resaltado.
+- **Arreglado: «Attempting to parse an unsupported color function "color"»** al descargar en imagen o PDF (salía sobre todo en Firefox). Ahora también se convierten los colores de los adornos de la pantalla (::before/::after) y los de texto; y si aun así la descarga encuentra un color que no entiende, se reintenta sola revisando todos los estilos. Sirve para TODAS las descargas de imagen y PDF de la app.
+- Sin SQL nuevo.
+
+### Versión 1.70.2 — 23/12/2026 · Ficha «Rendimientos esperados» descargable (≈ 1 día)
+- **Nueva ficha «Rendimientos esperados · Curva de aprendizaje de N días»** (los días salen de la curva guardada; con 10 días dice «de 10 días»), con el logo y la fecha.
+- **Filtros:** **Ver: Tabla / Curva / Las dos** (empieza en Tabla) y **Labor: Las dos / Clasificación / Boncheo**. El subtítulo dice qué labor es.
+- **La tabla** tiene las mismas columnas de Configuración: Día · % mín. calidad · % mín. rendimiento · Rendimiento mín. esperado (tallos/h, con su barra). El último día va resaltado. **La curva** muestra los tallos por hora esperados día a día con la meta de cada labor.
+- **Se descarga en Imagen, PDF, Word y Excel**, con lo que esté elegido en los filtros (solo la tabla, solo la curva o las dos; una labor o las dos). El Excel trae las tablas lado a lado con barras de color (y la curva como imagen si se eligió) y una hoja «Datos» en filas.
+- **Dónde está:** en **Configuración → Curva de aprendizaje**, debajo de las tablas, y en **Formación → Curva de aprendizaje**, arriba. Va plegada hasta que se abre. Muestra lo guardado: si se cambian las tablas, hay que guardarlas y volver a abrir la ficha.
+- Sin SQL nuevo. Se agregó la librería `docx` (solo se descarga al pedir el Word).
+
+### Versión 1.70.1 — 23/12/2026 · Matriz de curva de aprendizaje: curva grande y descarga (≈ 1 día)
+- **Formación → Control por formador:** arriba hay un selector **«Curva: Al lado / Grande, debajo de la matriz»**. Con «Grande», la curva de aprendizaje de cada grupo (y la de «Todas juntas») va a todo lo ancho, debajo de su matriz. La app recuerda la elección en ese dispositivo.
+- **Descargar en imagen o PDF:** cada grupo tiene sus botones **Imagen** y **PDF**, y arriba están los de **todos los grupos** (o de «Todas juntas»). El archivo trae la matriz completa (todas las columnas, aunque en pantalla haya que mover hacia los lados), la curva grande debajo, el nombre del formador, la fecha de corte y qué significa cada color. Los archivos salen con el nombre del formador y del grupo.
+- En la curva, las personas ya no usan el dorado, que es el color de la línea de «Esperado».
+- **Arreglado en todas las descargas de imagen o PDF de la app:** algunos colores modernos de la pantalla hacían que la descarga se cancelara sin avisar; ahora se convierten antes de tomar la foto. Los dibujos (curvas y gráficos) ya no salen recortados.
+- Sin SQL nuevo.
+
+### Versión 1.70.0 — 22/12/2026 · Plan de trabajo, Material y tablero de formadores (≈ 1 día)
+- **Plan de trabajo (en el seguimiento de cada persona):** ahora son 9 días con nombre («Bienvenida a la posco», «Conocer la flor», «Primer día con exportación», «Hazlo tú y explícamelo», «Calidad primero», «Ritmo y precisión», «Cada vez más solo», «Menos ayuda, más confianza», «Día de cierre»). Cada día trae su etapa de la Instrucción de trabajo (Preparar · Presentar · Comprobar · Seguimiento), la meta del día (con lo esperado y lo que hizo), cómo enseñar ese día, el dojo que lo acompaña y una pregunta para hacerle a la persona. Arriba, una franja muestra en qué etapa va.
+- **Cada tema dice qué es:** al lado del nombre va una línea que lo explica y, al tocarlo, se abre su ficha con sus pasos. La **Conversación de 7 pasos** es la forma de dar retroalimentación sin regañar (intención clara, prepararse, conexión, el hecho, preguntas poderosas, acuerdos y validarlos), con un ejemplo en cada paso. También tienen su ficha la **Ayuda frecuente** (4 pasos, conformidad y rendimiento parcial) y la **Hoja de desglose** de clasificación y de boncheo (pasos, puntos clave y razones). Todo sale de las fichas de la Ruta de formación y de los dos videos de Material. En la bitácora, cada tema también dice qué es.
+- **Plan de hoy:** cada persona muestra el nombre de su día, la etapa, la meta de hoy, los temas (que se tocan para ver qué son) y la pregunta del día.
+- **Material, renovado:** «La caja de herramientas del formador»: las 4 fichas (Instrucción de trabajo, 7 pasos, ayuda frecuente y hoja de desglose), una **calculadora de la ayuda frecuente** (conformidad de la muestra y rendimiento parcial, con el mínimo), los dos videos con **lo que dicen, línea por línea** (al tocar una línea el video va a ese momento), la **lista de verificación** de cada labor para marcar en pantalla, el plan de 9 días de un vistazo y accesos a Dojos, Guía de lectura, Ruta y el PDF de los dojos.
+- **Tableros → «Formadores» (nuevo):** cómo le va a cada formador con su gente. Arriba: personas en meta, en formación, % de lo esperado, aprobación y el semáforo de todos. Luego la comparación entre formadores y una tarjeta por formador con su semáforo, % de lo esperado y desviación, día promedio en que llegan al estándar, calidad, bitácora al día, aprobación, devoluciones, la curva del grupo y sus personas (al tocar una se abre su seguimiento en Formación). Se puede ver solo lo de ahora o también las cerradas de los últimos 120 días, y filtrar por labor. **Se descarga** en Excel (formadores, personas, día a día y cómo se calcula), en imagen o en PDF. Lo ven Administrador, Ingeniero, Supervisor y Formador; necesita temporada activa. Las reglas de cada número están en pantalla.
+- **Video guía de Formación:** nueva **Parte 8 · Lo nuevo de Formación** (ingreso y flor nacional, control por formador y parejas, plan de trabajo, plan de hoy, Material y el tablero de formadores) y resumen nuevo. Se abre una vez más para que lo vean.
+- **Arreglado:** en Curva de aprendizaje la palabra «Mostrar» quedaba tapada.
+- Sin SQL nuevo.
+
+### Versión 1.69.1 — 22/12/2026 · Dojos, Guía de lectura y ventanas en el teléfono (Android y iPhone) (≈ 1 día)
+- **Botón «atrás» del teléfono:** ahora cierra la ventana que esté abierta (la presentación de los Dojos, una lección, el certificado, la cartilla, el visor de la Guía de lectura, el detalle de una persona, el editor del día, el menú, los visores de fotos y recetas, las fichas de Bonificaciones, etc.) en vez de sacarlo del módulo. Si hay una ventana encima de otra, se cierran de a una.
+- **iPhone con la app instalada:** las barras de arriba (con la ✕ para salir) quedaban debajo de la hora y la batería, donde el iPhone no deja tocar. Ahora empiezan por debajo.
+- **Guía de lectura:** «Ampliar» agranda de verdad la página del manual (casi 3 veces en el teléfono) y se mueve con el dedo hacia los lados y hacia abajo; «Ajustar» la vuelve a su tamaño.
+- **Dojos · Presentar con el teléfono acostado:** la diapositiva sale completa, con su diseño de pantalla ancha y del tamaño de la pantalla (antes se cortaba). En el iPhone no sale el botón de pantalla completa, porque el iPhone no lo permite para páginas.
+- **Dojos · Leer y Guía de lectura en el teléfono:** se dibujan completas desde el principio (antes, para ir rápido, se dibujaban por partes y en algunos teléfonos quedaban partes en blanco). El índice ahora cae en el capítulo exacto.
+- Revisadas en un teléfono de 360 px las pestañas de Formación y los módulos principales: nada se sale de la pantalla. Sin SQL nuevo.
+
+### Versión 1.69.0 — 22/12/2026 · Parejas por día en Formación (≈ 1 día)
+- En **Formación → Control por formador** hay una tercera vista, **«Parejas por día»**: cada fila es una pareja bonchador + clasificador asignada ese día (en Líneas o en la bitácora) donde al menos uno de los dos está en formación.
+- Muestra la fecha, el bonchador, el clasificador (marca quién está «en formación»), el **rendimiento de la pareja** y sus **devoluciones** (son los del bonchador ese día, la misma regla del TIC), y para la persona en formación su día de curva, la desviación (+/−) y el %.
+- Arriba se elige **un día exacto** (o todos); con un día elegido sale el total del día (rendimiento promedio y devoluciones). Abajo, plegado, el **Resumen por pareja**: días juntos, desde–hasta, rendimiento promedio y devoluciones totales.
+- Ahora también se ven las parejas cuando la persona en formación es el **bonchador** (con qué clasificador trabajó). Su rendimiento sigue siendo el suyo.
+- Si no hay dato se dice «Sin dato»; si no hubo parejas, un aviso honesto. No necesita SQL nuevo: lee la tabla de parejas que ya existe (`asignaciones_clasificador`, base principal).
+- **SQL:** se quitaron los archivos «TODO_BASE…». Ahora se entrega solo lo que cambia: `supabase/MODIFICACIONES_BASE_BONIFICACIONES.sql` (fecha de ingreso y flor nacional de la v1.66). En la base principal no hay nada que correr.
+
+### Versión 1.68.1 — 22/12/2026 · En Formación todo depende de la pareja (también la calidad) y SQL en un solo archivo por base (≈ 1 día)
+
+- **Calidad con pareja:** en Formación, el día que un clasificador trabaja con un bonchador toma también la **calidad** del bonchador (como el rendimiento y las devoluciones). Si el bonchador no tiene calidad ese día, queda la suya. Se marca con una raya azul y lo dice al pasar el dedo. La liquidación de Bonificaciones no cambia.
+- **Todo el SQL en dos archivos**, uno por base, que se pueden correr completos las veces que sea (no borran ni duplican nada):
+  - Base de **BONIFICACIONES:** `supabase/TODO_BASE_BONIFICACIONES.sql`.
+  - Base **PRINCIPAL:** `supabase/TODO_BASE_PRINCIPAL.sql`.
+
+### Versión 1.68.0 — 22/12/2026 · Ingreso y comienzo de formación, persona nueva, desviación y grupos por día de ingreso (≈ 1 día)
+
+- **Dos fechas arriba al poner en formación:** «Ingresó el» y «Comenzó formación el»; desde el comienzo corren los días de formación. Si todavía está con flor nacional, se marca la casilla y queda solo la fecha de ingreso.
+- **Persona nueva:** se busca en la base de datos por nombre, código o Emp.Cod; si no está, «Agregar … como persona nueva» la crea en Personas (con su Emp.Cod si ya lo tiene, o sin código para unirla después con «Unir personas»).
+- **Desviación:** cada día muestra cuánto hizo de más o de menos frente a lo esperado (**+5** / **−5** t/h), en el Control por formador, la bitácora y el detalle, con su promedio.
+- **Filtros:** «Bonchadores / clasificadores» (los dos, solo bonchadores o solo clasificadores) y **Grupo = el día que ingresó** (todas las fechas o una).
+- **Control por formador:** los días entre el ingreso y el comienzo salen como **Nacional · sin formación**; las personas que siguen en flor nacional también aparecen; «**No registrado**» (sin producción ni bitácora) se distingue de «Sin dato»; nueva vista **Todas juntas** (todas alineadas por día de curva).
+- Sin SQL nuevo.
+
+### Versión 1.67.0 — 22/12/2026 · Control por formador (matriz + curva), parejas en formación y festivos (≈ 1 día)
+
+- **Control por formador:** matriz por formador y grupo (día que entraron) con «Día N de curva» arriba de cada fecha, el esperado, el rendimiento y % de cada día, devoluciones y pareja, y la curva de aprendizaje del grupo al lado. Nuevo filtro **Grupo (día que entró)**.
+- **Parejas:** en formación, el clasificador en pareja toma ese día el rendimiento y las devoluciones del bonchador (como en el TIC). La pareja es la de Líneas (queda guardada) y se puede poner desde la bitácora del día. Sin dato, lo dice.
+- **Festivos:** no son día de curva salvo que se trabajen (ya no cuentan como falta).
+- Las pestañas de Formación quedan en una sola fila que se desliza.
+- Sin SQL nuevo.
+
+### Versión 1.66.2 — 21/12/2026 · «Ctrl + Shift + R» en el teléfono (≈ 1 día)
+
+- **Bajar la última versión desde el teléfono:** al final del menú, toca el número de la versión (por ejemplo «v1.66.2»). La app borra su copia guardada y baja la última versión publicada, como Ctrl + Shift + R en el computador. **No cierra la sesión ni borra datos.** En la pestaña *Ruta de formación* está el mismo botón: «¿Se ve en blanco en el teléfono? Bajar la última versión y recargar».
+- Para saber si un teléfono ya tiene la versión nueva, mira el número al final del menú.
+- La Ruta de formación se carga apenas se abre la pestaña (antes esperaba a verse en pantalla).
+
+### Versión 1.66.1 — 21/12/2026 · Arreglo: la «Ruta de formación» en blanco en los teléfonos (≈ 1 día)
+
+- En los teléfonos (y en cualquier equipo con la app instalada) la **Ruta de formación** quedaba en blanco: la parte de la app que trabaja sin internet respondía la página de las fichas con la pantalla principal de la app, que no se deja mostrar dentro de otra. Ahora esa parte deja pasar sin cambio las páginas de Formación, los videos guía y cualquier archivo. La app se actualiza sola al abrirla; no hay que reinstalar ni borrar nada.
 
 ### Versión 1.66.0 — 21/12/2026 · Flor nacional y fecha de ingreso, seguimiento desde el ingreso, calidad en Formación y Guía de lectura (≈ 1 día)
 

@@ -10,6 +10,7 @@ import { instantaneaTIC } from '../../lib/credencialSnapshot';
 import { fechaLocalISO } from '../../lib/efectos';
 import { puedeVer } from '../../lib/roles';
 import { useSesion } from '../../lib/useSesion';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const restante = ms => { if (ms <= 0) return 'vencida'; const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min ${String(s % 60).padStart(2, '0')} s`; };
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -100,6 +101,7 @@ function PuestoConsulta({ personas, tablero, sinActivar, onSinActivar }) {
 }
 
 export default function CredencialQR({ personas, inicial, tablero, modoInicial = 'persona', onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [texto, setTexto] = useState(''), [sel, setSel] = useState(() => (inicial ? [inicial] : [])), [dur, setDur] = useState('h8');
   const alc = ['rendimiento', 'equipo'], [modo, setModo] = useState(modoInicial), [sinAct, setSinAct] = useState(false), auto = useRef(false);
   const [hechas, setHechas] = useState([]), [revocadas, setRevocadas] = useState([]), [trabajando, setTrabajando] = useState(false), [error, setError] = useState(''), [lista, setLista] = useState(null), [ahora, setAhora] = useState(Date.now());

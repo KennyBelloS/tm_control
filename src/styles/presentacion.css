@@ -259,3 +259,24 @@ html.pr-abierta{ overflow:hidden; }
   .pr-print-body .pr-toca, .pr-print-body .pr-ej-ver{ display:none; }
   .pr-print-body .cu-anat-chips, .pr-print-body .cu-puntos, .pr-print-body input[type=range]{ display:none; }
 }
+
+/* v1.69.1 · TELÉFONOS: barra por debajo de la hora/batería del iPhone (app instalada), bordes con muesca en horizontal,
+   sin «rebote» hacia la página de atrás, y en el modo Leer sin content-visibility (en iPhone dejaba diapositivas en blanco
+   y hacía que el índice saltara a otro lado). */
+.pr-barra{ padding-top:calc(10px + env(safe-area-inset-top, 0px)); padding-left:max(14px, env(safe-area-inset-left, 0px)); padding-right:max(14px, env(safe-area-inset-right, 0px)); }
+.pr-control{ padding-left:max(14px, env(safe-area-inset-left, 0px)); padding-right:max(14px, env(safe-area-inset-right, 0px)); }
+.pr-escenario, .pr-leer{ overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.pr-leer{ padding-bottom:calc(60px + env(safe-area-inset-bottom, 0px)); }
+@media (pointer:coarse), (max-width:760px){ .pr-leer .pr-slide{ content-visibility:visible; contain-intrinsic-size:none; } }
+@media (max-width:520px){ .pr-barra{ gap:6px; padding-left:max(8px, env(safe-area-inset-left, 0px)); padding-right:max(8px, env(safe-area-inset-right, 0px)); } .pr-barra .pr-btn.texto span{ display:none; } }
+/* teléfono acostado: la diapositiva se dibuja con su diseño de pantalla ancha (960×540) y se achica para que quepa entera
+   (escala en PresentacionDojos.jsx; solo transform). Las barras se vuelven más delgadas. */
+@media (orientation:landscape) and (max-height:500px){
+  .pr-barra{ padding-top:calc(4px + env(safe-area-inset-top, 0px)); padding-bottom:4px; } .pr-barra-t{ display:none; }
+  .pr-control{ padding-top:4px; padding-bottom:calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .pr-modo-presentar .pr-escenario{ padding:4px; place-items:center; overflow:hidden; }
+}
+.pr-escalada .pr-marco{ flex:none; }
+.pr-escala{ width:960px; transform-origin:top left; }
+.pr-escala .pr-slide{ aspect-ratio:16 / 9; overflow:hidden; }
+

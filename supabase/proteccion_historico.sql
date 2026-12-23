@@ -177,7 +177,9 @@ create extension if not exists pgcrypto with schema extensions;
 create table if not exists clave_borrado (id int primary key default 1 check (id = 1), hash text not null);
 alter table clave_borrado enable row level security;               -- sin políticas: nadie la lee desde la app
 revoke all on clave_borrado from anon, authenticated;
-insert into clave_borrado (id, hash) values (1, extensions.crypt('1011', extensions.gen_salt('bf'))) on conflict (id) do nothing;
+-- v1.68.1 · la clave NO va escrita: solo su huella (bcrypt), ya calculada. La base la compara con crypt() y nunca la guarda en claro.
+-- Para cambiar la clave: update clave_borrado set hash = extensions.crypt('<nueva>', extensions.gen_salt('bf')) where id = 1;  (escríbela solo en el editor de Supabase, no en un archivo)
+insert into clave_borrado (id, hash) values (1, '$2a$06$Irixh8DBI0WmG3DGAD2.0OwRq675p40/OZOXsPO13i5/RNtFvI5yW') on conflict (id) do nothing;
 
 create table if not exists clave_intentos (usuario uuid, en timestamptz not null default now(), ok boolean not null);
 create index if not exists idx_clave_intentos on clave_intentos (usuario, en desc);

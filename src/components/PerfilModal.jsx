@@ -6,11 +6,13 @@ import { guardarPerfil } from '../lib/perfil';
 import { avisar } from '../lib/avisos';
 import AvatarFlor from './AvatarFlor';
 import AvisosFuera from './AvisosFuera';
+import { useAtrasCierra } from '../lib/atrasCierra';
 
 /** Mi perfil: cambiar el nombre y elegir una flor como avatar. Se abre desde el menú de la persona. */
 export default function PerfilModal() {
   const { sesion } = useSesion();
   const [abierto, setAbierto] = useState(false), [nombre, setNombre] = useState(''), [flor, setFlor] = useState(null), [guardando, setGuardando] = useState(false), [error, setError] = useState('');
+  useAtrasCierra(abierto, () => setAbierto(false));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const campo = useRef(null);
   useEffect(() => { const f = () => { setNombre(sesion?.nombre || ''); setFlor(sesion?.avatar || null); setError(''); setAbierto(true); }; window.addEventListener('tm-abrir-perfil', f); return () => window.removeEventListener('tm-abrir-perfil', f); }, [sesion]);
   useEffect(() => {

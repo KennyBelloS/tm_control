@@ -1,6 +1,8 @@
-import { contienePalabras } from '../../lib/personasUtil';
+import { contienePalabras, idSinCodigo } from '../../lib/personasUtil';
+import { limpiarTexto } from '../../lib/seguridad';
+import { agregarPersonaManual } from '../../lib/db';
 import { useMemo, useState } from 'react';
-import { crearFormacion, borrarFormacion, pasarAFormacion, cerrarFormacion, hoyISO, fLarga, ESTADOS, PROCESOS } from '../../lib/formacion';
+import { crearFormacion, borrarFormacion, pasarAFormacion, cerrarFormacion, fechasFormacion, hoyISO, fLarga, fCorta, ESTADOS, PROCESOS } from '../../lib/formacion';
 import { avisar } from '../../lib/avisos';
 import { mesaVisible } from '../../lib/mesa';
 import { ChipSemaforo } from './ResumenForm';
@@ -14,6 +16,7 @@ export default function AsignarForm({ lista, todos, ctx, sinTabla }) {
   const [f, setF] = useState({ etapa: 'formacion', formadora_id: '', linea_id: '', proceso: 'boncheo', fecha_ingreso: '', fecha_inicio: hoyISO(), dias: 9, nota: '' });
   const [pasar, setPasar] = useState({});            // id → fecha de formación elegida para pasar de nacional a formación
   const [guardando, setGuardando] = useState(false);
+  const [nueva, setNueva] = useState(null);           // v1.67.1 · persona que todavía no está en la base: { nombre, cod }
   const [marcadas, setMarcadas] = useState(() => new Set());     // formaciones elegidas para quitar varias a la vez
   const abiertas = useMemo(() => new Map([...todos.filter(a => a.f.estado === 'formacion').map(a => [Number(a.f.persona_id), 'ya está en formación']), ...(ctx.nacional || []).map(n => [Number(n.f.persona_id), 'ya está en flor nacional'])]), [todos, ctx.nacional]);
   const resultados = useMemo(() => {
@@ -23,6 +26,25 @@ export default function AsignarForm({ lista, todos, ctx, sinTabla }) {
   }, [busca, ctx.personas]);
 
   const agregar = p => { if (!elegidas.some(x => x.id === p.id)) { setElegidas(l => [...l, p]); if (elegidas.length === 0 && /clasif/i.test(p.rol || '')) setF(s => ({ ...s, proceso: 'clasificacion' })); } setBusca(''); };
+  // v1.67.1 · Si la persona no está en la base, se escribe su nombre y se crea en Personas (con su Emp.Cod si ya lo tiene; si no, sin código,
+  // igual que en el módulo Personas: cuando llegue en la nómina se une con «Unir personas»). Así queda guardada desde su primer día.
+  const crearNueva = async () => {
+    const nombre = limpiarTexto(String(nueva?.nombre || ''), 120).trim().toUpperCase();
+    const cod = String(nueva?.cod || '').trim();
+    if (nombre.split(/\s+/).length < 2) return avisar('Escribe nombre y apellido.', 'error');
+    if (cod && !/^\d+$/.test(cod)) return avisar('El Emp.Cod debe ser un número (o déjalo vacío si todavía no tiene).', 'error');
+    const mismo = ctx.personas.find(p => norm(p.nombre) === norm(nombre) || (cod && String(p.id) === cod));
+    if (mismo) { agregar(mismo); setNueva(null); return avisar(`${mismo.nombre} ya estaba en la base: quedó elegida.`); }
+    const id = cod ? Number(cod) : idSinCodigo(nombre);
+    setGuardando(true);
+    try {
+      await agregarPersonaManual({ id, nombre, rol: f.proceso === 'clasificacion' ? 'CLASIFICADOR' : 'BONCHADOR', sinCodigo: !cod });
+      const p = { id, nombre, codigo_empleado: cod || null, activo: true, rol: f.proceso === 'clasificacion' ? 'CLASIFICADOR' : 'BONCHADOR', nueva: true };
+      ctx.agregarPersonaLocal?.(p); agregar(p); setNueva(null);
+      avisar(`${nombre} quedó guardada en Personas${cod ? ` con el Emp.Cod ${cod}` : ' (sin código todavía)'}.`);
+    } catch (e) { avisar(/permission|policy|42501|row-level/i.test(e?.message || '') ? 'Tu usuario no puede agregar personas: pídele al Administrador que la agregue en Personas.' : e.message, 'error'); }
+    finally { setGuardando(false); }
+  };
   const guardar = async () => {
     if (!elegidas.length) return avisar('Elige al menos una persona.', 'error');
     const nac = f.etapa === 'nacional';
@@ -69,18 +91,33 @@ export default function AsignarForm({ lista, todos, ctx, sinTabla }) {
   return (
     <div className="fo-asignar">
       {ctx.editar && !sinTabla && <section className="fo-bloque fo-form">
-        <header className="fo-cab"><h3><i className="fa-solid fa-user-plus"></i> Poner en formación</h3><p>Dos fechas: <b>ingreso</b> (cuando entró a la poscosecha) y <b>formación</b> (cuando pasa a flor de exportación; desde ahí cuentan sus días y su rendimiento). Si todavía trabaja con flor nacional, ponla solo con la fecha de ingreso: queda como información y no cuenta. Desde el ingreso no cuenta en el Ranking ni en las alertas de bajo rendimiento.</p></header>
-        <div className="fo-etapa" role="radiogroup" aria-label="Etapa">{[['formacion', 'fa-graduation-cap', 'En formación (exportación)', 'Cuentan sus días, su rendimiento y el semáforo'], ['nacional', 'fa-seedling', 'Flor nacional · aún no cuenta', 'Solo información: desde cuándo ingresó, línea y formador']].map(([k, ic, t, d]) => <button key={k} type="button" role="radio" aria-checked={f.etapa === k} className={f.etapa === k ? 'on' : ''} onClick={() => setF(s => ({ ...s, etapa: k }))}><i className={`fa-solid ${ic}`}></i><b>{t}</b><small>{d}</small></button>)}</div>
+        <header className="fo-cab"><h3><i className="fa-solid fa-user-plus"></i> Poner en formación</h3><p>Busca a la persona en la base (nombre, código o mesa) o, si no está, escribe su nombre y agrégala. Pon <b>cuándo ingresó</b> a la poscosecha y <b>cuándo comenzó la formación</b>: desde ese día corren sus días de formación. Desde el ingreso no cuenta en el Ranking ni en las alertas de bajo rendimiento.</p></header>
         <label className="fo-busca"><span>1. Personas</span><input type="search" value={busca} placeholder="Nombre, código, ID o mesa (ej. m5)" onChange={e => setBusca(e.target.value)} /></label>
         {resultados.length > 0 && <ul className="fo-resultados">{resultados.map(p => { const ya = abiertas.get(Number(p.id)); return <li key={p.id}>
           <button disabled={!!ya} onClick={() => agregar(p)}><b>{p.nombre}</b><small>Cód. {p.codigo_empleado || p.id}{mesaVisible(p.mesa) != null ? ` · mesa ${mesaVisible(p.mesa)}` : ''}{p.rol ? ` · ${p.rol}` : ''}{ya ? ` · ${ya}` : ''}</small><i className="fa-solid fa-user-plus"></i></button></li>; })}</ul>}
+        {busca.trim().length >= 2 && !nueva && <button type="button" className="fo-nueva-btn" onClick={() => setNueva({ nombre: busca.trim(), cod: '' })}><i className="fa-solid fa-user-plus"></i> {resultados.length ? 'No es ninguna de estas: ' : 'No está en la base: '}agregar «{busca.trim()}» como persona nueva</button>}
+        {nueva && <div className="fo-nueva" role="group" aria-label="Persona nueva">
+          <p><i className="fa-solid fa-user-plus"></i> <b>Persona nueva</b> (todavía no está en la base): queda guardada en Personas desde hoy.</p>
+          <div className="fo-ed-grid">
+            <label><span>Nombre y apellido</span><input value={nueva.nombre} maxLength={120} autoFocus onChange={e => setNueva(x => ({ ...x, nombre: e.target.value }))} /></label>
+            <label><span>Emp.Cod (si ya lo tiene)</span><input value={nueva.cod} inputMode="numeric" placeholder="Vacío = todavía sin código" onChange={e => setNueva(x => ({ ...x, cod: e.target.value.replace(/\D/g, '') }))} /></label>
+          </div>
+          <div className="fo-acciones"><button type="button" className="btn-primary" disabled={guardando} onClick={crearNueva}>Guardar y elegir</button><button type="button" className="btn-secondary" onClick={() => setNueva(null)}>Cancelar</button></div>
+        </div>}
         {elegidas.length > 0 && <div className="fo-elegidas">{elegidas.map(p => <span key={p.id} className="fo-chip-p">{p.nombre}<button aria-label={`Quitar a ${p.nombre}`} onClick={() => setElegidas(l => l.filter(x => x.id !== p.id))}><i className="fa-solid fa-xmark"></i></button></span>)}</div>}
+        {(() => { const nac = f.etapa === 'nacional'; const dias = !nac && f.fecha_inicio ? fechasFormacion(f.fecha_inicio, Number(f.dias) || 9) : [];
+          return <div className="fo-fechas">
+            <label><span>2. Ingresó a la poscosecha el</span><input type="date" value={f.fecha_ingreso} max={!nac && f.fecha_inicio ? f.fecha_inicio : hoyISO()} onChange={e => setF(s => ({ ...s, fecha_ingreso: e.target.value }))} /><small>{f.fecha_ingreso ? fLarga(f.fecha_ingreso) : nac ? 'Obligatoria en flor nacional' : 'Opcional'}</small></label>
+            <label><span>3. Comenzó la formación el (día 1)</span><input type="date" value={nac ? '' : f.fecha_inicio} disabled={nac} min={f.fecha_ingreso || undefined} onChange={e => setF(s => ({ ...s, fecha_inicio: e.target.value }))} />
+              <span className="fo-check"><input type="checkbox" checked={nac} onChange={e => setF(s => ({ ...s, etapa: e.target.checked ? 'nacional' : 'formacion', fecha_inicio: e.target.checked ? s.fecha_inicio : (s.fecha_inicio || hoyISO()) }))} /> Todavía está con flor nacional (no empieza aún)</span></label>
+            <p className="fo-fechas-res">{nac
+              ? <><i className="fa-solid fa-seedling"></i> Queda en <b>flor nacional · aún no cuenta</b>{f.fecha_ingreso ? <> desde el {fLarga(f.fecha_ingreso)}</> : ''}. Cuando empiece, se le pone la fecha y desde ahí corren sus días.</>
+              : f.fecha_inicio ? <><i className="fa-solid fa-graduation-cap"></i> Desde el <b>{fLarga(f.fecha_inicio)}</b> corren sus días de formación: <b>Día 1</b> {fCorta(dias[0])}{dias.length > 1 ? <> … <b>Día {dias.length}</b> {fCorta(dias.at(-1))}</> : ''} (sin domingos ni festivos).{f.fecha_ingreso && f.fecha_ingreso < f.fecha_inicio ? <> Antes, del {fCorta(f.fecha_ingreso)}, queda como flor nacional (no cuenta).</> : ''}</> : 'Elige la fecha en que comenzó la formación.'}</p>
+          </div>; })()}
         <div className="fo-ed-grid">
-          <label><span>2. Formador</span><select value={f.formadora_id} onChange={e => setF(s => ({ ...s, formadora_id: e.target.value }))}><option value="">Elige…</option>{ctx.formadoras.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
-          <label><span>3. Línea</span><select value={f.linea_id} onChange={e => setF(s => ({ ...s, linea_id: e.target.value }))}><option value="">Elige…</option>{ctx.lineas.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
+          <label><span>4. Formador</span><select value={f.formadora_id} onChange={e => setF(s => ({ ...s, formadora_id: e.target.value }))}><option value="">Elige…</option>{ctx.formadoras.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
+          <label><span>5. Línea</span><select value={f.linea_id} onChange={e => setF(s => ({ ...s, linea_id: e.target.value }))}><option value="">Elige…</option>{ctx.lineas.filter(x => x.activa !== false).map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
           <label><span>Proceso</span><select value={f.proceso} onChange={e => setF(s => ({ ...s, proceso: e.target.value }))}><option value="boncheo">Boncheo</option><option value="clasificacion">Clasificación</option></select></label>
-          <label><span>4. Fecha de ingreso{f.etapa === 'nacional' ? '' : ' (opcional)'}</span><input type="date" value={f.fecha_ingreso} max={f.etapa === 'formacion' ? f.fecha_inicio : undefined} onChange={e => setF(s => ({ ...s, fecha_ingreso: e.target.value }))} /></label>
-          {f.etapa === 'formacion' && <label><span>5. Fecha de formación (día 1)</span><input type="date" value={f.fecha_inicio} min={f.fecha_ingreso || undefined} onChange={e => setF(s => ({ ...s, fecha_inicio: e.target.value }))} /></label>}
           <label><span>Días de formación</span><input type="number" min="1" max="60" value={f.dias} onChange={e => setF(s => ({ ...s, dias: e.target.value }))} /></label>
           <label className="fo-ed-nota"><span>Nota (opcional)</span><input value={f.nota} maxLength={300} onChange={e => setF(s => ({ ...s, nota: e.target.value }))} /></label>
         </div>

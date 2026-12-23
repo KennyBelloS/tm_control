@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import PageHeader from '../components/PageHeader';
 const SimulacroAdmin = lazy(() => import('../components/SimulacroAdmin'));
 import ParametrosCurva from '../components/ParametrosCurva';
+const FichaCurvaEsperada = lazy(() => import('../components/FichaCurvaEsperada'));   // v1.70.2 · ficha descargable (imagen, PDF, Word, Excel)
 import ConfigTemporada from '../components/bonificaciones/ConfigTemporada';
 import { pedirClave } from '../components/PedirClave';
 import { avisar } from '../lib/avisos';
@@ -380,6 +381,10 @@ export default function Configuracion() {
             </div>
           </div>
           <ParametrosCurva metaGeneral={cfg.metaHora} />
+          <details className="fc-plegable" style={{ marginTop: 16 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--primary-dark, #0F3D22)' }}><i className="fa-solid fa-download" style={{ marginRight: 6 }}></i> Ficha «Rendimientos esperados» con las dos labores y la curva (lo guardado)</summary>
+            <div style={{ marginTop: 12 }}><Suspense fallback={<p style={{ fontSize: 13 }}>Abriendo la ficha…</p>}><FichaCurvaEsperada metaGeneral={cfg.metaHora} /></Suspense></div>
+          </details>
         </section>
 
         <section className="panel">

@@ -2,6 +2,7 @@ import ReciboDia from './ReciboDia';
 import { useEffect, useMemo, useState } from 'react';
 import { pagadoPorPersona } from '../../lib/bonificaciones/calculo';
 import { fmt$, fmtN, fmtPct, fFecha, lineaTxt, valorRend } from './util';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const POR_PAGINA = 100;
 const COLS = [['nombre', 'Nombre'], ['rol', 'Rol'], ['diasCobra', 'Días'], ['ausencias', 'Aus.'], ['presentismo', 'Presentismo'], ['calidad', 'Calidad'], ['rend', 'Rendimiento'], ['metaGlobal', 'Meta global'], ['pagable', 'A pagar'], ['pendiente', 'Pendiente']];
@@ -9,6 +10,7 @@ const COLS = [['nombre', 'Nombre'], ['rol', 'Rol'], ['diasCobra', 'Días'], ['au
 export default function LiquidacionBon({ D, L, t, hasta, irA }) {
   const pagado = useMemo(() => pagadoPorPersona(D.cortes), [D.cortes]);
   const [q, setQ] = useState(''), [rol, setRol] = useState(''), [filtro, setFiltro] = useState('todos'), [orden, setOrden] = useState(['pagable', -1]), [pagina, setPagina] = useState(1), [detalle, setDetalle] = useState(null), [ficha, setFicha] = useState(null);
+  useAtrasCierra(detalle != null, () => setDetalle(null));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   useEffect(() => setPagina(1), [q, rol, filtro, orden]);
   const roles = useMemo(() => [...new Set(L.resumen.map(s => s.rol).filter(Boolean))].sort(), [L]);
   const filas = useMemo(() => {

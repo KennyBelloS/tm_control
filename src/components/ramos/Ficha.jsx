@@ -7,6 +7,7 @@ import { compartir } from '../../lib/ramos/compartir';
 import { historialReceta, subirFoto, quitarFoto, urlsFotos } from '../../lib/ramos/datosRamos';
 import { RamoDibujo, useDisposicion } from './Dibujo';
 import { Numero, Marca, Muestra, MezclaRosas, ReglaArmado } from './Piezas';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const vibrar = ms => { try { navigator.vibrate?.(ms); } catch { /* nada */ } };
 const fFecha = t => (t ? new Date(t).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
@@ -255,6 +256,7 @@ function Historial({ ramo }) {
 }
 
 export function Visor({ url, alt, onCerrar, zoom, pie }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   useEffect(() => {
     const k = e => e.key === 'Escape' && onCerrar();
     addEventListener('keydown', k); document.documentElement.classList.add('rm-bloqueo');

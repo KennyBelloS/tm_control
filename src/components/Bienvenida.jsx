@@ -7,6 +7,7 @@ import { armarLecciones } from '../lib/aprende';
 import { nombreFestivo } from '../lib/festivosColombia';
 import logoUrl from '../assets/logo-tm.svg';
 import { Franja } from '../identidad/Marcas';
+import { useAtrasCierra } from '../lib/atrasCierra';
 
 export const CLAVE_BIENVENIDA = 'tm_bienvenida_pendiente';
 const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -19,6 +20,7 @@ export default function Bienvenida() {
   const { sesion } = useSesion();
   const ir = useNavigate();
   const [ver, setVer] = useState(false);
+  useAtrasCierra(ver, () => setVer(false));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const boton = useRef(null);
   useEffect(() => {
     if (!sesion) return;

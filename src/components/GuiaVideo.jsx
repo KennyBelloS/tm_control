@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GUIAS, guiaVista, marcarGuiaVista } from '../lib/guias';
+import { useAtrasCierra } from '../lib/atrasCierra';
 
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Reproductor de una guía en video con capítulos. */
 export function ReproductorGuia({ modulo, onClose }) {
+  useAtrasCierra(true, onClose);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const g = GUIAS[modulo];
   const ref = useRef(null);
   const [t, setT] = useState(0), [falla, setFalla] = useState(false);

@@ -99,3 +99,7 @@ html[data-riel-entra] .rail-item:nth-child(7) .rail-link{ animation-delay:calc(v
 .rail-nav{ scrollbar-width:none; } .rail-nav:hover{ scrollbar-width:thin; }
 .rail-nav::-webkit-scrollbar{ width:0; } .rail-nav:hover::-webkit-scrollbar{ width:5px; }
 .rail-marca h2{ font-size:15px; letter-spacing:.03em; } .rail-marca{ flex:1; }
+/* v1.66.2 · la versión se puede tocar para bajar la última (mismo aspecto de siempre) */
+button.rail-version{ display:block; width:100%; background:none; border:0; border-top:1px solid var(--rail-linea); cursor:pointer; }
+button.rail-version:hover, button.rail-version:focus-visible{ color:rgba(255,255,255,.75); }
+button.rail-version i{ font-size:9.5px; margin-left:3px; opacity:.7; }

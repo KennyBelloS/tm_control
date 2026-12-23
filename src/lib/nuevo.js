@@ -5,6 +5,21 @@
 export const DIAS_NUEVO = 2;
 /** id → versión en que llegó. Las claves de módulos del menú (ayuda, resumenes…) son las mismas del Sidebar. */
 export const FUNCIONES_NUEVAS = {
+  'hora-datos': '1.70.4',               // Dashboard: la tarjeta Total Tallos dice la hora de los datos (ej. 11:00 a. m.)
+  'tabla-estandar': '1.70.3',           // Configuración: «Descargar esta tabla» debajo de cada tabla (lo que está en pantalla)
+  'ficha-curva': '1.70.2',              // Ficha «Rendimientos esperados · curva de aprendizaje» (clasificación y boncheo): imagen, PDF, Word y Excel
+  'matriz-descarga': '1.70.1',          // Control por formador: curva grande debajo de la matriz y descarga en imagen/PDF
+  'tablero-formadores': '1.70.0',       // Tableros → «Formadores»: cómo le va a cada formador con su gente (Excel, imagen, PDF)
+  'plan-trabajo': '1.70.0',             // Plan de trabajo de 9 días con etapas, fichas (qué es cada tema, 7 pasos, ayuda frecuente, desglose)
+  'material-caja': '1.70.0',            // Material: caja de herramientas del formador, calculadora de ayuda frecuente, texto de los videos
+  'telefono-ventanas': '1.69.1',        // teléfono: «atrás» cierra la ventana abierta, barras bajo la hora del iPhone, zoom real en la Guía, Dojos acostado
+  'parejas-dia': '1.69.0',              // Control por formador → «Parejas por día»: qué parejas hubo cada día y su rendimiento y devoluciones
+  'calidad-pareja': '1.68.1',           // en Formación la calidad del clasificador en pareja es la del bonchador de ese día
+  'formacion-desviacion': '1.68.0',     // desviación +/- frente a lo esperado, grupos por día de ingreso, persona nueva desde Formación
+  'control-formador': '1.67.0',         // matriz por formador y grupo con día de curva y la curva al lado
+  'formacion-parejas': '1.67.0',        // clasificador en pareja toma rendimiento y devoluciones del bonchador en Formación
+  'recargar-limpio': '1.66.2',          // tocar la versión del menú = Ctrl + Shift + R en el teléfono (sin cerrar sesión)
+  'ruta-telefono': '1.66.1',            // arreglo: la Ruta de formación ya no queda en blanco en los teléfonos
   'formacion-ingreso': '1.66.0',        // dos fechas (ingreso y formación), etapa de flor nacional, seguimiento desde el ingreso
   'formacion-calidad': '1.66.0',        // calidad de Bonificaciones dentro de Formación (leer o subir el Excel)
   'guia-lectura': '1.66.0',             // Guía de lectura: manual v2.3 + lo que explica cada dojo, sin preguntas

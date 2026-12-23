@@ -26,6 +26,7 @@ import NumeroAnimado from '../components/NumeroAnimado';
 import CaraTurno from '../identidad/CaraTurno';
 import ResumenVivo from '../identidad/criaturas/ResumenVivo';
 import ProduccionAcumulada from '../components/ProduccionAcumulada';
+import { textoHora } from '../lib/horario';
 function hoyISO() {
   return fechaLocalISO();
 }
@@ -172,7 +173,7 @@ export default function Dashboard() {
               <div className="card"><div className="icon"><i className="fa-solid fa-users"></i></div>
                 <div><span>Mesas Activas</span><h2><NumeroAnimado valor={stats.actual.personas} /></h2><small>{hoy}</small></div></div>
               <div className="card"><div className="icon"><i className="fa-solid fa-seedling"></i></div>
-                <div><span>Total Tallos</span><h2><NumeroAnimado valor={stats.actual.totalTallos} /></h2><small>Última carga por hora</small></div></div>
+                <div><span>Total Tallos</span><h2><NumeroAnimado valor={stats.actual.totalTallos} /></h2><small title="Hora de los datos: hasta dónde llega la última carga del turno">{stats.actual.horaTurno ? <><i className="fa-solid fa-clock"></i> {textoHora(stats.actual.horaTurno)}</> : 'Sin cargas hoy'}</small></div></div>
               <div className="card acento-oro"><div className="icon"><i className="fa-solid fa-gauge-high"></i></div>
                 <div><span>Rendimiento Promedio</span><h2><NumeroAnimado valor={stats.actual.rendimientoPromedio} /></h2><small>tallos/hora real</small>
                   <div className="tc-medidor" style={{ '--p': Math.min(100, Math.round((Number(stats.actual.rendimientoPromedio) || 0) / Math.max(1, Number(stats.cfg.metaHora) || 1) * 100)) }}><i></i><b style={{ left: '100%' }}></b></div>
@@ -247,7 +248,7 @@ export default function Dashboard() {
               <div className="card"><div className="icon"><i className="fa-solid fa-users"></i></div>
                 <div><span>Mesas Activas</span><h2><NumeroAnimado valor={stats.actual.personas} /></h2><small>{hoy}</small></div></div>
               <div className="card"><div className="icon"><i className="fa-solid fa-seedling"></i></div>
-                <div><span>Total Tallos</span><h2><NumeroAnimado valor={stats.actual.totalTallos} /></h2><small>Última carga por hora</small></div></div>
+                <div><span>Total Tallos</span><h2><NumeroAnimado valor={stats.actual.totalTallos} /></h2><small title="Hora de los datos: hasta dónde llega la última carga del turno">{stats.actual.horaTurno ? <><i className="fa-solid fa-clock"></i> {textoHora(stats.actual.horaTurno)}</> : 'Sin cargas hoy'}</small></div></div>
               <div className="card acento-oro"><div className="icon"><i className="fa-solid fa-gauge-high"></i></div>
                 <div><span>Rendimiento Promedio</span><h2><NumeroAnimado valor={stats.actual.rendimientoPromedio} /></h2><small>tallos/hora real</small></div></div>
               <div className="card acento-azul"><div className="icon"><i className="fa-solid fa-chart-line"></i></div>

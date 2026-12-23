@@ -97,3 +97,13 @@
 }
 @media (max-width:640px){ .gl-cap span{ font-size:40px; } .gl-hero{ padding:20px 16px; } .gl-cifras b{ font-size:28px; } }
 @media (prefers-reduced-motion: reduce){ .gl-def{ animation:none; } .gl-barra i{ transition:none; } }
+
+/* v1.69.1 · TELÉFONOS: barra del visor por debajo de la hora del iPhone; «Ampliar» agranda de verdad (la página a 1000 px,
+   se mueve con el dedo en las dos direcciones) — en el teléfono la app no deja pellizcar para hacer zoom.
+   Sin content-visibility en teléfonos (en iPhone dejaba páginas en blanco y el índice saltaba mal). */
+.gl-visor-barra{ padding-top:calc(10px + env(safe-area-inset-top, 0px)); padding-left:max(10px, env(safe-area-inset-left, 0px)); padding-right:max(10px, env(safe-area-inset-right, 0px)); flex:none; }
+.gl-visor-caja{ min-height:0; padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling:touch; }
+.gl-visor-caja.zoom{ display:block; justify-content:normal; }
+.gl-visor-caja.zoom img{ display:block; width:1000px; max-width:none; max-height:none; margin:0 auto; }
+@media (max-width:520px){ .gl-visor-barra{ gap:6px; font-size:13px; } .gl-visor-barra button{ padding:8px 10px; } .gl-visor-barra .gl-zoom-txt{ display:none; } }
+@media (pointer:coarse), (max-width:760px){ .gl-pag{ content-visibility:visible; contain-intrinsic-size:none; } .gl-indice{ max-height:none; } }

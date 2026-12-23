@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { listarPersonasModulo, reasignarHistorico } from '../lib/db';
 import { mensajeAmigable } from '../lib/mensajesError';
+import { useAtrasCierra } from '../lib/atrasCierra';
 /* Cambiar a quién pertenece un registro del Histórico: para cuando una persona cogió otro código en el Excel y apareció como «otra persona».
    Se elige la persona correcta; se mueve solo ese día o todos los registros de la persona que aparece mal. */
 const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export default function CambiarPersonaHistorico({ registro, onCerrar, onHecho }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [personas, setPersonas] = useState([]), [q, setQ] = useState(''), [destino, setDestino] = useState(null);
   const [alcance, setAlcance] = useState('dia'), [unir, setUnir] = useState(false), [trabajando, setTrabajando] = useState(false), [error, setError] = useState('');
   useEffect(() => { let vivo = true; listarPersonasModulo().then(l => { if (vivo) setPersonas(l || []); }).catch(() => {}); return () => { vivo = false; }; }, []);

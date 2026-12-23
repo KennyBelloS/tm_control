@@ -5,6 +5,7 @@ import { validarArchivoExcel } from '../../lib/seguridad';
 import { iniciarTarea } from '../../lib/actualizacionApp';
 import { avisar } from '../../lib/avisos';
 import { fmtN, lineaTxt } from './util';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const POR_PAGINA = 80;
 
@@ -12,6 +13,7 @@ export default function PersonasBon({ D, t, actualizar, soloLectura }) {
   const [q, setQ] = useState(''), [filtro, setFiltro] = useState('todos'), [pagina, setPagina] = useState(1);
   const [vista, setVista] = useState(null), [ocupado, setOcupado] = useState(''), [error, setError] = useState('');
   const [desdeApp, setDesdeApp] = useState(null), [nueva, setNueva] = useState(null);
+  useAtrasCierra(desdeApp != null, () => setDesdeApp(null));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const entrada = useRef(null);
   useEffect(() => setPagina(1), [q, filtro]);
   const roles = useMemo(() => Object.keys(D.params.roles).sort(), [D.params.roles]);

@@ -80,6 +80,9 @@ export default defineConfig(({ mode }) => ({
         importScripts: ['push-sw.js'],       // avisos fuera de la app (public/push-sw.js): se muestran aunque la app esté cerrada
         clientsClaim: true,                  // la versión instalada controla la pantalla desde el primer momento
         navigateFallback: '/index.html',
+        // v1.66.1 · las páginas propias (la Ruta de formación en su marco), los videos, el servidor y cualquier archivo NO se cambian por la app:
+        // sin esto, en los teléfonos el marco de la Ruta recibía index.html (que no se deja mostrar en un marco) y quedaba en blanco
+        navigateFallbackDenylist: [/^\/formacion\//, /^\/guias\//, /^\/api\//, /\/[^/?]+\.[a-z0-9]+$/i],
         runtimeCaching: [
           {                                      // guardar cambios y la sesión: nunca desde el caché
             urlPattern: ({ url }) => url.pathname.startsWith('/rest/v1') || url.pathname.startsWith('/auth/v1'),

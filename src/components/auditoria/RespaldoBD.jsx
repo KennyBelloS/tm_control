@@ -6,6 +6,7 @@ import { avisar } from '../../lib/avisos';
 import { generarFrase, motivosQueFaltan, TABLAS } from '../../lib/respaldoGlobal';
 import { formatoTamano } from '../../lib/respaldoBD';
 import { crearBackupBD, descargarBlob, leerArchivoBackup, restaurarBackup, registrarEvento, ultimoEventoDe, listarBackupsGuardados, descargarBackupAutomatico, borrarBackupsAutomaticos, crearBackupManualNube } from '../../lib/respaldoBDDatos';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const fmt = n => Number(n).toLocaleString('es-CO');
 const fFecha = f => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
@@ -13,6 +14,7 @@ const hoja = t => TABLAS.find(x => x.tabla === t)?.hoja || t;
 
 /** Importar: valida la copia, deja elegir cómo restaurarla y la restaura por trozos. */
 function ImportarCopia({ imp, onCerrar, onHecho }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const { sesion } = useSesion();
   const [modo, setModo] = useState('combinar');
   const [frase] = useState(() => generarFrase());

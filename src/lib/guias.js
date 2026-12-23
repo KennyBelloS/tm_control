@@ -38,7 +38,7 @@ export const GUIAS = {
   },
   formacion: {
     titulo: 'Cómo se usa Formación',
-    rev: 8,   // v1.65.0: Parte 6 con la presentación de los 10 dojos, la cartilla nueva y Material sin audios → se vuelve a abrir una sola vez
+    rev: 9,   // v1.70.0: Parte 8 · Lo nuevo (ingreso y flor nacional, control por formador y parejas, plan de trabajo, Material, tablero de formadores) → se abre una vez más
     src: '/guias/formacion.mp4',
     poster: '/guias/formacion.jpg',
     capitulos: [
@@ -80,7 +80,14 @@ export const GUIAS = {
       { t: 759.1, titulo: "Armar ahora" },
       { t: 778.8, titulo: "Corregir, fotos e historial" },
       { t: 819.4, titulo: "En temporada: Recetas dentro de Formación" },
-      { t: 837.0, titulo: "Resumen" },
+      { t: 837.1, titulo: "Parte 8 · Lo nuevo de Formación", parte: true },
+      { t: 841.6, titulo: "Ingreso y flor nacional" },
+      { t: 866.2, titulo: "Control por formador y parejas" },
+      { t: 908.9, titulo: "Plan de trabajo" },
+      { t: 949.8, titulo: "Plan de hoy" },
+      { t: 959.7, titulo: "Material: la caja de herramientas" },
+      { t: 997.5, titulo: "Tablero de formadores" },
+      { t: 1034.9, titulo: "Resumen" },
     ]
   }
 };

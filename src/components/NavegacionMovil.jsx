@@ -11,6 +11,7 @@ import { puedeVer } from '../lib/roles';
 import { useSesion } from '../lib/useSesion';
 import { MODULOS_PRINCIPALES, MODULOS_GESTION, MODULOS_TECNICOS } from './Sidebar';
 import { useTemporada } from '../lib/temporada';
+import { useAtrasCierra } from '../lib/atrasCierra';
 
 const PREFERIDOS = ['dashboard', 'rendimientos', 'reportes', 'colaborador'];                  // lo que pidió la finca: siempre estos cuatro, en este orden
 const ETIQUETA = { colaborador: 'TIC' };
@@ -20,6 +21,7 @@ export default function NavegacionMovil() {
   const { sesion } = useSesion(), rol = sesion?.rol, { pathname } = useLocation();
   const { temporada } = useTemporada();
   const [hoja, setHoja] = useState(false), [arrastre, setArrastre] = useState(0), [teclado, setTeclado] = useState(false), inicio = useRef(null), panel = useRef(null);
+  useAtrasCierra(hoja, () => setHoja(false));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   // iPhone: con el teclado abierto la barra fija se queda flotando a media pantalla. Se esconde mientras se escribe y, al cerrar el teclado,
   // se fuerza a Safari a recolocar la vista (si no, a veces deja la barra a mitad de pantalla hasta que se toca algo).
   useEffect(() => {

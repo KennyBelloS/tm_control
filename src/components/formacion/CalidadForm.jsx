@@ -30,7 +30,7 @@ export default function CalidadForm({ lista, ctx }) {
   return (
     <details className="fo-bloque fo-cal-panel" open={abierta} onToggle={e => { setAbierta(e.currentTarget.open); if (e.currentTarget.open && sube) abrirCarga(); }}>
       <summary className="fo-cab"><h3><i className="fa-solid fa-clipboard-check"></i> Calidad en la formación {cal ? <small>· {conDato.length} de {lista.length} con dato</small> : <small>· leyendo…</small>}</h3>
-        <p>La misma calidad de Bonificaciones (el % de cada día). Si ya se subió allá, aquí solo se lee; si no, {sube ? 'puedes subir el Excel aquí y queda en el mismo sitio' : 'la sube el Administrador o el Ingeniero'}. En rojo: por debajo de {Math.round(CALIDAD_MINIMA * 100)} %.</p></summary>
+        <p>La misma calidad de Bonificaciones (el % de cada día). En clasificación, el día que trabaja en pareja cuenta la calidad del bonchador (raya azul debajo). Si ya se subió allá, aquí solo se lee; si no, {sube ? 'puedes subir el Excel aquí y queda en el mismo sitio' : 'la sube el Administrador o el Ingeniero'}. En rojo: por debajo de {Math.round(CALIDAD_MINIMA * 100)} %.</p></summary>
 
       {cal?.sinBase && <p className="fo-nada"><i className="fa-solid fa-circle-info"></i> No se pudo leer la calidad de la temporada (sin conexión con la base de Bonificaciones). Lo demás de Formación sigue igual.</p>}
       {cal?.sinPermiso && <p className="fo-nada"><i className="fa-solid fa-lock"></i> Tu usuario no puede leer la calidad (falta actualizar el servidor con la versión 1.66.0).</p>}
@@ -43,7 +43,7 @@ export default function CalidadForm({ lista, ctx }) {
             <td className="fo-num">{r.dias}</td>
             <td className="fo-num">{r.prom == null ? <small className="fo-tenue">sin dato</small> : <span className={`fo-cal-dia ${r.prom < CALIDAD_MINIMA ? 'bajo' : ''}`}>{pctCal(r.prom)}</span>}</td>
             <td className="fo-num">{r.dias ? r.bajos : '—'}</td>
-            <td><div className="fo-cal-tira">{r.porDia.map(d => <span key={d.fecha} title={`${fCorta(d.fecha)}: ${d.v == null ? 'sin dato' : pctCal(d.v)}`} className={`fo-cal-dia ${d.v == null ? 'vacio' : d.v < CALIDAD_MINIMA ? 'bajo' : ''}`}>{d.v == null ? '·' : Math.round(d.v * 100)}</span>)}</div></td>
+            <td><div className="fo-cal-tira">{r.porDia.map(d => <span key={d.fecha} title={`${fCorta(d.fecha)}: ${d.v == null ? 'sin dato' : pctCal(d.v)}${ctx.calidad?.dePareja?.get(Number(a.persona.id))?.has(d.fecha) ? ' · calidad de la pareja (el bonchador de ese día)' : ''}`} className={`fo-cal-dia ${d.v == null ? 'vacio' : d.v < CALIDAD_MINIMA ? 'bajo' : ''} ${ctx.calidad?.dePareja?.get(Number(a.persona.id))?.has(d.fecha) ? 'par' : ''}`}>{d.v == null ? '·' : Math.round(d.v * 100)}</span>)}</div></td>
           </tr>)}</tbody>
         </table></div>)}
       {cal && !cal.sinBase && !cal.sinPermiso && lista.length > 0 && !conDato.length && <p className="fo-nada"><i className="fa-solid fa-circle-info"></i> Todavía no hay calidad subida para estas personas en esta temporada. Solo cuenta quien está en la lista de personas de Bonificaciones.</p>}

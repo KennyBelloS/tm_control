@@ -77,3 +77,16 @@ export async function conTarea(fn) {
   const liberar = iniciarTarea();
   try { return await fn(); } finally { liberar(); }
 }
+
+/**
+ * v1.66.2 · «Ctrl + Shift + R» para el teléfono: borra la copia guardada de la app (service worker y sus cachés) y recarga.
+ * NO cierra la sesión ni toca datos (localStorage queda igual): solo obliga a bajar la última versión publicada.
+ */
+export async function recargarLimpio() {
+  try {
+    if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+    if ('caches' in window) { const claves = await caches.keys(); await Promise.all(claves.map(k => caches.delete(k))); }
+  } catch { /* si el navegador no deja, igual se recarga */ }
+  const u = new URL(window.location.href); u.searchParams.set('v', Date.now().toString(36));   // la dirección cambia: el navegador no usa nada guardado
+  window.location.replace(u.toString());
+}

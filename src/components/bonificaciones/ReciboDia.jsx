@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { fmt$, fmtN, fmtPct, fFecha, lineaTxt, nombreTipo } from './util';
 import { FUENTES, esPorcentaje } from '../../lib/bonificaciones/parametros';
 import { clave } from '../../lib/bonificaciones/calculo';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 /**
  * FICHA DEL DÍA — «¿Cuánto ganó esta persona este día y por qué?». Explica, paso a paso, cada concepto:
@@ -27,6 +28,7 @@ function Paso({ n, icono, titulo, valor, estado, children, ir }) {
 const Fila = ({ k, v, nota }) => <div className="rd-fila"><span>{k}</span><b>{v}</b>{nota && <small>{nota}</small>}</div>;
 
 export default function ReciboDia({ D, L, fecha, id, setFecha, onClose, irA }) {
+  useAtrasCierra(true, onClose);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const P = D.params;
   const f = useMemo(() => L.filas.find(x => x.fecha === fecha && x.id === id), [L.filas, fecha, id]);
   const diasPersona = useMemo(() => L.filas.filter(x => x.id === id).map(x => x.fecha), [L.filas, id]);

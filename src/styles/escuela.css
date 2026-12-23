@@ -263,3 +263,7 @@ html.es-jugando{ overflow:hidden; }
 .es-pres .es-boton{ --c:#F2B705; color:#2A1C04; min-width:0; min-height:48px; padding:10px 20px; font-size:14px; display:inline-flex; gap:8px; align-items:center; text-decoration:none; box-shadow:0 4px 0 #B88700; }
 .es-pres .es-boton-claro{ --c:#fff; color:#8E2A1C; box-shadow:0 4px 0 #E3D6CF; }
 @media (max-width:760px){ .es-pres{ margin:6px 10px 12px; } .es-pres-acc{ width:100%; } .es-pres .es-boton{ flex:1; justify-content:center; width:auto; } }
+
+/* v1.69.1 · TELÉFONOS: las lecciones y el certificado empiezan por debajo de la hora del iPhone (la ✕ se puede tocar) */
+.es-jugador{ padding-top:env(safe-area-inset-top, 0px); padding-left:env(safe-area-inset-left, 0px); padding-right:env(safe-area-inset-right, 0px); }
+.es-j-cuerpo{ overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }

@@ -51,7 +51,7 @@ export default function FormacionBasica() {
           {tab === 'aprende' && <EscuelaForm lista={[]} ctx={ctx} />}
           {tab === 'guia' && <GuiaLectura />}
           {tab === 'ruta' && <RutaForm />}
-          {tab === 'material' && <MaterialForm />}
+          {tab === 'material' && <MaterialForm irA={irA} />}
         </Suspense>
         <p className="fo-pie">Esta Formación es la de todo el año. Cuando se activa la temporada se apaga y todo esto (con el seguimiento de las personas en formación) queda dentro de la Formación de temporada. <Link to="/ayuda">¿Cómo se usa?</Link></p>
       </div>

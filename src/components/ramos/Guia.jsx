@@ -4,11 +4,13 @@ import { fasesDe } from '../../lib/ramos/distancia';
 import { colorRosa } from '../../lib/ramos/colores';
 import { conteo } from '../../lib/ramos/conteo';
 import { tonoVerde } from '../../lib/ramos/disposicion';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 const vibrar = ms => { try { navigator.vibrate?.(ms); } catch { /* nada */ } };
 
 /** Modo «Armar ahora»: pantalla completa, una instrucción grande por vez, la pantalla no se apaga. Flechas, espacio o deslizar. */
 export default function Guia({ ramo, modo, onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const disp = useDisposicion(ramo);
   const fases = useMemo(() => fasesDe(disp.pasos), [disp.pasos]);
   const [i, setI] = useState(0);

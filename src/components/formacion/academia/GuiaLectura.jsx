@@ -6,6 +6,7 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-600.css';
 import '../../../styles/guiaLectura.css';
+import { useAtrasCierra } from '../../../lib/atrasCierra';
 
 /**
  * v1.66.0 · GUÍA DE LECTURA — el Manual de Poscosecha v2.3 completo, página por página, con lo que explicaba cada dojo en audio
@@ -50,6 +51,7 @@ function Texto({ txt, q, onTermino, marcas }) {
 }
 
 function Visor({ n, onCerrar, onIr }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [zoom, setZoom] = useState(false);
   const p = GUIA_PAGINAS.find(x => x.n === n);
   const idx = GUIA_PAGINAS.findIndex(x => x.n === n);
@@ -63,7 +65,7 @@ function Visor({ n, onCerrar, onIr }) {
     <div className="gl-visor" role="dialog" aria-modal="true" aria-label={`Página ${n}: ${p?.t}`} onClick={onCerrar}>
       <div className="gl-visor-barra" onClick={e => e.stopPropagation()}>
         <span><b>Pág. {n}</b> {p?.t}</span>
-        <button type="button" onClick={() => setZoom(z => !z)} aria-pressed={zoom}><i className={`fa-solid ${zoom ? 'fa-compress' : 'fa-expand'}`}></i> {zoom ? 'Ajustar' : 'Ampliar'}</button>
+        <button type="button" onClick={() => setZoom(z => !z)} aria-pressed={zoom}><i className={`fa-solid ${zoom ? 'fa-compress' : 'fa-magnifying-glass-plus'}`}></i> <span className="gl-zoom-txt">{zoom ? 'Ajustar' : 'Ampliar'}</span></button>
         <button type="button" disabled={idx <= 0} onClick={() => onIr(GUIA_PAGINAS[idx - 1].n)} aria-label="Página anterior"><i className="fa-solid fa-chevron-left"></i></button>
         <button type="button" disabled={!GUIA_PAGINAS[idx + 1]} onClick={() => onIr(GUIA_PAGINAS[idx + 1].n)} aria-label="Página siguiente"><i className="fa-solid fa-chevron-right"></i></button>
         <button type="button" onClick={onCerrar} aria-label="Cerrar"><i className="fa-solid fa-xmark"></i></button>

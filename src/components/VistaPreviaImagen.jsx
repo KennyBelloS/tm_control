@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { estiloFotoObjeto } from '../lib/imagenBase';
 import { entrarPantallaCompleta, salirPantallaCompleta, bloquearHorizontal, liberarOrientacion } from '../lib/pantallaCompleta';
+import { useAtrasCierra } from '../lib/atrasCierra';
 
 const ZMIN = 0.5, ZMAX = 4;
 const limitar = z => Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 100) / 100));
@@ -79,6 +80,7 @@ export function ImagenZoom({ src, alt = 'Vista previa de la imagen' }) {
 
 /** Ventana grande con la vista previa (de un HTML o de una imagen ya capturada) y sus acciones. Se puede pasar a PANTALLA COMPLETA. */
 export function ModalVistaImagen({ titulo, html, src, ancho = 1120, acciones = [], pie, onCerrar, inicialCompleta = false, inicialHorizontal = false }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [completa, setCompleta] = useState(inicialCompleta);
   const [horiz, setHoriz] = useState(false);       // horizontal automático (bloqueo real de orientación)
   const [girada, setGirada] = useState(false);     // respaldo donde el navegador no deja bloquear (iPhone): se gira la ventana con CSS

@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useSesion } from '../lib/useSesion';
+import { puedeVer } from '../lib/roles';
+const TableroFormadores = lazy(() => import('../components/tableros/TableroFormadores'));   // v1.70.0 · tablero de formadores (solo se descarga al abrirlo)
 import PageHeader from '../components/PageHeader';
 import NotaClave from '../components/NotaClave';
 const URL_TABLEROS = 'https://wondrous-mooncake-2cb81e.netlify.app';
@@ -24,6 +28,12 @@ function BarraNavegador({
     </div>;
 }
 export default function Tableros() {
+  // v1.70.0 · dos pestañas: el tablero integrado de siempre y el de formadores (lo ven los roles de Formación)
+  const { sesion } = useSesion();
+  const [params, setParams] = useSearchParams();
+  const verFormadores = puedeVer(sesion?.rol, 'formacion');
+  const vista = verFormadores && params.get('vista') === 'formadores' ? 'formadores' : 'integrado';
+  const irVista = v => setParams(v === 'integrado' ? {} : { vista: v }, { replace: true });
   const [cargando, setCargando] = useState(true);
   const [sospecha, setSospecha] = useState(false);
   const [pantallaCompleta, setPantallaCompleta] = useState(false);
@@ -64,7 +74,11 @@ export default function Tableros() {
   return <>
       <PageHeader title="Tableros" subtitle="Tableros conectados de toda la operación, integrados dentro de Torremolinos Control." />
       <div className="page">
-        <section className="panel">
+        {verFormadores && <div className="fuente-toggle tb-tabs" role="tablist" aria-label="Tableros" style={{ marginBottom: 14 }}>
+          <button role="tab" aria-selected={vista === 'integrado'} className={vista === 'integrado' ? 'activo' : ''} onClick={() => irVista('integrado')}><i className="fa-solid fa-table-cells"></i> Tablero integrado</button>
+          <button role="tab" aria-selected={vista === 'formadores'} className={vista === 'formadores' ? 'activo' : ''} onClick={() => irVista('formadores')}><i className="fa-solid fa-chalkboard-user"></i> Formadores</button>
+        </div>}
+        {vista === 'formadores' ? <Suspense fallback={<div className="tf-cargando"><p>Abriendo el tablero de formadores…</p></div>}><TableroFormadores /></Suspense> : <section className="panel">
           <div className="panel-header">
             <div>
               <h2>Tablero Integrado</h2>
@@ -107,7 +121,7 @@ export default function Tableros() {
             <i className="fa-solid fa-circle-info"></i>
             Esta vista muestra la app real en vivo (no es una copia) — cualquier cambio que hagas ahí se guarda en esa app, no en Torremolinos Control. Si no carga bien aquí por restricciones del navegador, usa "Abrir en pestaña nueva" — ahí siempre funciona sin restricciones.
           </div>
-        </section>
+        </section>}
       </div>
     </>;
 }

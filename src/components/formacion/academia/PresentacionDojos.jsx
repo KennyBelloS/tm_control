@@ -9,6 +9,7 @@ import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-700.css';
 import '../../../styles/presentacion.css';
+import { useAtrasCierra } from '../../../lib/atrasCierra';
 
 /**
  * v1.65.0 · PRESENTACIÓN «LOS 10 DOJOS DE POSCOSECHA».
@@ -19,6 +20,8 @@ import '../../../styles/presentacion.css';
  */
 export const PDF_DOJOS = '/formacion/dojos_presentacion.pdf';
 const total = () => diapositivas().length;
+// v1.69.1 · el iPhone no tiene pantalla completa para páginas: ahí no se muestra el botón (antes se tocaba y no pasaba nada)
+const PUEDE_COMPLETA = typeof document !== 'undefined' && !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 
 function Cuenta({ a, activa }) {
   const [v, setV] = useState(activa ? 0 : a);
@@ -162,6 +165,7 @@ function Pregunta({ s, c, quieto }) {
 
 /* ---------------- el visor ---------------- */
 export default function PresentacionDojos({ modo: modoIni = 'presentar', onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const lista = useMemo(diapositivas, []);
   const [modo, setModo] = useState(modoIni);
   const [i, setI] = useState(0);
@@ -171,7 +175,12 @@ export default function PresentacionDojos({ modo: modoIni = 'presentar', onCerra
   const irA = useCallback(clave => {
     const k = clave === 'indice' ? 1 : lista.findIndex(s => s.tipo === 'cap' && s.d.id === clave);
     if (modo === 'presentar') ir(k);
-    else raiz.current?.querySelector(clave === 'indice' ? '#pr-indice' : `#pr-${clave}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else {   // v1.69.1 · se vuelve a acomodar cuando las fotos ya cargaron (antes el índice podía caer en otra diapositiva)
+      const el = () => raiz.current?.querySelector(clave === 'indice' ? '#pr-indice' : `#pr-${clave}`);
+      el()?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => el()?.scrollIntoView({ behavior: 'auto', block: 'start' }), 700);
+      setTimeout(() => el()?.scrollIntoView({ behavior: 'auto', block: 'start' }), 1600);
+    }
   }, [lista, modo, ir]);
   useEffect(() => {
     const k = e => {
@@ -203,10 +212,25 @@ export default function PresentacionDojos({ modo: modoIni = 'presentar', onCerra
     const imgs = [...d.images]; let faltan = imgs.filter(im => !im.complete).length;
     if (!faltan) setTimeout(listo, 400); else imgs.forEach(im => { if (!im.complete) im.onload = im.onerror = () => { faltan -= 1; if (!faltan) setTimeout(listo, 300); }; });
   };
+  // v1.69.1 · teléfono acostado: la diapositiva con su diseño ancho (960×540), achicada para que quepa entera
+  const [escala, setEscala] = useState(null);
+  useEffect(() => {
+    if (modo !== 'presentar') { setEscala(null); return undefined; }
+    const mq = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
+    const medir = () => {
+      const esc = raiz.current?.querySelector('.pr-escenario');
+      if (!mq.matches || !esc) { setEscala(null); return; }
+      const r = esc.getBoundingClientRect();
+      setEscala(Math.max(0.2, Math.min((r.width - 8) / 960, (r.height - 8) / 540)));
+    };
+    medir(); const t = setTimeout(medir, 350);
+    window.addEventListener('resize', medir); window.addEventListener('orientationchange', medir);
+    return () => { clearTimeout(t); window.removeEventListener('resize', medir); window.removeEventListener('orientationchange', medir); };
+  }, [modo]);
   const s = lista[i];
   const caps = DOJOS_P.map(d => ({ d, k: lista.findIndex(x => x.tipo === 'cap' && x.d.id === d.id) }));
 
-  return createPortal(<div className={`pr ${modo === 'leer' ? 'pr-modo-leer' : 'pr-modo-presentar'}`} ref={raiz} role="dialog" aria-modal="true" aria-label="Presentación: Los 10 dojos de poscosecha">
+  return createPortal(<div className={`pr ${modo === 'leer' ? 'pr-modo-leer' : 'pr-modo-presentar'}${escala ? ' pr-escalada' : ''}`} ref={raiz} role="dialog" aria-modal="true" aria-label="Presentación: Los 10 dojos de poscosecha">
     <header className="pr-barra">
       <button type="button" className="pr-btn" onClick={onCerrar} aria-label="Cerrar la presentación"><i className="fa-solid fa-xmark"></i></button>
       <b className="pr-barra-t">Los 10 dojos de poscosecha</b>
@@ -216,13 +240,15 @@ export default function PresentacionDojos({ modo: modoIni = 'presentar', onCerra
       </div>
       <a className="pr-btn texto" href={PDF_DOJOS} download="Los 10 dojos de poscosecha.pdf"><i className="fa-solid fa-file-pdf"></i> <span>PDF</span></a>
       {modo === 'leer' ? <button type="button" className="pr-btn texto" onClick={imprimir}><i className="fa-solid fa-download"></i> <span>Imprimir</span></button>
-        : <button type="button" className="pr-btn" onClick={pantalla} aria-label="Pantalla completa"><i className="fa-solid fa-expand"></i></button>}
+        : PUEDE_COMPLETA && <button type="button" className="pr-btn" onClick={pantalla} aria-label="Pantalla completa"><i className="fa-solid fa-expand"></i></button>}
     </header>
 
     {modo === 'presentar' ? <>
       <div className="pr-escenario" onTouchStart={e => { toque.current = e.touches[0].clientX; }}
         onTouchEnd={e => { if (toque.current == null) return; const dx = e.changedTouches[0].clientX - toque.current; toque.current = null; if (dx < -60) ir(i + 1); else if (dx > 60) ir(i - 1); }}>
-        <div key={s.key} className="pr-marco" style={{ '--dir': dir }}><Diapositiva s={s} n={i + 1} de={lista.length} irA={irA} /></div>
+        <div key={s.key} className="pr-marco" style={escala ? { '--dir': dir, width: 960 * escala, height: 540 * escala } : { '--dir': dir }}>{escala
+          ? <div className="pr-escala" style={{ transform: `scale(${escala})` }}><Diapositiva s={s} n={i + 1} de={lista.length} irA={irA} /></div>
+          : <Diapositiva s={s} n={i + 1} de={lista.length} irA={irA} />}</div>
       </div>
       <footer className="pr-control">
         <button type="button" className="pr-btn" onClick={() => ir(i - 1)} disabled={i === 0} aria-label="Anterior"><i className="fa-solid fa-chevron-left"></i></button>

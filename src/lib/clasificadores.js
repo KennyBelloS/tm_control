@@ -23,6 +23,11 @@ export async function paresDeClasificador(clasificadorId, desde, hasta) {
   const { data, error } = await supabase.from('asignaciones_clasificador').select('fecha, bonchador_id').eq('clasificador_id', clasificadorId).gte('fecha', desde).lte('fecha', hasta).order('fecha');
   return error ? [] : (data || []);
 }
+/** v1.69.0 · Las parejas de un BONCHADOR (con qué clasificador trabajó cada día), para ver las parejas por día en Formación. */
+export async function paresDeBonchador(bonchadorId, desde, hasta) {
+  const { data, error } = await supabase.from('asignaciones_clasificador').select('fecha, clasificador_id').eq('bonchador_id', bonchadorId).gte('fecha', desde).lte('fecha', hasta).order('fecha');
+  return error ? [] : (data || []);
+}
 /** Los IDs de quienes han sido clasificadores desde una fecha (para marcarlos en el buscador del TIC). */
 export async function idsDeClasificadores(desde) {
   const { data, error } = await supabase.from('asignaciones_clasificador').select('clasificador_id').gte('fecha', desde);

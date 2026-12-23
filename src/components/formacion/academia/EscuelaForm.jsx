@@ -22,6 +22,7 @@ import '@fontsource/poppins/latin-700.css';
 import '@fontsource/poppins/latin-700-italic.css';
 import '../../../styles/academia.css';
 import '../../../styles/escuela.css';
+import { useAtrasCierra } from '../../../lib/atrasCierra';
 
 /**
  * v1.62.0 · DOJOS — pestaña de Formación (?vista=aprende). Antes «Escuela de poscosecha» (v1.61).
@@ -66,6 +67,7 @@ export default function EscuelaForm({ lista = [], ctx }) {
   const [abierta, setAbierta] = useState(null);
   const [todas, setTodas] = useState(false);
   const [cartilla, setCartilla] = useState(false);
+  useAtrasCierra(cartilla, () => setCartilla(false));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [certif, setCertif] = useState(false);
   const [presenta, setPresenta] = useState(null);   // 'presentar' | 'leer'
   const [sonido, setSonido] = useState(sonidoActivo);
@@ -188,6 +190,7 @@ function TableroFormador({ enCurso }) {
 
 /* ============================== CERTIFICADO ============================== */
 function Certificado({ ap, onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const ref = useRef(null);
   const [guardado, setGuardado] = useState(null);
   useEffect(() => { setGuardado(certificadoDe(ap.key)); }, [ap.key]);   // se crea una sola vez y queda guardado
@@ -233,6 +236,7 @@ function expandir(l, ap) {
 }
 
 function Jugador({ l, ap, lista, ctx, onCerrar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const u = UNIDAD[l.u];
   const [cola, setCola] = useState(() => expandir(l, ap));
   const [i, setI] = useState(0);

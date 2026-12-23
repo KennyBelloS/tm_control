@@ -1,4 +1,5 @@
 import { useRespaldoAutomatico } from '../lib/useRespaldoAutomatico';
+import { useAtrasCierra } from '../lib/atrasCierra';
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { activarMicroInteracciones } from '../lib/microInteracciones';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -75,6 +76,7 @@ export default function Layout() {
   useEffect(() => { const f = () => { if (presentandoAhora()) return; setRecarga(r => r + 1); }; window.addEventListener('tm-conexion-restablecida', f); return () => window.removeEventListener('tm-conexion-restablecida', f); }, []);
   useRespaldoAutomatico();                       // copia mensual automática (solo si quien abre la app es administrador)
   const [open, setOpen] = useState(false);
+  useAtrasCierra(open, () => setOpen(false));   // v1.69.1 · en el teléfono, «atrás» cierra el menú en vez de salir del módulo
   useEffect(() => { document.documentElement.classList.toggle('menu-abierto', open); }, [open]);   // con el menú abierto en el celular, la página de atrás no se desplaza
   const { temporada } = useTemporada();
   const { fiesta: fiestaActiva } = useEfectos();

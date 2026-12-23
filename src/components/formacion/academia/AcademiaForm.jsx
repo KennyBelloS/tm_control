@@ -6,6 +6,7 @@ import { guardarDia } from '../../../lib/formacion';
 import { puedeBitacora } from '../BitacoraForm';
 import { Confeti } from './JuegosAcademia';
 import '../../../styles/academia.css';
+import { useAtrasCierra } from '../../../lib/atrasCierra';
 
 
 /**
@@ -31,6 +32,7 @@ function Anillo({ pct, color, tam = 54, children }) {
 
 /* ---------------- Visor de láminas ---------------- */
 export function VisorLaminas({ laminas, i, setI }) {
+  useAtrasCierra(i != null, () => setI(null));   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [zoom, setZoom] = useState(false);
   useEffect(() => { const k = e => { if (e.key === 'Escape') setI(null); if (e.key === 'ArrowRight' && i < laminas.length - 1) setI(i + 1); if (e.key === 'ArrowLeft' && i > 0) setI(i - 1); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [i, laminas.length, setI]);
   const [pg, t] = laminas[i];

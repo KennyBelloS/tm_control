@@ -2,9 +2,11 @@ import { useEffect, useId, useState } from 'react';
 import { COLORES_LISTA, colorRosa } from '../../lib/ramos/colores';
 import { conteo } from '../../lib/ramos/conteo';
 import { uuid } from '../../lib/ramos/datosRamos';
+import { useAtrasCierra } from '../../lib/atrasCierra';
 
 /** Corregir o crear una receta. «Quitar» desactiva la línea (no la borra). Guarda en la base de Bonificaciones con su respaldo. */
 export default function Editor({ ramo, nueva, catalogo, onCerrar, onGuardar }) {
+  useAtrasCierra(true, onCerrar);   // v1.69.1 · «atrás» del teléfono cierra esta ventana
   const [d, setD] = useState(() => structuredClone(ramo));
   const [err, setErr] = useState('');
   const [guardando, setGuardando] = useState(false);

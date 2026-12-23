@@ -9,6 +9,48 @@
  */
 import { descargarBlob } from './descargas';
 
+/**
+ * v1.70.1 · html2canvas no entiende los colores modernos (color-mix() se calcula como «color(srgb …)», y oklab/oklch/lab):
+ * con uno solo, la descarga se cancelaba («unsupported color function»). Antes de la foto, en la COPIA, se pasan a rgb()/rgba().
+ */
+const MODERNO = /(color\(|oklab\(|oklch\(|lab\(|lch\()/i;
+const PROPS = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'textDecorationColor', 'columnRuleColor', 'caretColor', 'fill', 'stroke', 'stopColor', 'floodColor', 'lightingColor', 'boxShadow', 'textShadow', 'backgroundImage', 'webkitTextStrokeColor', 'webkitTextFillColor', 'textEmphasisColor', 'accentColor'];
+const CSS_PROP = p => p.replace(/^webkit/, '-webkit-').replace(/[A-Z]/g, m => `-${m.toLowerCase()}`);
+let lienzo = null;
+function aRgb(c) {
+  const m = c.match(/^color\(srgb\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)(?:\s*\/\s*([\d.e+-]+%?))?\s*\)$/i);
+  const cl = v => Math.max(0, Math.min(255, Math.round(Number(v) * 255)));
+  if (m) { const al = m[4] == null ? 1 : m[4].endsWith('%') ? Number(m[4].slice(0, -1)) / 100 : Number(m[4]); return al >= 1 ? `rgb(${cl(m[1])}, ${cl(m[2])}, ${cl(m[3])})` : `rgba(${cl(m[1])}, ${cl(m[2])}, ${cl(m[3])}, ${al})`; }
+  try {                                                         // oklab/oklch/lab/lch u otro espacio: se pinta un píxel y se lee
+    lienzo ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+    const x = lienzo.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+    const [r, g, b, al] = x.getImageData(0, 0, 1, 1).data; return al >= 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${Math.round(al / 255 * 1000) / 1000})`;
+  } catch { return 'rgba(0, 0, 0, 0)'; }
+}
+const reemplazar = v => v.replace(/(color|oklab|oklch|lab|lch)\((?:[^()]|\([^()]*\))*\)/gi, aRgb);
+/**
+ * v1.70.4 · también los ADORNOS (::before/::after, que html2canvas sí dibuja) y los colores de texto de -webkit-.
+ * Firefox escribe más colores como «color(srgb …)» que Chrome: el error «unsupported color function "color"» salía ahí.
+ * `todo = true` (segundo intento, si el primero falla): revisa TODAS las propiedades de cada elemento, no solo las de color.
+ */
+export function convertirColoresModernos(raiz, todo = false) {
+  const nodos = [raiz, ...raiz.querySelectorAll('*')];
+  const reglas = []; let n = 0;
+  const props = cs => (todo ? Array.from(cs) : PROPS.map(CSS_PROP));
+  for (const el of nodos) {
+    const cs = getComputedStyle(el);
+    for (const p of props(cs)) { const v = cs.getPropertyValue(p); if (v && MODERNO.test(v)) el.style.setProperty(p, reemplazar(v), 'important'); }
+    for (const ps of ['::before', '::after', '::marker']) {
+      const c2 = getComputedStyle(el, ps);
+      if (ps !== '::marker' && (!c2.content || c2.content === 'none' || c2.content === 'normal')) continue;
+      const cambios = [];
+      for (const p of props(c2)) { const v = c2.getPropertyValue(p); if (v && MODERNO.test(v)) cambios.push(`${p}:${reemplazar(v)} !important`); }
+      if (cambios.length) { if (!el.dataset.hcColor) el.dataset.hcColor = String(++n); reglas.push(`[data-hc-color="${el.dataset.hcColor}"]${ps}{${cambios.join(';')}}`); }
+    }
+  }
+  if (reglas.length) { const st = document.createElement('style'); st.textContent = reglas.join('\n'); raiz.appendChild(st); }
+}
+
 export async function capturarElemento(nodo, fondo = '#ffffff', { anchoMinimo = 900, relleno = 28 } = {}) {
   if (!nodo) throw new Error('No hay nada para descargar todavía.');
   const { default: html2canvas } = await import('html2canvas');
@@ -28,14 +70,23 @@ export async function capturarElemento(nodo, fondo = '#ffffff', { anchoMinimo = 
     if (['auto', 'scroll', 'hidden'].includes(estilo.overflowX) && el.scrollWidth > el.clientWidth) el.style.overflowX = 'visible';
     if (['auto', 'scroll'].includes(estilo.overflowY) && el.scrollHeight > el.clientHeight) { el.style.overflowY = 'visible'; el.style.maxHeight = 'none'; }
   });
+  convertirColoresModernos(envoltura);
+  // v1.70.1 · los dibujos SVG sin ancho/alto propios (que se estiran con CSS) salían recortados: se les fija su tamaño real
+  envoltura.querySelectorAll('svg').forEach(sv => { const r = sv.getBoundingClientRect(); if (r.width && r.height) { sv.setAttribute('width', String(Math.round(r.width))); sv.setAttribute('height', String(Math.round(r.height))); } });
   if (document.fonts?.ready) await document.fonts.ready;
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   try {
     const ancho = Math.ceil(envoltura.scrollWidth), alto = Math.ceil(envoltura.scrollHeight);
-    return await html2canvas(envoltura, {
+    const foto = () => html2canvas(envoltura, {
       backgroundColor: fondo, scale: 2, useCORS: true, logging: false,
       width: ancho, height: alto, windowWidth: ancho + 40, windowHeight: alto + 40, scrollX: 0, scrollY: 0
     });
+    try { return await foto(); }
+    catch (e) {
+      if (!/color function|unsupported color|parse/i.test(String(e?.message || e))) throw e;
+      convertirColoresModernos(envoltura, true);        // segundo intento: todas las propiedades, no solo las de color
+      return await foto();
+    }
   } finally {
     envoltura.remove();
   }

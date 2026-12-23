@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+const FichaCurvaEsperada = lazy(() => import('./FichaCurvaEsperada'));   // v1.70.3 · «Descargar esta tabla» (lo que está en pantalla)
 import { PROCESOS_CURVA, CURVA_POR_DEFECTO, leerCurva, guardarCurva, metaDeProceso, normalizarCurva, filasProgresivas } from '../lib/curvaParametros';
 
 /**
@@ -62,6 +63,7 @@ export default function ParametrosCurva({ metaGeneral, puedeEditar = true }) {
               </tr>)}</tbody>
             </table>
           </div>
+          <Suspense fallback={null}><FichaCurvaEsperada curvaActual={curva} metaGeneral={metaGeneral} laborFija={proc} soloBotones /></Suspense>
           {puedeEditar && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
             <button type="button" className="btn-secondary" onClick={() => cambiar(proc, x => { const u = x.filas[x.filas.length - 1]; return { ...x, filas: [...x.filas, { dia: (u?.dia || 1) + 1, calidad: u?.calidad ?? 90, pct: u?.pct ?? 0, tallos: u?.tallos ?? 0 }] }; })}><i className="fa-solid fa-plus"></i> Agregar día</button>
             {p.filas.length > 1 && <button type="button" className="btn-secondary" onClick={() => cambiar(proc, x => ({ ...x, filas: x.filas.slice(0, -1) }))}><i className="fa-solid fa-minus"></i> Quitar el último día</button>}
